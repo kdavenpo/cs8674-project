@@ -10,6 +10,7 @@ Use from the repo root:
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path, PureWindowsPath 
 
 from loader.db import connect 
@@ -24,6 +25,9 @@ EXCLUDED = {
 # name: in vets the analyzer could not resolve jakarta.persistence and wrote 
 # @org.springframework.samples.petclinic.vets.model.Entity instead. 
 ENTITY = re.compile(r"@(?:[\w.]+\.)?Entity\b")
+
+# Memo 5.3: Spring Data generates these methods, so the analyzer cannot resolve them. 
+SPRING_DATA_CALL = re.compile(r"(save|findAll|findById|delete\w*)\(")
 
 def read_json(snapshot, file_name, key):
     with open(Path(snapshot) / "analysis" / file_name, encoding="utf-8") as f:
@@ -79,17 +83,76 @@ def load_nodes(con, snapshot):
                 (m["fullName"], m["simpleName"], m["fullName"], parent, service_of[parent]),
             )
 
+def load_calls(con, snapshot):
+    """Add method-level calls edges, counted per (caller, callee) pair."""
+    classes = read_json(snapshot, "typeData.json", "classes")
+    nodes = {row[0] for row in con.execute("SELECT node_id FROM node")}
+
+    counts = Counter()      # (caller, callee)  -> number of call sites
+    provenance = {}
+    dropped = Counter()
+
+    # Resolved calls, from each method's two invocation lists 
+    for m in read_json(snapshot, "methodData.json", "methods"):
+        for inv in m["localInvocations"] + m["invocations"]:
+            caller = f'{inv["invokingObject"]}::{inv["invokingMethod"]}'
+            callee = f'{inv["invokedObject"]}::{inv["invokedMethod"]}'
+            if caller not in nodes:
+                dropped["caller is not a node"] += 1
+            elif callee in nodes: 
+                counts[caller, callee] += 1
+                provenance[caller, callee] = "analyzer"
+            elif inv["invokedObject"] in nodes:
+                dropped["callee has no method node"] += 1   # e.g. an implicit constructor
+            else:
+                dropped["callee outside the analyzed classes"] += 1
+
+    # Unresolved calls (invocationData.json). Credit inherited Spring Data calls to the one domain 
+    # repository the calling class holds as a field; drop the rest. 
+    repositories = {c["fullName"] for c in classes
+                    if any(t.startswith("org.springframework.data.") for t in c["inheritedTypes"])}
+    held = {c["fullName"]: [f for f in c["fieldTypes"] if f in repositories] for c in classes}
+    for inv in read_json(snapshot, "invocationData.json", "invocations"):
+        caller = f'{inv["invokingObject"]}::{inv["invokingMethod"]}'
+        repos = held.get(inv["invokingObject"], [])
+        if caller in nodes and SPRING_DATA_CALL.match(inv["invokedMethod"]) and len(repos) == 1:
+            counts[caller, repos[0]] += 1
+            provenance[caller, repos[0]] = "memo 5.3: inherited Spring Data call"
+        else:
+            dropped["unresolved"] += 1
+
+    # The callee of a credited call is the repository class: its inherited methods have no node. 
+    for (caller, callee), n in counts.items():
+        con.execute(
+            "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
+            "VALUES (?, ?, 'calls', 'static', 'method', 'num_calls', ?, ?)",
+            (caller, callee, n, provenance[caller, callee]),
+        )
+    return dropped 
+
 def main(snapshot, db_path):
     db_path = Path(db_path)
     if db_path.exists():
         db_path.unlink()    # always rebuild from the snapshot, never add to an old file 
+    
     con = connect(db_path)
     with con:
         load_nodes(con, snapshot)
+        dropped = load_calls(con, snapshot)
+
     print(f"Loaded {snapshot} into {db_path}")
+    
     for node_type, n in con.execute(
             "SELECT node_type, COUNT(*) FROM node GROUP BY node_type ORDER BY node_type"):
         print(f"    {node_type:8} {n}")
+
+    for edge_type, provenance, rows, calls in con.execute(
+            "SELECT edge_type, provenance, COUNT(*), SUM(value) FROM edge_fact "
+            "GROUP BY edge_type, provenance ORDER BY edge_type, provenance"):
+        print(f"    {edge_type} ({provenance}): {rows} pairs, {calls:.0f} call sites")
+    for reason, n in sorted(dropped.items()):
+        print(f"    dropped, {reason}: {n}")
+    
     con.close()
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest 
 
 from loader.db import connect 
-from loader.load_static import EXCLUDED, load_nodes 
+from loader.load_static import EXCLUDED, load_calls, load_nodes 
 
 SNAPSHOT = Path(__file__).resolve().parent.parent / "data" / "static" / "2026-10-18"
 
@@ -32,4 +32,36 @@ def test_each_service_has_its_own_vet_entity(db):
         "SELECT parent_service FROM node WHERE name = 'Vet' AND node_type = 'entity' ORDER BY 1"
     ).fetchall()
     assert rows == [("service:clinic-core",), ("service:vets",)]
+
+@pytest.fixture
+def calls_db(db):
+    load_calls(db, SNAPSHOT)   
+    return db 
+
+def short(name):
+    return name.removeprefix("org.springframework.samples.petclinic.")
+
+def test_call_counts(calls_db):
+    rows = {provenance: (n, total) for provenance, n, total in calls_db.execute(
+        "SELECT provenance, COUNT(*), SUM(value) FROM edge_fact WHERE edge_type = 'calls' GROUP BY provenance")} 
+    assert rows["analyzer"] == (71, 78)
+    assert rows["memo 5.3: inherited Spring Data call"] == (6, 6)
+
+def test_inherited_calls_go_to_the_held_repository(calls_db):
+    pairs = {(short(caller), short(repo)) for caller, repo in calls_db.execute(
+        "SELECT n.parent_class, e.dst_node FROM edge_fact e JOIN node n ON n.node_id = e.src_node "
+        "WHERE e.provenance LIKE 'memo 5.3%'")}
+    assert pairs == {
+        ("owner.OwnerController", "owner.OwnerRepository"),
+        ("owner.PetController", "owner.OwnerRepository"),
+        ("owner.VisitController", "owner.OwnerRepository"),
+        ("vets.web.VetResource", "vets.model.VetRepository"),
+    }
+
+def test_no_call_crosses_services(calls_db):
+    crossing = calls_db.execute(
+        "SELECT COUNT(*) FROM edge_fact e "
+        "JOIN node s ON s.node_id = e.src_node JOIN node d ON d.node_id = e.dst_node "
+        "WHERE e.edge_type = 'calls' AND s.parent_service <> d.parent_service").fetchone()[0]
+    assert crossing == 0
     
