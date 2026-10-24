@@ -1,6 +1,6 @@
 # Implementation decisions
 
-This document records the design decisions that are not fully defined in the design document and freeze memo. Each applies the design or the memo rather than changing it.
+This document records the design decisions that are not fully defined in the design document and freeze memo. Decisions 2 and 3 add rules to the freeze memo and are recorded in its 2026-10-24 addendum; the others apply the design or the memo without changing it.
 
 Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`) and "the parsing service" is `decomp-parsing-service` (fork `559570f`).
 

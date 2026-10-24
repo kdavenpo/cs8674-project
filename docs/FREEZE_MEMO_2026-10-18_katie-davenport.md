@@ -92,3 +92,10 @@ Machine, OS, and tool versions are recorded in `SETUP_dev-environment-checklist.
 - Windows **Smart App Control off**: it blocks numpy's compiled modules.
 - User environment variable **`DOCKER_API_VERSION=1.44`**: Testcontainers otherwise fails against current Docker.
 - **UTF-8 flags:** `java "-Dfile.encoding=UTF-8" …` for the analyzer, and `python -X utf8 …` for the parsing service.
+
+## 9. Addendum, 2026-10-24
+
+Two rules added while building the loader, before any clustering or data-collection run. Details in `docs/DECISIONS.md` (entries 2 and 3).
+
+1. **Static extraction (adds to §5).** A call to an inherited method counts against the class of the object it is called on (its receiver), not the class that declares it: `owner.getId()` is a call to `Owner`, not `BaseEntity`. Receiver types are read from the compiled classes of the frozen code with `javap` (JDK 17).
+2. **C1 and C2 (adds to §3).** After Leiden, each `@MappedSuperclass` (`BaseEntity`, `NamedEntity`, `Person`) is placed in the cluster holding most of its subclasses. Otherwise these classes, which keep only `extends` edges (weight 0 under the default preset), would form one-class clusters.
