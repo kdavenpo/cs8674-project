@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest 
 
 from loader.db import connect 
-from loader.load_static import EXCLUDED, load_calls, load_nodes 
+from loader.load_static import EXCLUDED, load_calls, load_nodes, load_types 
 
 SNAPSHOT = Path(__file__).resolve().parent.parent / "data" / "static" / "2026-10-18"
 
@@ -64,4 +64,42 @@ def test_no_call_crosses_services(calls_db):
         "JOIN node s ON s.node_id = e.src_node JOIN node d ON d.node_id = e.dst_node "
         "WHERE e.edge_type = 'calls' AND s.parent_service <> d.parent_service").fetchone()[0]
     assert crossing == 0
-    
+
+@pytest.fixture
+def types_db(db):
+    load_types(db, SNAPSHOT)
+    return db 
+
+def edge_pairs(db, edge_type):
+    """Class-level (source, destination) pairs for one edge type, short names."""
+    return{(short(s), short(d)) for s, d in db.execute(
+        "SELECT s.parent_class, d.parent_class FROM edge_fact e "
+        "JOIN node s ON s.node_id = e.src_node JOIN node d ON d.node_id = e.dst_node "
+        "WHERE e.edge_type = ?", (edge_type,))}
+
+def test_type_edge_counts(types_db):
+    rows = dict(types_db.execute(
+        "SELECT edge_type, COUNT(*) FROM edge_fact GROUP BY edge_type"))
+    assert rows == {"uses": 51, "references": 5, "extends": 7}
+    assert len(edge_pairs(types_db, "uses")) == 21 
+
+def test_references_read_generic_fields(types_db):
+    assert edge_pairs(types_db, "references") == {
+        ("owner.Owner", "owner.Pet"),                   # List<Pet>
+        ("owner.Pet", "owner.PetType"),
+        ("owner.Pet", "owner.Visit"),                   # Set<Visit>
+        ("owner.Visit", "vet.Vet"),                     # modification A
+        ("vets.model.Vet", "vets.model.Specialty"),     # Set<Specialty>
+    }
+
+def test_extends_edges(types_db):
+    assert edge_pairs(types_db, "extends") == {
+        ("model.NamedEntity", "model.BaseEntity"),
+        ("model.Person", "model.BaseEntity"),
+        ("owner.Owner", "model.Person"),
+        ("owner.Pet", "model.NamedEntity"),
+        ("owner.PetType", "model.NamedEntity"),
+        ("owner.Visit", "model.BaseEntity"),
+        ("vet.Vet", "model.Person"),
+    }
+        

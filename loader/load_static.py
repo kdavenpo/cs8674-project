@@ -29,6 +29,13 @@ ENTITY = re.compile(r"@(?:[\w.]+\.)?Entity\b")
 # Memo 5.3: Spring Data generates these methods, so the analyzer cannot resolve them. 
 SPRING_DATA_CALL = re.compile(r"(save|findAll|findById|delete\w*)\(")
 
+# A field declaration in the analyzer's printed source: four-space indent, modifiers,
+# then the type and the name. Methods never match, because a "(" follows their name.
+FIELD = re.compile(
+    r"^    (?:(?:private|protected|public|static|final|transient)\s+)+([^=;(]+?)\s+\w+\s*[=;]",
+    re.MULTILINE)
+TYPE_NAME = re.compile(r"[\w.]+")
+
 def read_json(snapshot, file_name, key):
     with open(Path(snapshot) / "analysis" / file_name, encoding="utf-8") as f:
         return json.load(f)[key]
@@ -130,6 +137,44 @@ def load_calls(con, snapshot):
         )
     return dropped 
 
+def load_types(con, snapshot):
+    """Add uses (method -> entity), references (entity -> entity) and extends edges."""
+    node_type = dict(con.execute("SELECT node_id, node_type FROM node"))
+    entities = {n for n, t in node_type.items() if t == "entity"}
+    rows = []
+
+    # uses: an entity named in a method's code, other than the method's own class.
+    for m in read_json(snapshot, "methodData.json", "methods"):
+        if m["fullName"] in node_type:
+            used = set(m["referencedTypes"]) & (entities - {m["parentName"]})
+            for t in sorted(used):
+                rows.append((m["fullName"], t, "uses", "method", "present", 1))
+
+    for c in read_json(snapshot, "typeData.json", "classes"):
+        name = c["fullName"]
+        if name not in node_type:
+            continue
+
+        # references: an entity's fields whose type names another entity. Read from the
+        # source text, because fieldTypes drops generics (List<Pet> is just java.util.List).
+        if name in entities:
+            fields = Counter()
+            for field_type in FIELD.findall(c["content"]):
+                for t in set(TYPE_NAME.findall(field_type)) & (entities - {name}):
+                    fields[t] += 1
+            for t, n in sorted(fields.items()):
+                rows.append((name, t, "references", "class", "num_fields", n))
+
+        # extends: a superclass or interface that is itself a node.
+        for t in sorted(set(c["inheritedTypes"]) & node_type.keys()):
+            rows.append((name, t, "extends", "class", "present", 1))
+
+    con.executemany(
+        "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
+        "VALUES (?, ?, ?, 'static', ?, ?, ?, 'analyzer')",
+        rows,
+    )
+
 def main(snapshot, db_path):
     db_path = Path(db_path)
     if db_path.exists():
@@ -139,6 +184,7 @@ def main(snapshot, db_path):
     with con:
         load_nodes(con, snapshot)
         dropped = load_calls(con, snapshot)
+        load_types(con, snapshot)
 
     print(f"Loaded {snapshot} into {db_path}")
     
@@ -146,10 +192,10 @@ def main(snapshot, db_path):
             "SELECT node_type, COUNT(*) FROM node GROUP BY node_type ORDER BY node_type"):
         print(f"    {node_type:8} {n}")
 
-    for edge_type, provenance, rows, calls in con.execute(
+    for edge_type, provenance, rows, total in con.execute(
             "SELECT edge_type, provenance, COUNT(*), SUM(value) FROM edge_fact "
             "GROUP BY edge_type, provenance ORDER BY edge_type, provenance"):
-        print(f"    {edge_type} ({provenance}): {rows} pairs, {calls:.0f} call sites")
+        print(f"    {edge_type} ({provenance}): {rows} rows, value total {total:.0f}")
     for reason, n in sorted(dropped.items()):
         print(f"    dropped, {reason}: {n}")
     
