@@ -1,0 +1,52 @@
+# Implementation decisions
+
+This document records the design decisions that are not fully defined in the design document and freeze memo. Each applies the design or the memo rather than changing it.
+
+Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`) and "the parsing service" is `decomp-parsing-service` (fork `559570f`).
+
+## Settled
+
+### 1. The @MappedSuperclass classes are not entities (step 2a, 2026-10-20)
+- **Choice.** The `@MappedSuperclass` classes (`BaseEntity`, `NamedEntity`, `Person`) won't count as entities.
+- **Why.** A `@MappedSuperclass` only adds columns to its subclasses' tables rather than mapping to a table of its own.
+- **Effect.** This will impact the domain graph, which reflects only the entity nodes and relationships. Because the `uses` relationship targets entities only, these classes will not generate `uses` rows.
+
+### 2. The @MappedSuperclass classes stay with their subclasses (graph build, 2026-10-24)
+- **Choice.** The `@MappedSuperclass` classes (`BaseEntity`, `NamedEntity`, `Person`) stay with their subclasses: each is placed in the cluster that holds most of its subclasses.
+- **Why.** Without a rule, these classes would likely end up in clusters of their own, since they keep only their `extends` edges (weight 0 under the default preset). Modularity gives an isolated class no reason to join any cluster.
+- **Effect.** No one-class services from inheritance alone, so the metrics are not distorted by them. Applied after clustering, from Nov 1; the `extends` check still flags any subclass placed in another service.
+
+### 3. An inherited getter counts against its receiver (step 3, 2026-10-24)
+- **Choice.** An inherited getter counts against the class of the object it is called on (its receiver) rather than the class that declares it. For example, `owner.getId()` counts as a call to `Owner`, not `BaseEntity`.
+- **Why.** This more accurately reflects the true nature of the relationship and prevents `BaseEntity` from becoming a hub.
+- **Effect.** It corrects the analyzer's attribution and remains consistent with the design's rejection of inheritance propagation. Receiver types are read from the compiled classes with `javap`. This changes the step 2b call edges that point at the three superclasses.
+
+### 4. `uses` targets entities only (step 2c, 2026-10-24)
+- **Choice.** The `uses` relationship targets entity classes only.
+- **Why.** Follows Filippone et al.'s definition. The Table 8 weights are set for these definitions, so we should be consistent.
+- **Effect.** We lose the connection between `PetController` and `PetValidator`.
+
+### 5. The analyzer's JSON is the source; the parquet files are not loaded (step 2a, 2026-10-20)
+- **Choice.** We use the analyzer's JSON files as the data source and don't load the parquet files.
+- **Why.** The JSON is the analyzer's method-level output, which matches the database design. The parquet files are the parsing service's class-level roll-ups of the same data.
+- **Effect.** The database only requires the analyzer's output. The parquet files remain in the snapshot as a possible validation check.
+
+### 6. Node IDs are the analyzer's names (step 2a, 2026-10-20)
+- **Choice.** Use the analyzer's names (`Class::method(params)`) for node IDs.
+- **Why.** Every node matches the raw JSON with no translation required.
+- **Effect.** A conversion will be required to join Actuator data, which names handlers as `Class#method` (step 2e). Note that we will need to update the design doc, whose example uses `#`.
+
+### 7. Entities are matched on the short @Entity name (step 2a, 2026-10-20)
+- **Choice.** Entities are matched on the `@Entity` name rather than `@jakarta.persistence.Entity`.
+- **Why.** The analyzer could not locate the JPA annotations in the vets service and recorded them under a made-up name in the class's own package.
+- **Effect.** Both vets entities (`Vet`, `Specialty`) are detected; matching the full name would find 5 of the 7.
+
+### 8. Inherited Spring Data calls are credited to the held repository (step 2b, 2026-10-21)
+- **Choice.** A call to an inherited Spring Data method (`save`, `findAll`) counts as a call to the repository that the calling class holds, when it holds exactly one.
+- **Why.** Memo §5.3 credits these calls to the repository the class holds. Spring Data generates the method, which means it has no node, so the repository class is the target. The exactly-one rule avoids guessing when a class holds two.
+- **Effect.** Adds 6 call edges. Without this rule, `VetResource` wouldn't have a call edge to its repository.
+
+### 9. `references` come from the source text (step 2c, 2026-10-24)
+- **Choice.** `references` relationships come from the field declarations in the source text.
+- **Why.** The analyzer records field types without their generic parameters (`List<Pet>` is recorded as `java.util.List`).
+- **Effect.** Without this, the domain graph loses 3 of the 5 domain associations (`Owner → Pet`, `Pet → Visit`, vets `Vet → Specialty`).
