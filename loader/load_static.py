@@ -36,6 +36,10 @@ FIELD = re.compile(
     re.MULTILINE)
 TYPE_NAME = re.compile(r"[\w.]+")
 
+# @Table and @JoinTable name the tables an entity maps. Short annotation name, as for 
+# @Entity (DECISIONS 7): the analyzer left the vets annotations unresolved. 
+TABLE = re.compile(r'@(?:[\w.]+\.)?(?:Table|JoinTable)\(name = "(\w+)"')
+
 def read_json(snapshot, file_name, key):
     with open(Path(snapshot) / "analysis" / file_name, encoding="utf-8") as f:
         return json.load(f)[key]
@@ -175,6 +179,27 @@ def load_types(con, snapshot):
         rows,
     )
 
+def load_tables(con, snapshot):
+    """Add a node for each table and a persists row from each entity to the tables it maps."""
+    entities = {row[0] for row in con.execute("SELECT node_id FROM node WHERE node_type = 'entity'")}
+    rows = []
+    for c in read_json(snapshot, "typeData.json", "classes"):
+        if c["fullName"] in entities: 
+            for table in sorted(set(TABLE.findall(c["content"]))):
+                rows.append((c["fullName"], f"table:{table}"))
+
+    # Tables belong to the shared schema, not to a service, so parent_service stays empty. 
+    for table_id in sorted({table_id for _, table_id in rows}):
+        con.execute(
+            "INSERT INTO node (node_id, node_type, name) VALUES (?, 'table', ?)",
+            (table_id, table_id.removeprefix("table:")),
+        )
+    con.executemany(
+        "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
+        "VALUES (?, ?, 'persists', 'static', 'class', 'maps_table', 1, 'analyzer')",
+        rows,
+    )
+
 def main(snapshot, db_path):
     db_path = Path(db_path)
     if db_path.exists():
@@ -185,6 +210,7 @@ def main(snapshot, db_path):
         load_nodes(con, snapshot)
         dropped = load_calls(con, snapshot)
         load_types(con, snapshot)
+        load_tables(con, snapshot)
 
     print(f"Loaded {snapshot} into {db_path}")
     

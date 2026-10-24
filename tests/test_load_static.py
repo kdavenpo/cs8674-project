@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest 
 
 from loader.db import connect 
-from loader.load_static import EXCLUDED, load_calls, load_nodes, load_types 
+from loader.load_static import EXCLUDED, load_calls, load_nodes, load_types, load_tables  
 
 SNAPSHOT = Path(__file__).resolve().parent.parent / "data" / "static" / "2026-10-18"
 
@@ -102,4 +102,21 @@ def test_extends_edges(types_db):
         ("owner.Visit", "model.BaseEntity"),
         ("vet.Vet", "model.Person"),
     }
-        
+
+@pytest.fixture
+def tables_db(db):
+    load_tables(db, SNAPSHOT)
+    return db
+
+def test_table_nodes(tables_db):
+    tables = {row[0] for row in tables_db.execute("SELECT name FROM node WHERE node_type = 'table'")}
+    assert tables == {"owners", "pets", "types", "visits", "vets", "specialties", "vet_specialties"}
+    rows = tables_db.execute("SELECT COUNT(*) FROM edge_fact WHERE measure = 'maps_table'").fetchone()[0]
+    assert rows == 8  # vets is mapped twice
+
+def test_the_one_shared_table_links_the_two_services(tables_db):
+    shared = tables_db.execute(
+        "SELECT a.src_node, b.src_node, a.dst_node FROM edge_fact a "
+        "JOIN edge_fact b on b.dst_node = a.dst_node AND a.src_node < b.src_node "
+        "WHERE a.measure = 'maps_table' AND b.measure = 'maps_table'").fetchall()
+    assert [(short(a), short(b), t) for a, b, t in shared] == [("vet.Vet", "vets.model.Vet", "table:vets")]
