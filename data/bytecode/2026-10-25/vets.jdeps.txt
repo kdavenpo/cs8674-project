@@ -1,0 +1,73 @@
+﻿classes -> java.base
+classes -> not found
+   org.springframework.samples.petclinic.vets.VetsServiceApplication -> java.lang.Class                                    java.base
+   org.springframework.samples.petclinic.vets.VetsServiceApplication -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.vets.VetsServiceApplication -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.vets.VetsServiceApplication -> org.springframework.boot.SpringApplication         not found
+   org.springframework.samples.petclinic.vets.VetsServiceApplication -> org.springframework.boot.autoconfigure.SpringBootApplication not found
+   org.springframework.samples.petclinic.vets.VetsServiceApplication -> org.springframework.boot.context.properties.EnableConfigurationProperties not found
+   org.springframework.samples.petclinic.vets.VetsServiceApplication -> org.springframework.cloud.client.discovery.EnableDiscoveryClient not found
+   org.springframework.samples.petclinic.vets.VetsServiceApplication -> org.springframework.context.ConfigurableApplicationContext not found
+   org.springframework.samples.petclinic.vets.model.Specialty -> jakarta.persistence.Column                         not found
+   org.springframework.samples.petclinic.vets.model.Specialty -> jakarta.persistence.Entity                         not found
+   org.springframework.samples.petclinic.vets.model.Specialty -> jakarta.persistence.GeneratedValue                 not found
+   org.springframework.samples.petclinic.vets.model.Specialty -> jakarta.persistence.Id                             not found
+   org.springframework.samples.petclinic.vets.model.Specialty -> jakarta.persistence.Table                          not found
+   org.springframework.samples.petclinic.vets.model.Specialty -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.vets.model.Specialty -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.vets.model.Specialty -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.persistence.Column                         not found
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.persistence.Entity                         not found
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.persistence.GeneratedValue                 not found
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.persistence.Id                             not found
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.persistence.JoinTable                      not found
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.persistence.ManyToMany                     not found
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.persistence.Table                          not found
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.validation.constraints.NotBlank            not found
+   org.springframework.samples.petclinic.vets.model.Vet -> jakarta.xml.bind.annotation.XmlElement             not found
+   org.springframework.samples.petclinic.vets.model.Vet -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> java.util.ArrayList                                java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> java.util.Collection                               java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> java.util.Collections                              java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> java.util.HashSet                                  java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> java.util.List                                     java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> java.util.Set                                      java.base
+   org.springframework.samples.petclinic.vets.model.Vet -> org.springframework.beans.support.MutableSortDefinition not found
+   org.springframework.samples.petclinic.vets.model.Vet -> org.springframework.beans.support.PropertyComparator not found
+   org.springframework.samples.petclinic.vets.model.Vet -> org.springframework.beans.support.SortDefinition   not found
+   org.springframework.samples.petclinic.vets.model.VetRepository -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.vets.model.VetRepository -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.vets.model.VetRepository -> org.springframework.data.jpa.repository.JpaRepository not found
+   org.springframework.samples.petclinic.vets.system.CacheConfig -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.vets.system.CacheConfig -> org.springframework.cache.annotation.EnableCaching not found
+   org.springframework.samples.petclinic.vets.system.CacheConfig -> org.springframework.context.annotation.Configuration not found
+   org.springframework.samples.petclinic.vets.system.CacheConfig -> org.springframework.context.annotation.Profile     not found
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.Class                                    java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.Record                                   java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.invoke.MethodHandle                      java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.invoke.MethodHandles                     java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.invoke.MethodHandles$Lookup              java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.invoke.TypeDescriptor                    java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> java.lang.runtime.ObjectMethods                    java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties -> org.springframework.boot.context.properties.ConfigurationProperties not found
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.Class                                    java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.Record                                   java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.invoke.MethodHandle                      java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.invoke.MethodHandles                     java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.invoke.MethodHandles$Lookup              java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.invoke.TypeDescriptor                    java.base
+   org.springframework.samples.petclinic.vets.system.VetsProperties$Cache -> java.lang.runtime.ObjectMethods                    java.base
+   org.springframework.samples.petclinic.vets.web.VetResource -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.vets.web.VetResource -> java.util.List                                     java.base
+   org.springframework.samples.petclinic.vets.web.VetResource -> org.springframework.cache.annotation.Cacheable     not found
+   org.springframework.samples.petclinic.vets.web.VetResource -> org.springframework.samples.petclinic.vets.model.Vet classes
+   org.springframework.samples.petclinic.vets.web.VetResource -> org.springframework.samples.petclinic.vets.model.VetRepository classes
+   org.springframework.samples.petclinic.vets.web.VetResource -> org.springframework.web.bind.annotation.GetMapping not found
+   org.springframework.samples.petclinic.vets.web.VetResource -> org.springframework.web.bind.annotation.RequestMapping not found
+   org.springframework.samples.petclinic.vets.web.VetResource -> org.springframework.web.bind.annotation.RestController not found

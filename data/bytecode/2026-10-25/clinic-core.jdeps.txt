@@ -1,0 +1,245 @@
+﻿classes -> java.base
+classes -> not found
+   org.springframework.samples.petclinic.PetClinicApplication -> java.lang.Class                                    java.base
+   org.springframework.samples.petclinic.PetClinicApplication -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.PetClinicApplication -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.PetClinicApplication -> org.springframework.boot.SpringApplication         not found
+   org.springframework.samples.petclinic.PetClinicApplication -> org.springframework.boot.autoconfigure.SpringBootApplication not found
+   org.springframework.samples.petclinic.PetClinicApplication -> org.springframework.context.ConfigurableApplicationContext not found
+   org.springframework.samples.petclinic.PetClinicApplication -> org.springframework.context.annotation.ImportRuntimeHints not found
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> java.lang.Class                                    java.base
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> java.lang.ClassLoader                              java.base
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> org.springframework.aot.hint.ResourceHints         not found
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> org.springframework.aot.hint.RuntimeHints          not found
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> org.springframework.aot.hint.RuntimeHintsRegistrar not found
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> org.springframework.aot.hint.SerializationHints    not found
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> org.springframework.samples.petclinic.model.BaseEntity classes
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> org.springframework.samples.petclinic.model.Person classes
+   org.springframework.samples.petclinic.PetClinicRuntimeHints -> org.springframework.samples.petclinic.vet.Vet      classes
+   org.springframework.samples.petclinic.model.BaseEntity -> jakarta.persistence.GeneratedValue                 not found
+   org.springframework.samples.petclinic.model.BaseEntity -> jakarta.persistence.Id                             not found
+   org.springframework.samples.petclinic.model.BaseEntity -> jakarta.persistence.MappedSuperclass               not found
+   org.springframework.samples.petclinic.model.BaseEntity -> java.io.Serializable                               java.base
+   org.springframework.samples.petclinic.model.BaseEntity -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.model.BaseEntity -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.model.NamedEntity -> jakarta.persistence.Column                         not found
+   org.springframework.samples.petclinic.model.NamedEntity -> jakarta.persistence.MappedSuperclass               not found
+   org.springframework.samples.petclinic.model.NamedEntity -> jakarta.validation.constraints.NotBlank            not found
+   org.springframework.samples.petclinic.model.NamedEntity -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.model.Person -> jakarta.persistence.Column                         not found
+   org.springframework.samples.petclinic.model.Person -> jakarta.persistence.MappedSuperclass               not found
+   org.springframework.samples.petclinic.model.Person -> jakarta.validation.constraints.NotBlank            not found
+   org.springframework.samples.petclinic.model.Person -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.model.package-info -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.Owner  -> jakarta.persistence.Column                         not found
+   org.springframework.samples.petclinic.owner.Owner  -> jakarta.persistence.Entity                         not found
+   org.springframework.samples.petclinic.owner.Owner  -> jakarta.persistence.JoinColumn                     not found
+   org.springframework.samples.petclinic.owner.Owner  -> jakarta.persistence.OneToMany                      not found
+   org.springframework.samples.petclinic.owner.Owner  -> jakarta.persistence.OrderBy                        not found
+   org.springframework.samples.petclinic.owner.Owner  -> jakarta.persistence.Table                          not found
+   org.springframework.samples.petclinic.owner.Owner  -> jakarta.validation.constraints.NotBlank            not found
+   org.springframework.samples.petclinic.owner.Owner  -> jakarta.validation.constraints.Pattern             not found
+   org.springframework.samples.petclinic.owner.Owner  -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.owner.Owner  -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.Owner  -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.owner.Owner  -> java.util.ArrayList                                java.base
+   org.springframework.samples.petclinic.owner.Owner  -> java.util.Iterator                                 java.base
+   org.springframework.samples.petclinic.owner.Owner  -> java.util.List                                     java.base
+   org.springframework.samples.petclinic.owner.Owner  -> org.springframework.core.style.ToStringCreator     not found
+   org.springframework.samples.petclinic.owner.Owner  -> org.springframework.samples.petclinic.model.Person classes
+   org.springframework.samples.petclinic.owner.Owner  -> org.springframework.util.Assert                    not found
+   org.springframework.samples.petclinic.owner.OwnerController -> jakarta.validation.Valid                           not found
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.IllegalArgumentException                 java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.Long                                     java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.invoke.CallSite                          java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.invoke.LambdaMetafactory                 java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.invoke.MethodHandle                      java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.invoke.MethodHandles                     java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.invoke.MethodHandles$Lookup              java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.invoke.MethodType                        java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.lang.invoke.StringConcatFactory               java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.util.HashMap                                  java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.util.Iterator                                 java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.util.List                                     java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.util.Map                                      java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.util.Optional                                 java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> java.util.function.Supplier                        java.base
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.data.domain.Page               not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.data.domain.PageRequest        not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.data.domain.Pageable           not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.stereotype.Controller          not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.ui.Model                       not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.validation.BindingResult       not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.bind.WebDataBinder         not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.bind.annotation.GetMapping not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.bind.annotation.InitBinder not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.bind.annotation.ModelAttribute not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.bind.annotation.PathVariable not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.bind.annotation.PostMapping not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.bind.annotation.RequestParam not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.servlet.ModelAndView       not found
+   org.springframework.samples.petclinic.owner.OwnerController -> org.springframework.web.servlet.mvc.support.RedirectAttributes not found
+   org.springframework.samples.petclinic.owner.OwnerRepository -> jakarta.annotation.Nonnull                         not found
+   org.springframework.samples.petclinic.owner.OwnerRepository -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.owner.OwnerRepository -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.OwnerRepository -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.owner.OwnerRepository -> java.util.List                                     java.base
+   org.springframework.samples.petclinic.owner.OwnerRepository -> java.util.Optional                                 java.base
+   org.springframework.samples.petclinic.owner.OwnerRepository -> org.springframework.data.domain.Page               not found
+   org.springframework.samples.petclinic.owner.OwnerRepository -> org.springframework.data.domain.Pageable           not found
+   org.springframework.samples.petclinic.owner.OwnerRepository -> org.springframework.data.jpa.repository.JpaRepository not found
+   org.springframework.samples.petclinic.owner.OwnerRepository -> org.springframework.data.jpa.repository.Query      not found
+   org.springframework.samples.petclinic.owner.OwnerRepository -> org.springframework.data.repository.query.Param    not found
+   org.springframework.samples.petclinic.owner.OwnerRepository -> org.springframework.samples.petclinic.vet.Vet      classes
+   org.springframework.samples.petclinic.owner.Pet    -> jakarta.persistence.Column                         not found
+   org.springframework.samples.petclinic.owner.Pet    -> jakarta.persistence.Entity                         not found
+   org.springframework.samples.petclinic.owner.Pet    -> jakarta.persistence.JoinColumn                     not found
+   org.springframework.samples.petclinic.owner.Pet    -> jakarta.persistence.ManyToOne                      not found
+   org.springframework.samples.petclinic.owner.Pet    -> jakarta.persistence.OneToMany                      not found
+   org.springframework.samples.petclinic.owner.Pet    -> jakarta.persistence.OrderBy                        not found
+   org.springframework.samples.petclinic.owner.Pet    -> jakarta.persistence.Table                          not found
+   org.springframework.samples.petclinic.owner.Pet    -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.Pet    -> java.time.LocalDate                                java.base
+   org.springframework.samples.petclinic.owner.Pet    -> java.util.Collection                               java.base
+   org.springframework.samples.petclinic.owner.Pet    -> java.util.LinkedHashSet                            java.base
+   org.springframework.samples.petclinic.owner.Pet    -> java.util.Set                                      java.base
+   org.springframework.samples.petclinic.owner.Pet    -> org.springframework.format.annotation.DateTimeFormat not found
+   org.springframework.samples.petclinic.owner.Pet    -> org.springframework.samples.petclinic.model.NamedEntity classes
+   org.springframework.samples.petclinic.owner.PetController -> jakarta.validation.Valid                           not found
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.IllegalArgumentException                 java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.invoke.CallSite                          java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.invoke.LambdaMetafactory                 java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.invoke.MethodHandle                      java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.invoke.MethodHandles                     java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.invoke.MethodHandles$Lookup              java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.invoke.MethodType                        java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.lang.invoke.StringConcatFactory               java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.time.LocalDate                                java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.time.chrono.ChronoLocalDate                   java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.util.Collection                               java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.util.List                                     java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.util.Optional                                 java.base
+   org.springframework.samples.petclinic.owner.PetController -> java.util.function.Supplier                        java.base
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.stereotype.Controller          not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.ui.ModelMap                    not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.util.StringUtils               not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.validation.BindingResult       not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.validation.Validator           not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.web.bind.WebDataBinder         not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.web.bind.annotation.GetMapping not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.web.bind.annotation.InitBinder not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.web.bind.annotation.ModelAttribute not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.web.bind.annotation.PathVariable not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.web.bind.annotation.PostMapping not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.web.bind.annotation.RequestMapping not found
+   org.springframework.samples.petclinic.owner.PetController -> org.springframework.web.servlet.mvc.support.RedirectAttributes not found
+   org.springframework.samples.petclinic.owner.PetType -> jakarta.persistence.Entity                         not found
+   org.springframework.samples.petclinic.owner.PetType -> jakarta.persistence.Table                          not found
+   org.springframework.samples.petclinic.owner.PetType -> org.springframework.samples.petclinic.model.NamedEntity classes
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.lang.invoke.CallSite                          java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.lang.invoke.MethodHandles                     java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.lang.invoke.MethodHandles$Lookup              java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.lang.invoke.MethodType                        java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.lang.invoke.StringConcatFactory               java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.text.ParseException                           java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.util.Collection                               java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.util.Iterator                                 java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.util.List                                     java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> java.util.Locale                                   java.base
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> org.springframework.format.Formatter               not found
+   org.springframework.samples.petclinic.owner.PetTypeFormatter -> org.springframework.stereotype.Component           not found
+   org.springframework.samples.petclinic.owner.PetValidator -> java.lang.Class                                    java.base
+   org.springframework.samples.petclinic.owner.PetValidator -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.PetValidator -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.owner.PetValidator -> java.time.LocalDate                                java.base
+   org.springframework.samples.petclinic.owner.PetValidator -> org.springframework.util.StringUtils               not found
+   org.springframework.samples.petclinic.owner.PetValidator -> org.springframework.validation.Errors              not found
+   org.springframework.samples.petclinic.owner.PetValidator -> org.springframework.validation.Validator           not found
+   org.springframework.samples.petclinic.owner.Visit  -> jakarta.persistence.Column                         not found
+   org.springframework.samples.petclinic.owner.Visit  -> jakarta.persistence.Entity                         not found
+   org.springframework.samples.petclinic.owner.Visit  -> jakarta.persistence.JoinColumn                     not found
+   org.springframework.samples.petclinic.owner.Visit  -> jakarta.persistence.ManyToOne                      not found
+   org.springframework.samples.petclinic.owner.Visit  -> jakarta.persistence.Table                          not found
+   org.springframework.samples.petclinic.owner.Visit  -> jakarta.validation.constraints.NotBlank            not found
+   org.springframework.samples.petclinic.owner.Visit  -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.owner.Visit  -> java.time.LocalDate                                java.base
+   org.springframework.samples.petclinic.owner.Visit  -> org.springframework.format.annotation.DateTimeFormat not found
+   org.springframework.samples.petclinic.owner.Visit  -> org.springframework.samples.petclinic.model.BaseEntity classes
+   org.springframework.samples.petclinic.owner.Visit  -> org.springframework.samples.petclinic.vet.Vet      classes
+   org.springframework.samples.petclinic.owner.VisitController -> jakarta.validation.Valid                           not found
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.IllegalArgumentException                 java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.Integer                                  java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.invoke.CallSite                          java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.invoke.LambdaMetafactory                 java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.invoke.MethodHandle                      java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.invoke.MethodHandles                     java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.invoke.MethodHandles$Lookup              java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.invoke.MethodType                        java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.lang.invoke.StringConcatFactory               java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.util.List                                     java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.util.Map                                      java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.util.Optional                                 java.base
+   org.springframework.samples.petclinic.owner.VisitController -> java.util.function.Supplier                        java.base
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.samples.petclinic.vet.Vet      classes
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.stereotype.Controller          not found
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.validation.BindingResult       not found
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.web.bind.WebDataBinder         not found
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.web.bind.annotation.GetMapping not found
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.web.bind.annotation.InitBinder not found
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.web.bind.annotation.ModelAttribute not found
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.web.bind.annotation.PathVariable not found
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.web.bind.annotation.PostMapping not found
+   org.springframework.samples.petclinic.owner.VisitController -> org.springframework.web.servlet.mvc.support.RedirectAttributes not found
+   org.springframework.samples.petclinic.system.CacheConfiguration -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.system.CacheConfiguration -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.system.CacheConfiguration -> java.lang.invoke.CallSite                          java.base
+   org.springframework.samples.petclinic.system.CacheConfiguration -> java.lang.invoke.LambdaMetafactory                 java.base
+   org.springframework.samples.petclinic.system.CacheConfiguration -> java.lang.invoke.MethodHandle                      java.base
+   org.springframework.samples.petclinic.system.CacheConfiguration -> java.lang.invoke.MethodHandles                     java.base
+   org.springframework.samples.petclinic.system.CacheConfiguration -> java.lang.invoke.MethodHandles$Lookup              java.base
+   org.springframework.samples.petclinic.system.CacheConfiguration -> java.lang.invoke.MethodType                        java.base
+   org.springframework.samples.petclinic.system.CacheConfiguration -> javax.cache.Cache                                  not found
+   org.springframework.samples.petclinic.system.CacheConfiguration -> javax.cache.CacheManager                           not found
+   org.springframework.samples.petclinic.system.CacheConfiguration -> javax.cache.configuration.Configuration            not found
+   org.springframework.samples.petclinic.system.CacheConfiguration -> javax.cache.configuration.MutableConfiguration     not found
+   org.springframework.samples.petclinic.system.CacheConfiguration -> org.springframework.boot.autoconfigure.cache.JCacheManagerCustomizer not found
+   org.springframework.samples.petclinic.system.CacheConfiguration -> org.springframework.cache.annotation.EnableCaching not found
+   org.springframework.samples.petclinic.system.CacheConfiguration -> org.springframework.context.annotation.Bean        not found
+   org.springframework.samples.petclinic.system.CacheConfiguration -> org.springframework.context.annotation.Configuration not found
+   org.springframework.samples.petclinic.system.CrashController -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.system.CrashController -> java.lang.RuntimeException                         java.base
+   org.springframework.samples.petclinic.system.CrashController -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.system.CrashController -> org.springframework.stereotype.Controller          not found
+   org.springframework.samples.petclinic.system.CrashController -> org.springframework.web.bind.annotation.GetMapping not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.system.WebConfiguration -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.system.WebConfiguration -> java.util.Locale                                   java.base
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.context.annotation.Bean        not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.context.annotation.Configuration not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.web.servlet.HandlerInterceptor not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.web.servlet.LocaleResolver     not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.web.servlet.config.annotation.InterceptorRegistration not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.web.servlet.config.annotation.InterceptorRegistry not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.web.servlet.config.annotation.WebMvcConfigurer not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.web.servlet.i18n.LocaleChangeInterceptor not found
+   org.springframework.samples.petclinic.system.WebConfiguration -> org.springframework.web.servlet.i18n.SessionLocaleResolver not found
+   org.springframework.samples.petclinic.system.WelcomeController -> java.lang.Object                                   java.base
+   org.springframework.samples.petclinic.system.WelcomeController -> java.lang.String                                   java.base
+   org.springframework.samples.petclinic.system.WelcomeController -> org.springframework.stereotype.Controller          not found
+   org.springframework.samples.petclinic.system.WelcomeController -> org.springframework.web.bind.annotation.GetMapping not found
+   org.springframework.samples.petclinic.vet.Vet      -> jakarta.persistence.Entity                         not found
+   org.springframework.samples.petclinic.vet.Vet      -> jakarta.persistence.Table                          not found
+   org.springframework.samples.petclinic.vet.Vet      -> org.hibernate.annotations.Immutable                not found
+   org.springframework.samples.petclinic.vet.Vet      -> org.springframework.samples.petclinic.model.Person classes
