@@ -50,3 +50,8 @@ Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`)
 - **Choice.** `references` relationships come from the field declarations in the source text.
 - **Why.** The analyzer records field types without their generic parameters (`List<Pet>` is recorded as `java.util.List`).
 - **Effect.** Without this, the domain graph loses 3 of the 5 domain associations (`Owner → Pet`, `Pet → Visit`, vets `Vet → Specialty`).
+
+### 10. The shared-table edge is built from table rows, with weight 1.0 (step 2d, 2026-10-24)
+- **Choice.** Two classes that map the same table get a `persists` edge with weight 1.0. The edge is built from the entity-to-table rows when the class graph is built, not stored.
+- **Why.** Memo §5.1 left the edge's type and weight to the persists pass. A shared table is the strongest coupling (Newman ranks it above shared classes), and the design stores raw evidence rather than combined edges.
+- **Effect.** The two `Vet` classes (table `vets`) are linked: the only edge in C1 that crosses the two services.

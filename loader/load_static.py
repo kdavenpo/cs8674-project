@@ -15,6 +15,8 @@ from pathlib import Path, PureWindowsPath
 
 from loader.db import connect 
 
+# Constants 
+
 # Memo 5.2: application, configuration and native-hint classes are not nodes. 
 EXCLUDED = {
     "PetClinicApplication", "PetClinicRuntimeHints", "CacheConfiguration", 
@@ -39,6 +41,16 @@ TYPE_NAME = re.compile(r"[\w.]+")
 # @Table and @JoinTable name the tables an entity maps. Short annotation name, as for 
 # @Entity (DECISIONS 7): the analyzer left the vets annotations unresolved. 
 TABLE = re.compile(r'@(?:[\w.]+\.)?(?:Table|JoinTable)\(name = "(\w+)"')
+
+# Spring Data method names that write; every other repository method reads
+WRITE_CALL = re.compile(r"(save|delete)\w*\(")
+
+# Cascade types that carry a write on to the associated entity (design: Database tables)
+CASCADE = re.compile(r"CascadeType\.(?:ALL|PERSIST|MERGE)\b")
+
+# The entity a repository serves: JpaRepository<Owner, Integer>.
+DOMAIN_TYPE = re.compile(r"Repository<([\w.]+),")
+
 
 def read_json(snapshot, file_name, key):
     with open(Path(snapshot) / "analysis" / file_name, encoding="utf-8") as f:
@@ -94,6 +106,22 @@ def load_nodes(con, snapshot):
                 (m["fullName"], m["simpleName"], m["fullName"], parent, service_of[parent]),
             )
 
+def held_repositories(classes):
+    """
+    Each class's domain repository field, when it holds exactly one (memo 5.3).
+    
+    A domain repository is an analyzed interface that extends a Spring Data type. 
+    """
+    repositories = {c["fullName"] for c in classes
+                    if any(t.startswith("org.springframework.data.") for t in c["inheritedTypes"])}
+    held = {}
+    for c in classes:
+        repos = [f for f in c["fieldTypes"] if f in repositories]
+        if len(repos) == 1:
+            held[c["fullName"]] = repos[0]
+    return held 
+
+
 def load_calls(con, snapshot):
     """Add method-level calls edges, counted per (caller, callee) pair."""
     classes = read_json(snapshot, "typeData.json", "classes")
@@ -120,15 +148,13 @@ def load_calls(con, snapshot):
 
     # Unresolved calls (invocationData.json). Credit inherited Spring Data calls to the one domain 
     # repository the calling class holds as a field; drop the rest. 
-    repositories = {c["fullName"] for c in classes
-                    if any(t.startswith("org.springframework.data.") for t in c["inheritedTypes"])}
-    held = {c["fullName"]: [f for f in c["fieldTypes"] if f in repositories] for c in classes}
+    held = held_repositories(classes)
     for inv in read_json(snapshot, "invocationData.json", "invocations"):
         caller = f'{inv["invokingObject"]}::{inv["invokingMethod"]}'
-        repos = held.get(inv["invokingObject"], [])
-        if caller in nodes and SPRING_DATA_CALL.match(inv["invokedMethod"]) and len(repos) == 1:
-            counts[caller, repos[0]] += 1
-            provenance[caller, repos[0]] = "memo 5.3: inherited Spring Data call"
+        repo = held.get(inv["invokingObject"])
+        if caller in nodes and SPRING_DATA_CALL.match(inv["invokedMethod"]) and repo:
+            counts[caller, repo] += 1
+            provenance[caller, repo] = "memo 5.3: inherited Spring Data call"
         else:
             dropped["unresolved"] += 1
 
@@ -200,6 +226,78 @@ def load_tables(con, snapshot):
         rows,
     )
 
+def cascades(classes, entities):
+    """
+    For each entity, the entities a write to it cascades to directly.
+    The analyzer prints each annotation on its own line above the field it annotates.
+    """
+    targets = {}
+    for c in classes:
+        if c["fullName"] not in entities:
+            continue
+        found, annotations = set(), ""
+        for line in c["content"].splitlines():
+            if line.strip().startswith("@"):
+                annotations += line
+                continue
+            field = FIELD.match(line)
+            if field and CASCADE.search(annotations):
+                found |= set(TYPE_NAME.findall(field.group(1))) & entities
+            annotations = ""
+        targets[c["fullName"]] = found
+    return targets
+
+def reached(entity, targets):
+    """Every entity a write to 'entity' reaches through cascades, not counting itself."""
+    seen, todo = set(), [entity]
+    while todo:
+        for t in targets.get(todo.pop(), ()):
+            if t not in seen:
+                seen.add(t)
+                todo.append(t)
+    return seen - {entity}
+
+def load_persists(con, snapshot):
+    """Add persist_read and persist_write rows from the repositories to the entities."""
+    classes = read_json(snapshot, "typeData.json", "classes")
+    node_type = dict(con.execute("SELECT node_id, node_type FROM node"))
+    entities = {n for n, t in node_type.items() if t == "entity"}
+    domain = {c["fullName"]: DOMAIN_TYPE.search(c["content"]).group(1)
+              for c in classes if c["fullName"] in node_type and DOMAIN_TYPE.search(c["content"])}
+    rows = Counter()        # (source, entity, measure, provenance) -> number of methods or call sites 
+
+    # Methods declared in a repository: the entities named in the method. 
+    for m in read_json(snapshot, "methodData.json", "methods"):
+        if m["parentName"] in domain and m["fullName"] in node_type:
+            measure = "persist_write" if WRITE_CALL.match(m["simpleName"] + "(") else "persist_read"
+            for t in sorted(set(m["referencedTypes"]) & entities):
+                rows[m["fullName"], t, measure, "analyzer"] += 1
+
+    # Inherited Spring Data calls (memo 5.3): the repository class and the entity it serves 
+    held = held_repositories(classes)
+    for inv in read_json(snapshot, "invocationData.json", "invocations"):
+        repo = held.get(inv["invokingObject"])
+        caller = f'{inv["invokingObject"]}::{inv["invokingMethod"]}'
+        if caller in node_type and SPRING_DATA_CALL.match(inv["invokedMethod"]) and repo:
+            measure = "persist_write" if WRITE_CALL.match(inv["invokedMethod"]) else "persist_read"
+            rows[repo, domain[repo], measure, "memo 5.3: inherited Spring Data call"] +=1
+
+    # A write also writes every entity it cascades to (design: Database tables)
+    targets = cascades(classes, entities)
+    for (src, entity, measure, _), n in list(rows.items()):
+        if measure == "persist_write":
+            for t in sorted(reached(entity, targets)):
+                rows[src, t, "persist_write", "cascade closure"] +=n
+
+    for (src, entity, measure, provenance), n in rows.items():
+        unit_level = "method" if node_type[src] == "method" else "class"
+        con.execute(
+            "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
+            "VALUES (?, ?, 'persists', 'static', ?, ?, ?, ?)",
+            (src, entity, unit_level, measure, n, provenance)
+        )
+
+
 def main(snapshot, db_path):
     db_path = Path(db_path)
     if db_path.exists():
@@ -211,6 +309,7 @@ def main(snapshot, db_path):
         dropped = load_calls(con, snapshot)
         load_types(con, snapshot)
         load_tables(con, snapshot)
+        load_persists(con, snapshot)
 
     print(f"Loaded {snapshot} into {db_path}")
     

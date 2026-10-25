@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest 
 
 from loader.db import connect 
-from loader.load_static import EXCLUDED, load_calls, load_nodes, load_types, load_tables  
+from loader.load_static import EXCLUDED, load_calls, load_nodes, load_persists, load_tables, load_types  
 
 SNAPSHOT = Path(__file__).resolve().parent.parent / "data" / "static" / "2026-10-18"
 
@@ -120,3 +120,32 @@ def test_the_one_shared_table_links_the_two_services(tables_db):
         "JOIN edge_fact b on b.dst_node = a.dst_node AND a.src_node < b.src_node "
         "WHERE a.measure = 'maps_table' AND b.measure = 'maps_table'").fetchall()
     assert [(short(a), short(b), t) for a, b, t in shared] == [("vet.Vet", "vets.model.Vet", "table:vets")]
+
+@pytest.fixture
+def persists_db(db):
+    load_persists(db, SNAPSHOT)
+    return db
+
+def persist_pairs(db, measure):
+    """Class-level (source, entity) -> value for one persist measure, short names."""
+    return {(short(s), short(d)): v for s, d, v in db.execute(
+        "SELECT s.parent_class, e.dst_node, SUM(e.value) FROM edge_fact e "
+        "JOIN node s ON s.node_id = e.src_node WHERE e.measure = ? "
+        "GROUP BY s.parent_class, e.dst_node", (measure,))}
+
+def test_reads(persists_db):
+    assert set(persist_pairs(persists_db, "persist_read")) == {
+        ("owner.OwnerRepository", "owner.Owner"),           # findById, findByLastNameStartingWith
+        ("owner.OwnerRepository", "owner.PetType"),         # findPetTypes
+        ("owner.OwnerRepository", "owner.Visit"),           # findVisitsByOwnerId (modification B)
+        ("owner.OwnerRepository", "vet.Vet"),               # findVets (modification A)
+        ("vets.model.VetRepository", "vets.model.Vet"),     # inherited findAll 
+    }
+
+def test_writes_cascade_from_owner_to_pets_and_visits(persists_db): 
+    assert persist_pairs(persists_db, "persist_write") == {
+        ("owner.OwnerRepository", "owner.Owner"): 5,        # five inherited save(owner) calls
+        ("owner.OwnerRepository", "owner.Pet"): 5,          # cascade = ALL
+        ("owner.OwnerRepository", "owner.Visit"): 5,        # cascade = ALL, through Pet 
+    }
+    
