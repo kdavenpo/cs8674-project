@@ -37,7 +37,14 @@ TODO
 
 ## Usage
 
-TODO
+Build the database from the static snapshot, from the repository root:
+
+```
+python -m loader.load_static data/static/2026-10-18 data/project.db
+python -m pytest tests
+```
+
+The loader expects a Java Spring Boot system using JPA and Spring Data, analyzed by Sellami's analyzer, with each service a Maven or Gradle module (`<service>/src/main/java`). The tests check the counts for the PetClinic snapshot.
 
 ## Results
 

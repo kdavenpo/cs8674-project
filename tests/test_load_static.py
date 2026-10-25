@@ -3,7 +3,9 @@ from pathlib import Path
 import pytest 
 
 from loader.db import connect 
-from loader.load_static import EXCLUDED, load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types  
+from loader.load_static import (
+    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, source_path,
+)
 
 SNAPSHOT = Path(__file__).resolve().parent.parent / "data" / "static" / "2026-10-18"
 
@@ -23,9 +25,12 @@ def test_node_counts(db):
     assert count(db, "entity") == 7
     assert count(db, "method") == 127
 
-def test_excluded_classes_are_not_nodes(db):
+def test_excluded_classes_are_the_memos_six(db):
+    # with test_node_counts (20 of 26 kept), this shows the rule excludes exactly these six
+    memo_5_2 = {"PetClinicApplication", "PetClinicRuntimeHints", "CacheConfiguration",
+                "WebConfiguration", "VetsServiceApplication", "CacheConfig"}
     names = {row[0] for row in db.execute("SELECT name FROM node")}
-    assert not names & EXCLUDED 
+    assert not names & memo_5_2
 
 def test_each_service_has_its_own_vet_entity(db):
     rows = db.execute(
@@ -198,3 +203,8 @@ def test_framework_called_classes_are_reached(endpoints_db):
     pet_form = reached_classes(endpoints_db, "endpoint:clinic-core:POST /owners/{ownerId}/pets/new")
     assert "owner.PetValidator" in pet_form       # created in the initPetBinder hook
     assert "owner.PetTypeFormatter" in pet_form   # Formatter<PetType>, called by Spring
+
+def test_service_folder_from_windows_or_posix_paths():
+    expected = ("billing", "billing/src/main/java/a/B.java")
+    assert source_path(r"C:\work\apps\billing\src\main\java\a\B.java") == expected
+    assert source_path("/home/me/apps/billing/src/main/java/a/B.java") == expected   

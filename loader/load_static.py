@@ -11,17 +11,16 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict, deque
-from pathlib import Path, PureWindowsPath 
+from pathlib import Path, PurePosixPath, PureWindowsPath 
 
 from loader.db import connect 
 
 # Constants 
 
-# Memo 5.2: application, configuration and native-hint classes are not nodes. 
-EXCLUDED = {
-    "PetClinicApplication", "PetClinicRuntimeHints", "CacheConfiguration", 
-    "WebConfiguration", "VetsServiceApplication", "CacheConfig",
-}
+# Memo 5.2: application, configuration and native-hint classes are not nodes. Stated as a rule,
+# so it carries to other Spring systems; on PetClinic it picks out the six classes the memo names.
+INFRASTRUCTURE = re.compile(r"^@(?:[\w.]+\.)?(?:SpringBootApplication|Configuration)\b", re.MULTILINE)
+NATIVE_HINTS = "org.springframework.aot.hint.RuntimeHintsRegistrar"
 
 # A class annotated @Entity maps a table, so it is an entity node. Match the simple
 # name: in vets the analyzer could not resolve jakarta.persistence and wrote 
@@ -65,24 +64,27 @@ def read_json(snapshot, file_name, key):
     with open(Path(snapshot) / "analysis" / file_name, encoding="utf-8") as f:
         return json.load(f)[key]
 
-
 def source_path(file_path):
-    """
-    Split an analyzer path into (service, path from the service folder).
+    """Split an analyzer path into (service, path from the service folder).
 
-    The analyzer ran on Windows over subject-src\\clinic-core and subject-src\\vets,
-    so the folder after subject-src names the service.
+    Each service is a Maven or Gradle module, so its folder is the one that holds src/main.
+    Accepts Windows or POSIX paths.
     """
-    parts = PureWindowsPath(file_path).parts 
-    i = parts.index("subject-src")
-    return parts[i + 1], "/".join(parts[i + 1:])
+    path = PureWindowsPath(file_path) if "\\" in file_path else PurePosixPath(file_path)
+    parts = path.parts
+    i = next(i for i in range(1, len(parts) - 1) if parts[i] == "src" and parts[i + 1] == "main")
+    return parts[i - 1], "/".join(parts[i - 1:])
+
+def is_infrastructure(c):
+    """True for an application, configuration or native-hint class (memo 5.2)."""
+    return bool(INFRASTRUCTURE.search(annotations(c["content"]))) or NATIVE_HINTS in c["inheritedTypes"]
 
 def load_nodes(con, snapshot): 
     """
     Add service, class and method nodes
     """
     classes = [c for c in read_json(snapshot, "typeData.json", "classes")
-               if c["simpleName"] not in EXCLUDED]
+               if not is_infrastructure(c)]
 
     service_of = {}
     for c in classes: 
