@@ -10,7 +10,7 @@ Use from the repo root:
 import json
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict, deque
 from pathlib import Path, PureWindowsPath 
 
 from loader.db import connect 
@@ -51,6 +51,15 @@ CASCADE = re.compile(r"CascadeType\.(?:ALL|PERSIST|MERGE)\b")
 # The entity a repository serves: JpaRepository<Owner, Integer>.
 DOMAIN_TYPE = re.compile(r"Repository<([\w.]+),")
 
+# Spring MVC request mappings. A method's paths are appended to its class's @RequestMapping path. 
+MAPPING = re.compile(r"^@(?:[\w.]+\.)?(Get|Post|Put|Delete|Patch|Request)Mapping\b(?:\((.*)\))?", re.MULTILINE)
+PATH = re.compile(r'"(/[^"]*)"')
+
+# Methods Spring runs before every handler in the same controller. 
+HOOK = re.compile(r"^@(?:[\w.]+\.)?(?:ModelAttribute|InitBinder)\b", re.MULTILINE)
+
+# A Spring formatter and the type it converts: implements Formatter<PetType>
+FORMATTER = re.compile(r"implements\s[^{]*\bFormatter<([\w.]+)>")
 
 def read_json(snapshot, file_name, key):
     with open(Path(snapshot) / "analysis" / file_name, encoding="utf-8") as f:
@@ -297,6 +306,95 @@ def load_persists(con, snapshot):
             (src, entity, unit_level, measure, n, provenance)
         )
 
+def annotations(content):
+    """The annotation lines above a class or method declaration, skipping its Javadoc."""
+    lines = []
+    for line in content.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("@"):
+            lines.append(stripped)
+        elif stripped and not stripped.startswith(("/", "*")):
+            break
+    return "\n".join(lines)
+
+def paths(arguments):
+    """The paths in a mapping annotation's arguments; no path means the empty path."""
+    return PATH.findall(arguments or "") or [""]
+
+def closure(starts, follows):
+    """Every node reachable from `starts`, with its fewest hops (the starts are 0)."""
+    hops = {s: 0 for s in starts}
+    queue = deque(starts)
+    while queue:
+        n = queue.popleft()
+        for d in follows[n]:
+            if d not in hops:
+                hops[d] = hops[n] + 1
+                queue.append(d)
+    return hops
+
+def load_endpoints(con, snapshot):
+    """Add a node per endpoint and its endpoint_reach rows, the static closure from its entry methods."""
+    node = {n: (node_type, parent_class, service) for n, node_type, parent_class, service in con.execute(
+        "SELECT node_id, node_type, parent_class, parent_service FROM node")}
+
+    # Class-level @RequestMapping path, if any.
+    prefix = {}
+    for c in read_json(snapshot, "typeData.json", "classes"):
+        if c["fullName"] in node:
+            found = [a for a in MAPPING.finditer(annotations(c["content"])) if a.group(1) == "Request"]
+            prefix[c["fullName"]] = paths(found[0].group(2))[0] if found else ""
+
+    # Handlers (one endpoint per HTTP method and path) and the hooks Spring runs before them. 
+    endpoints = []
+    hooks = defaultdict(list)
+    for m in read_json(snapshot, "methodData.json", "methods"):
+        if m["fullName"] not in node:
+            continue
+        method_annotations = annotations(m["content"])
+        if HOOK.search(method_annotations):
+            hooks[m["parentName"]].append(m["fullName"])
+        for a in MAPPING.finditer(method_annotations):
+            if a.group(1) != "Request":   # a method-level @RequestMapping names no HTTP method
+                for path in paths(a.group(2)):
+                    endpoints.append((a.group(1).upper(), (prefix[m["parentName"]] + path) or "/", m["fullName"]))
+
+    # What a request needs (DECISIONS 11): the code it calls, the entities it reads or writes and
+    # the entities JPA loads with them, every analyzed class its methods name, and the Spring
+    # formatters for any type it reaches.
+    follows = defaultdict(set)
+    for src, dst in con.execute(
+            "SELECT src_node, dst_node FROM edge_fact "
+            "WHERE edge_type IN ('calls', 'uses', 'persists', 'references') AND measure <> 'maps_table'"):
+        follows[src].add(dst)   
+    for m in read_json(snapshot, "methodData.json", "methods"):
+        if m["fullName"] in node:
+            follows[m["fullName"]] |= {t for t in m["referencedTypes"]
+                                       if t in node and node[t][0] in ("class", "entity")}
+    for c in read_json(snapshot, "typeData.json", "classes"):
+        target = FORMATTER.search(c["content"])
+        if c["fullName"] in node and target and target.group(1) in node:
+            follows[target.group(1)].add(c["fullName"])
+
+    for http_method, path, handler in sorted(endpoints):
+        _, controller, service = node[handler]
+        endpoint_id = f"endpoint:{service.removeprefix('service:')}:{http_method} {path}"
+        con.execute(
+            "INSERT INTO node (node_id, node_type, name, parent_class, parent_service) "
+            "VALUES (?, 'endpoint', ?, ?, ?)",
+            (endpoint_id, f"{http_method} {path}", controller, service),
+        )
+        hops = closure([handler] + hooks[controller], follows)
+        by_class = {}
+        for n, h in hops.items():
+            c = node[n][1]
+            by_class[c] = min(h, by_class.get(c, h))
+        rows = [(endpoint_id, n, "method", h) for n, h in hops.items() if node[n][0] == "method"]
+        rows += [(endpoint_id, c, "class", h) for c, h in by_class.items()]
+        con.executemany(
+            "INSERT INTO endpoint_reach (endpoint, node_id, unit_level, hops) VALUES (?, ?, ?, ?)",
+            rows,
+        )
 
 def main(snapshot, db_path):
     db_path = Path(db_path)
@@ -310,6 +408,7 @@ def main(snapshot, db_path):
         load_types(con, snapshot)
         load_tables(con, snapshot)
         load_persists(con, snapshot)
+        load_endpoints(con, snapshot)
 
     print(f"Loaded {snapshot} into {db_path}")
     
@@ -321,6 +420,11 @@ def main(snapshot, db_path):
             "SELECT edge_type, provenance, COUNT(*), SUM(value) FROM edge_fact "
             "GROUP BY edge_type, provenance ORDER BY edge_type, provenance"):
         print(f"    {edge_type} ({provenance}): {rows} rows, value total {total:.0f}")
+    
+    for unit_level, rows in con.execute(
+            "SELECT unit_level, COUNT(*) FROM endpoint_reach GROUP BY unit_level ORDER BY unit_level"):
+        print(f"    endpoint_reach ({unit_level}): {rows} rows")
+    
     for reason, n in sorted(dropped.items()):
         print(f"    dropped, {reason}: {n}")
     

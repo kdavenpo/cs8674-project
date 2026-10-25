@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest 
 
 from loader.db import connect 
-from loader.load_static import EXCLUDED, load_calls, load_nodes, load_persists, load_tables, load_types  
+from loader.load_static import EXCLUDED, load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types  
 
 SNAPSHOT = Path(__file__).resolve().parent.parent / "data" / "static" / "2026-10-18"
 
@@ -148,4 +148,53 @@ def test_writes_cascade_from_owner_to_pets_and_visits(persists_db):
         ("owner.OwnerRepository", "owner.Pet"): 5,          # cascade = ALL
         ("owner.OwnerRepository", "owner.Visit"): 5,        # cascade = ALL, through Pet 
     }
-    
+
+@pytest.fixture
+def endpoints_db(db):
+    for load in (load_calls, load_types, load_tables, load_persists, load_endpoints):
+        load(db, SNAPSHOT)
+    return db
+
+def reached_classes(db, endpoint):
+    """Short names of the classes an endpoint reaches."""
+    return {short(n) for n, in db.execute(
+        "SELECT node_id FROM endpoint_reach WHERE endpoint = ? AND unit_level = 'class'", (endpoint,))}
+
+def test_sixteen_endpoints(endpoints_db):
+    names = {n for n, in endpoints_db.execute("SELECT name FROM node WHERE node_type = 'endpoint'")}
+    assert names == {   # as listed in clinic-core's MODIFICATIONS.md, plus GET /vets
+        "GET /", "GET /oups", "GET /owners/new", "POST /owners/new", "GET /owners/find", "GET /owners",
+        "GET /owners/{ownerId}", "GET /owners/{ownerId}/edit", "POST /owners/{ownerId}/edit",
+        "GET /owners/{ownerId}/pets/new", "POST /owners/{ownerId}/pets/new",
+        "GET /owners/{ownerId}/pets/{petId}/edit", "POST /owners/{ownerId}/pets/{petId}/edit",
+        "GET /owners/{ownerId}/pets/{petId}/visits/new", "POST /owners/{ownerId}/pets/{petId}/visits/new",
+        "GET /vets",
+    }
+
+def test_each_endpoint_starts_at_its_controller(endpoints_db):
+    at_zero = endpoints_db.execute(
+        "SELECT COUNT(*) FROM endpoint_reach r JOIN node e ON e.node_id = r.endpoint "
+        "WHERE r.unit_level = 'class' AND r.node_id = e.parent_class AND r.hops = 0").fetchone()[0]
+    assert at_zero == 16
+
+def test_controller_hooks_run_before_every_handler(endpoints_db):
+    # populateVets (@ModelAttribute) reads the vets for the new-visit form: modification A
+    assert "vet.Vet" in reached_classes(endpoints_db, "endpoint:clinic-core:GET /owners/{ownerId}/pets/{petId}/visits/new")
+    # findOwner (@ModelAttribute) runs even for the new-owner form
+    assert "owner.OwnerRepository" in reached_classes(endpoints_db, "endpoint:clinic-core:GET /owners/new")
+
+def test_vets_endpoint_stays_in_vets(endpoints_db):
+    assert reached_classes(endpoints_db, "endpoint:vets:GET /vets") == {
+        "vets.web.VetResource", "vets.model.VetRepository", "vets.model.Vet", 
+        "vets.model.Specialty"}         # loaded eagerly with each Vet
+
+def test_every_class_is_reached(endpoints_db):
+    unreached = {n for n, in endpoints_db.execute(
+        "SELECT name FROM node WHERE node_type IN ('class', 'entity') "
+        "AND node_id NOT IN (SELECT node_id FROM endpoint_reach WHERE unit_level = 'class')")}
+    assert unreached == set()
+
+def test_framework_called_classes_are_reached(endpoints_db):
+    pet_form = reached_classes(endpoints_db, "endpoint:clinic-core:POST /owners/{ownerId}/pets/new")
+    assert "owner.PetValidator" in pet_form       # created in the initPetBinder hook
+    assert "owner.PetTypeFormatter" in pet_form   # Formatter<PetType>, called by Spring
