@@ -1,6 +1,6 @@
 # Implementation decisions
 
-This document records the design decisions that are not fully defined in the design document and freeze memo. Decisions 2 and 3 add rules to the freeze memo and are recorded in its 2026-10-24 addendum; the others apply the design or the memo without changing it.
+This document records the design decisions that are not fully defined in the design document and freeze memo. Decisions 2, 3 and 11 add rules to the freeze memo and are recorded in its addenda (§9, 2026-10-24; §10, 2026-10-25); the others apply the design or the memo without changing it.
 
 Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`) and "the parsing service" is `decomp-parsing-service` (fork `559570f`).
 
@@ -55,3 +55,8 @@ Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`)
 - **Choice.** Two classes that map the same table get a `persists` edge with weight 1.0. The edge is built from the entity-to-table rows when the class graph is built, not stored.
 - **Why.** Memo §5.1 left the edge's type and weight to the persists pass. A shared table is the strongest coupling (Newman ranks it above shared classes), and the design stores raw evidence rather than combined edges.
 - **Effect.** The two `Vet` classes (table `vets`) are linked: the only edge in C1 that crosses the two services.
+
+### 11. What an endpoint reaches (step 2f, 2026-10-25)
+- **Choice.** An endpoint's reach starts at its handler and at the controller's `@ModelAttribute` and `@InitBinder` methods. It follows `calls`, `uses`, `persists` and `references` edges, every analyzed class a reached method names, and a Spring `Formatter<T>` wherever `T` is reached.
+- **Why.** Reach sets both the dynamic weight and each service's required classes, so it must include every class a request needs. Spring runs the hooks before every handler, JPA loads eager associations, and a validator created with `new` or a formatter that Spring calls itself is invisible to a walk over calls alone.
+- **Effect.** Every class is reached by at least one endpoint. Without these rules, `PetValidator`, `PetTypeFormatter` and `Specialty` were reached by none: singletons in C2, missing from every service outline, and wrongly flagged as dead code. Reach sets are larger and more alike (126 class rows), so the dynamic graph is denser.

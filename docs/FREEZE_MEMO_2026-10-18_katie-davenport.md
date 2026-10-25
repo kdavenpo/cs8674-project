@@ -99,3 +99,9 @@ Two rules added while building the loader, before any clustering or data-collect
 
 1. **Static extraction (adds to §5).** A call to an inherited method counts against the class of the object it is called on (its receiver), not the class that declares it: `owner.getId()` is a call to `Owner`, not `BaseEntity`. Receiver types are read from the compiled classes of the frozen code with `javap` (JDK 17).
 2. **C1 and C2 (adds to §3).** After Leiden, each `@MappedSuperclass` (`BaseEntity`, `NamedEntity`, `Person`) is placed in the cluster holding most of its subclasses. Otherwise these classes, which keep only `extends` edges (weight 0 under the default preset), would form one-class clusters.
+
+## 10. Addendum, 2026-10-25
+
+One rule added while building the loader, before any clustering or data-collection run. Details in `docs/DECISIONS.md` (entry 11).
+
+3. **Endpoint reach (adds to §5).** An endpoint's reach starts at its handler and at the controller's `@ModelAttribute` and `@InitBinder` methods, and follows `calls`, `uses`, `persists` and `references` edges, every analyzed class a reached method names, and a Spring `Formatter<T>` wherever `T` is reached. Without this, three classes the endpoints need (`PetValidator`, `PetTypeFormatter`, `Specialty`) would be reached by no endpoint.
