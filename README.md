@@ -40,7 +40,7 @@ TODO
 Build the database from the static snapshot, from the repository root:
 
 ```
-python -m loader.load_static data/static/2026-10-18 data/project.db
+python -m loader.load_static data/static/2026-10-18 data/bytecode/2026-10-25 data/project.db
 python -m pytest tests
 ```
 

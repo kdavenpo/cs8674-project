@@ -8,6 +8,7 @@ from loader.load_static import (
 )
 
 SNAPSHOT = Path(__file__).resolve().parent.parent / "data" / "static" / "2026-10-18"
+BYTECODE = Path(__file__).resolve().parent.parent / "data" / "bytecode" / "2026-10-25"
 
 @pytest.fixture
 def db():
@@ -40,7 +41,7 @@ def test_each_service_has_its_own_vet_entity(db):
 
 @pytest.fixture
 def calls_db(db):
-    load_calls(db, SNAPSHOT)   
+    load_calls(db, SNAPSHOT, BYTECODE)   
     return db 
 
 def short(name):
@@ -49,7 +50,8 @@ def short(name):
 def test_call_counts(calls_db):
     rows = {provenance: (n, total) for provenance, n, total in calls_db.execute(
         "SELECT provenance, COUNT(*), SUM(value) FROM edge_fact WHERE edge_type = 'calls' GROUP BY provenance")} 
-    assert rows["analyzer"] == (71, 78)
+    assert rows["analyzer"] == (43, 46)
+    assert rows["memo 9: receiver from bytecode"] == (28, 32)   # same 78 call sites as the analyzer found
     assert rows["memo 5.3: inherited Spring Data call"] == (6, 6)
 
 def test_inherited_calls_go_to_the_held_repository(calls_db):
@@ -62,6 +64,13 @@ def test_inherited_calls_go_to_the_held_repository(calls_db):
         ("owner.VisitController", "owner.OwnerRepository"),
         ("vets.web.VetResource", "vets.model.VetRepository"),
     }
+
+def test_inherited_calls_count_against_the_receiver(calls_db):
+    pairs = edge_pairs(calls_db, "calls")
+    superclasses = {"model.BaseEntity", "model.NamedEntity", "model.Person"}
+    assert {(s, d) for s, d in pairs if d in superclasses and s != d} == set()
+    # visit.getVet().getId(): the receiver is the vet, which the declaring class hid
+    assert ("owner.VisitController", "vet.Vet") in pairs
 
 def test_no_call_crosses_services(calls_db):
     crossing = calls_db.execute(
@@ -156,7 +165,8 @@ def test_writes_cascade_from_owner_to_pets_and_visits(persists_db):
 
 @pytest.fixture
 def endpoints_db(db):
-    for load in (load_calls, load_types, load_tables, load_persists, load_endpoints):
+    load_calls(db, SNAPSHOT, BYTECODE)
+    for load in (load_types, load_tables, load_persists, load_endpoints):
         load(db, SNAPSHOT)
     return db
 

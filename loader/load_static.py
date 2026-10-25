@@ -1,10 +1,11 @@
 """
 Load the static snapshot (Sellami's analyzer output) into the project database.
 
-The rules applied here are fixed in the freeze memo of 2026-10-18, section 5. 
+The rules applied here are fixed in the freeze memo of 2026-10-18, section 5 and its addenda.
+The second argument is the javap output of the same frozen code (step 3a), used to find receivers.
 
-Use from the repo root: 
-    python -m loader.load_static data/static/2026-10-18 data/project.db
+Use from the repo root:
+    python -m loader.load_static data/static/2026-10-18 data/bytecode/2026-10-25 data/project.db
 
 """
 import json
@@ -59,6 +60,16 @@ HOOK = re.compile(r"^@(?:[\w.]+\.)?(?:ModelAttribute|InitBinder)\b", re.MULTILIN
 
 # A Spring formatter and the type it converts: implements Formatter<PetType>
 FORMATTER = re.compile(r"implements\s[^{]*\bFormatter<([\w.]+)>")
+
+# javap -c -p output (step 3a): class headers, method headers, and the comment on each call.
+# javap leaves out the receiver's class when it is the class being printed.
+JAVAP_CLASS = re.compile(r"^(?:[\w ]+ )?(?:class|interface) ([\w.$]+)")
+JAVAP_METHOD = re.compile(r"^  (?:[\w$.\[\]]+ )*?([\w$.]+)\((.*)\)(?: throws [\w$., ]+)?;$")
+JAVAP_CALL = re.compile(r"// (?:Interface)?Method (?:([\w/$]+)\.)?([\w$]+):\(([^)]*)\)")
+GENERIC = re.compile(r"<[^<>]*>")
+DESCRIPTOR = re.compile(r"(\[*)(?:L([\w/$]+);|([BCDFIJSZ]))")
+PRIMITIVE = {"B": "byte", "C": "char", "D": "double", "F": "float",
+             "I": "int", "J": "long", "S": "short", "Z": "boolean"}
 
 def read_json(snapshot, file_name, key):
     with open(Path(snapshot) / "analysis" / file_name, encoding="utf-8") as f:
@@ -117,6 +128,51 @@ def load_nodes(con, snapshot):
                 (m["fullName"], m["simpleName"], m["fullName"], parent, service_of[parent]),
             )
 
+def erase(text):
+    """Drop generic arguments, as the analyzer's method names do: List<Pet> becomes List."""
+    while GENERIC.search(text):
+        text = GENERIC.sub("", text)
+    return text
+
+def descriptor_types(descriptor):
+    """JVM parameter descriptor to Java type names: ILjava/lang/String; -> (int, java.lang.String)."""
+    return tuple((name.replace("/", ".") if name else PRIMITIVE[primitive]) + "[]" * len(dims)
+                 for dims, name, primitive in DESCRIPTOR.findall(descriptor))
+
+def compiled_calls(bytecode):
+    """Each compiled method's calls, from the javap output: method -> Counter of
+    (receiver class, method name, parameter types). javac records the receiver's class."""
+    calls = defaultdict(Counter)
+    for path in sorted(Path(bytecode).glob("*.javap.txt")):
+        cls = method = None
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            header = JAVAP_CLASS.match(line)
+            signature = JAVAP_METHOD.match(erase(line))
+            call = JAVAP_CALL.search(line)
+            if header:
+                cls, method = header.group(1), None
+            elif signature and cls:
+                name, params = signature.groups()
+                method = f"{cls}::{name}({params.replace(', ', ',')})"
+            elif call and method:
+                receiver, name, descriptor = call.groups()
+                receiver = receiver.replace("/", ".") if receiver else cls
+                calls[method][receiver, name, descriptor_types(descriptor)] += 1
+    return calls
+
+def subclasses(classes, nodes):
+    """Each analyzed class mapped to the analyzed classes below it in the hierarchy."""
+    parents = {c["fullName"]: [t for t in c["inheritedTypes"] if t in nodes]
+               for c in classes if c["fullName"] in nodes}
+    below = defaultdict(set)
+    for c in parents:
+        todo = list(parents[c])
+        while todo:
+            p = todo.pop()
+            below[p].add(c)
+            todo.extend(parents.get(p, []))
+    return below
+
 def held_repositories(classes):
     """
     Each class's domain repository field, when it holds exactly one (memo 5.3).
@@ -133,7 +189,7 @@ def held_repositories(classes):
     return held 
 
 
-def load_calls(con, snapshot):
+def load_calls(con, snapshot, bytecode=None):
     """Add method-level calls edges, counted per (caller, callee) pair."""
     classes = read_json(snapshot, "typeData.json", "classes")
     nodes = {row[0] for row in con.execute("SELECT node_id FROM node")}
@@ -156,6 +212,24 @@ def load_calls(con, snapshot):
                 dropped["callee has no method node"] += 1   # e.g. an implicit constructor
             else:
                 dropped["callee outside the analyzed classes"] += 1
+
+    # Memo 9 (DECISIONS 3): a call to a method declared in a superclass counts against the
+    # receiver's class, read from the compiled classes.
+    if bytecode:
+        compiled = compiled_calls(bytecode)
+        below = subclasses(classes, nodes)
+        for (caller, callee), n in list(counts.items()):
+            declaring, method = callee.split("::", 1)
+            name, params = method[:-1].split("(")
+            types = tuple(params.split(",")) if params else ()
+            found = {r: k for (r, called, t), k in compiled[caller].items()
+                     if called == name and t == types and r in below[declaring]}
+            if found:
+                del counts[caller, callee]
+                for receiver, k in found.items():
+                    target = f"{receiver}::{method}" if f"{receiver}::{method}" in nodes else receiver
+                    counts[caller, target] += k
+                    provenance[caller, target] = "memo 9: receiver from bytecode"
 
     # Unresolved calls (invocationData.json). Credit inherited Spring Data calls to the one domain 
     # repository the calling class holds as a field; drop the rest. 
@@ -398,7 +472,7 @@ def load_endpoints(con, snapshot):
             rows,
         )
 
-def main(snapshot, db_path):
+def main(snapshot, bytecode, db_path):
     db_path = Path(db_path)
     if db_path.exists():
         db_path.unlink()    # always rebuild from the snapshot, never add to an old file 
@@ -406,7 +480,7 @@ def main(snapshot, db_path):
     con = connect(db_path)
     with con:
         load_nodes(con, snapshot)
-        dropped = load_calls(con, snapshot)
+        dropped = load_calls(con, snapshot, bytecode)
         load_types(con, snapshot)
         load_tables(con, snapshot)
         load_persists(con, snapshot)
@@ -433,4 +507,4 @@ def main(snapshot, db_path):
     con.close()
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3])
