@@ -1,6 +1,6 @@
 # Implementation decisions
 
-This document records the design decisions that are not fully defined in the design document and freeze memo. Decisions 2, 3 and 11 add rules to the freeze memo and are recorded in its addenda (§9, 2026-10-24; §10, 2026-10-25); the others apply the design or the memo without changing it.
+This document records the design decisions that are not fully defined in the design document and freeze memo. Decisions 2, 3 and 11 add rules to the freeze memo and are recorded in its addenda (§9, 2026-10-24; §10, 2026-10-25); decisions 15–20 change the scope (§11, 2026-10-30); the others apply the design or the memo without changing it.
 
 Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`) and "the parsing service" is `decomp-parsing-service` (fork `559570f`).
 
@@ -70,3 +70,38 @@ Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`)
 - **Choice.** Each service's access log is the source: only lines inside the Locust run's window count; a request whose template is an error page (`GET /oups` is logged as `/error`) is matched to its endpoint by its path; `failures` counts responses with status 400 or above; `p50_ms` and `p95_ms` are server-side, from the log's duration field.
 - **Why.** The design makes each service's log the authoritative count. The design's note to take latency from Locust's CSV is not followed for this table: the logs time each request inside the service, the same way for every service, and Locust's client-side figures stay in the run folder.
 - **Effect.** Counts equal Locust's exactly (2,936; clinic-core 2,638, vets 298). `GET /oups` shows 36 failures, all its deliberate 500s. Latencies are lower than Locust's by the network and client time.
+
+### 14. `WelcomeController` and `CrashController` stay in clusters of their own (Nov 1, 2026-10-30)
+- **Choice.** No rule places these two controllers. Where Leiden leaves each in a one-class cluster, it is reported as it is.
+- **Why.** Neither calls, uses or reaches any other class (the home page and a deliberate error page), so no signal says where they belong; a placement rule would invent one. Placing them is left to the human, in C3.
+- **Effect.** C1 and C2 each likely include two one-class clusters, flagged as outliers under memo §1 rule 5, and counted in the metrics as they stand.
+
+### 15. Two graphs and two algorithms (scope change, 2026-10-30)
+- **Choice.** The domain graph, the context map, Louvain and the Filippone calibration are dropped. RQ1 uses the static and dynamic graphs, each clustered with Leiden and HDBSCAN.
+- **Why.** None of the three research questions needs the domain graph; the time goes to the critical path.
+- **Effect.** Four decompositions (C1, C2 and two HDBSCAN arms) plus the starting system as baseline. HDBSCAN is the first thing to cut if the schedule slips.
+
+### 16. RQ2 by estimate, tested on one deployment (scope change, 2026-10-30)
+- **Choice.** Each decomposition's runtime cost is estimated: every endpoint's measured baseline latency plus its remote hops times the measured cost of one remote call, weighted by its traffic. C3 alone is deployed as real services on PetClinic, and its measured latency is compared with its estimate. Deploying C1 and C2 is a stretch goal.
+- **Why.** Deploying every decomposition means rewriting every boundary-crossing call for each one, which was most of E2's cost. One deployment shows real behaviour and tests whether the estimates can be trusted.
+- **Effect.** RQ2 reports estimated cost for all decompositions and measured cost for C3. The full E2 matrix moves to future work.
+
+### 17. C3 moves endpoints or classes, measured at method level (scope change, 2026-10-30)
+- **Choice.** A move names an endpoint or a class. Moving an endpoint moves its handler method, which may split its controller between services. C3 starts from the parent with the higher SM (memo §1 rule 1). Metrics are computed at method level: each method belongs to its class's service unless a move places it elsewhere.
+- **Why.** A controller can combine endpoints that belong in different services, and moving whole classes cannot separate them. Calls are stored method to method, so method-level metrics need no new data.
+- **Effect.** Splitting a controller goes slightly beyond lift and shift; it is recorded as a small exception. Clustering itself stays at class level.
+
+### 18. A Streamlit app in place of the interactive canvas (scope change, 2026-10-30)
+- **Choice.** A small Streamlit app shows C1 and C2 side by side on one fixed layout, lets the user pick the algorithm, takes moves through a form (saved to the moves file), and redraws C3 with its updated metrics and estimated cost after each move. Endpoints appear as small nodes on their controllers, tables optionally; a separate picture shows one endpoint's full flow.
+- **Why.** RQ3 needs a human to make and see moves, not a drag-and-drop canvas. Streamlit keeps the tool in Python with no front-end code.
+- **Effect.** The FastAPI layer, Cytoscape canvas, overlays and drill-down move to future work.
+
+### 19. A bytecode extractor replaces Sellami's tools (scope change, 2026-10-30)
+- **Choice.** The static data comes from `javap` output of the compiled classes: classes and methods, calls with their receivers, field types with generics, annotations, and constructor calls. It is checked against the current PetClinic database.
+- **Why.** Five corrections were needed to Sellami's analyzer (threat 11a), and the compiled classes record each directly. One source also makes the second system simpler to extract.
+- **Effect.** When it lands, decisions 3, 7, 8 and 9 and memo §5.3 describe workarounds that are no longer needed; they stay as the record of the PetClinic data loaded before.
+
+### 20. Grafana k6 as the load generator, and a second subject system (scope change, 2026-10-30)
+- **Choice.** Load tests move from Locust to k6, run in Docker from an image pinned by version and digest, with the profile of decision 12; the PetClinic baseline is run again with k6 (run 2) and compared with run 1. A second Spring + JPA system with a service layer is added (candidate `citerus/dddsample-core`): bytecode extraction, one k6 run, static and dynamic graphs, Leiden and HDBSCAN; its decompositions are not deployed.
+- **Why.** k6 is the tooling used at work. The counts and latencies come from the access logs (decision 13), so the load tool does not change what is measured. The second system tests the clustering and graphs on a richer structure than PetClinic.
+- **Effect.** Run 1 stays as the Locust record. The second system's deployment is a stretch goal.

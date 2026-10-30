@@ -105,3 +105,15 @@ Two rules added while building the loader, before any clustering or data-collect
 One rule added while building the loader, before any clustering or data-collection run. Details in `docs/DECISIONS.md` (entry 11).
 
 3. **Endpoint reach (adds to §5).** An endpoint's reach starts at its handler and at the controller's `@ModelAttribute` and `@InitBinder` methods, and follows `calls`, `uses`, `persists` and `references` edges, every analyzed class a reached method names, and a Spring `Formatter<T>` wherever `T` is reached. Without this, three classes the endpoints need (`PetValidator`, `PetTypeFormatter`, `Specialty`) would be reached by no endpoint.
+
+## 11. Addendum, 2026-10-30: change of scope
+
+Made before any clustering run. The plan of 2026-10-30 (`PROJECT_PLAN_2026-10-30_katie-davenport.md`) and `docs/DECISIONS.md` entries 15–20 give the details. Unchanged: §1 (reconciliation rules), §2 (reported weight preset) and §3 (Leiden settings).
+
+1. **Domain graph, Louvain and the Filippone calibration are dropped** (moved to future work). RQ1 uses the static and dynamic graphs, clustered with Leiden and HDBSCAN.
+2. **RQ2 is simplified.** The runtime cost of each decomposition is estimated from the measured traffic, latency and cost of one remote call; only C3 is deployed, to test the estimate. The full E2 matrix moves to future work.
+3. **C3 may move single endpoints as well as classes** (extends §1 rule 2). Moving an endpoint moves its handler method, which can split a controller; metrics are computed at method level.
+4. **The static source changes.** Sellami's analyzer and parsing service (§5) are replaced by an extractor that reads the compiled classes. The §5 rules that corrected the analyzer then fall away; the node rules (§5.2, §5.4) and the shared-table edge (§5.1) stay.
+5. **The load generator changes** from Locust to Grafana k6, with the same load profile.
+6. **A second subject system** with a service layer is added, for static and dynamic graphs only.
+7. **The jdeps cross-check (§5.5) is dropped** (moved to future work).
