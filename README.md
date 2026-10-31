@@ -43,6 +43,8 @@ Build the database from the static snapshot, from the repository root:
 python -m loader.load_static data/static/2026-10-18 data/bytecode/2026-10-25 data/project.db
 python -m loader.load_dynamic data/dynamic/2026-10-25-run1 data/project.db
 python -m analysis.cluster data/project.db 2026-10-25-run1
+python -m analysis.metrics data/project.db 2026-10-25-run1
+python -m analysis.runtime data/project.db 2026-10-25-run1
 python -m pytest tests
 python -m loader.report data/project.db
 ```

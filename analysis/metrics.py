@@ -104,8 +104,7 @@ def score_all(con, run_id):
                      len(split_controllers(con, membership))))
     rows.append(("C2", "jaccard_C1", "decomposition", jaccard(decomps["C1"], decomps["C2"])))
 
-    for d in DECOMPOSITIONS:
-        con.execute("DELETE FROM metric_result WHERE decomp_id = ?", (d,))
+    con.execute("DELETE FROM metric_result WHERE metric IN ('SM', 'ICP', 'controllers_split', 'jaccard_C1')")
     con.executemany(
         "INSERT INTO metric_result (decomp_id, metric, scope, cluster_id, value) "
         "VALUES (?, ?, ?, NULL, ?)", rows)
@@ -136,5 +135,4 @@ def main(db_path, run_id):
 
 if __name__ == "__main__":
     main(*sys.argv[1:3])
- 
-    
+

@@ -2,7 +2,7 @@
 
 Katie Davenport
 
-Results of steps 1a–1c on the PetClinic pilot. This document lists results only; the interpretation is to be written after step 1d (runtime estimate), whose results will be added below.
+Results of steps 1a–1d on the PetClinic pilot. This document lists results only; the interpretation follows at the end.
 
 ## Setup
 
@@ -16,7 +16,7 @@ Results of steps 1a–1c on the PetClinic pilot. This document lists results onl
 | Dynamic graph | 166 weighted pairs (traffic-weighted co-reach) |
 | Algorithm | Leiden: modularity, resolution 1.0, iterate until stable, seed 42 (memo §3); superclasses placed with most of their subclasses (DECISIONS 2) |
 | Metrics | SM and ICP on both graphs; Jaccard C1–C2 (cut-off 0.35); controllers split; resolution sweep (DECISIONS 30) |
-| Code | `analysis/graphs.py`, `analysis/cluster.py`, `analysis/metrics.py` |
+| Code | `analysis/graphs.py`, `analysis/cluster.py`, `analysis/metrics.py`, `analysis/runtime.py` |
 
 To reproduce:
 ```
@@ -24,6 +24,7 @@ python -m loader.load_static data/static/2026-10-18 data/bytecode/2026-10-25 dat
 python -m loader.load_dynamic data/dynamic/2026-10-25-run1 data/project.db
 python -m analysis.cluster data/project.db 2026-10-25-run1
 python -m analysis.metrics data/project.db 2026-10-25-run1
+python -m analysis.runtime data/project.db 2026-10-25-run1
 ```
 
 ## Decompositions
@@ -65,15 +66,31 @@ Same partition under 10 of 10 other seeds. Superclasses moved after Leiden: Name
 
 ## Metrics
 
-SM: higher is better. ICP: lower is better.
+Each decomposition is built from one graph and then measured against both. *Built from* says which graph Leiden clustered: C1 from the code structure (static graph), C2 from the traffic (dynamic graph). *Measured against* says which graph's edges the metric uses: the same SM and ICP formulas, computed once with the static graph and once with the dynamic graph.
 
-| | SM static | SM dynamic | ICP static | ICP dynamic | Services | Controllers split |
-|---|---|---|---|---|---|---|
-| C0 | 0.085 | 0.219 | 0.017 | 0.000 | 2 | none |
-| C1 | 0.069 | 0.087 | 0.421 | 0.577 | 6 | PetController |
-| C2 | 0.026 | 0.079 | 0.339 | 0.160 | 6 | OwnerController |
+Which direction is better:
+- **SM** (structural modularity): higher is better.
+- **ICP** (share of the graph's weight that crosses services): lower is better.
+- **Remote calls per request**: lower is better. Weighted by each endpoint's requests; per endpoint in the step 1d section below.
+- **Endpoints with remote calls**: lower is better.
 
-**Jaccard C1–C2:** 0.315 (cut-off 0.35).
+| Decomposition | Resolution | SM, measured against code | ICP, measured against code | SM, measured against traffic | ICP, measured against traffic | Remote calls per request | Endpoints with remote calls | Services | Controllers split |
+|---|---|---|---|---|---|---|---|---|---|
+| C0 (starting system) | — | 0.085 | 0.017 | 0.219 | 0.000 | 0.00 | 0 of 16 | 2 | none |
+| C1 (Leiden, built from code structure) | 1.0 | 0.069 | 0.421 | 0.087 | 0.577 | 2.43 | 6 of 16 | 6 | PetController |
+| C2 (Leiden, built from traffic) | 1.0 | 0.026 | 0.339 | 0.079 | 0.160 | 3.01 | 5 of 16 | 6 | OwnerController |
+| C1 and C2 (identical) | 0.5 | 0.045 | 0.017 | 0.112 | 0.000 | 0.00 | 0 of 16 | 4 | none |
+
+Resolution 1.0 is the reported setting (memo §3); the 0.5 row is an additional check, produced by a one-off script (`python -m scratch.resolution_sweep 0.5`). At 0.5, C1 and C2 are the same 4 services: C0's two services, with `GET /` and `GET /oups` each in a service of its own.
+
+| Service at resolution 0.5 | Members |
+|---|---|
+| 0 | all 13 owner, pet and visit endpoints (`GET /owners` … `POST /owners/{ownerId}/pets/{petId}/visits/new`), BaseEntity, NamedEntity, Person, Owner, OwnerRepository, Pet, PetType, PetTypeFormatter, PetValidator, Visit, Vet (clinic-core) |
+| 1 | `GET /vets`, Specialty, Vet (vets), VetRepository |
+| 2 | `GET /` |
+| 3 | `GET /oups` |
+
+**Jaccard C1–C2:** 0.315. This is below the 0.35 cut-off, so C1 and C2 count as different decompositions (a Jaccard below 0.35 means different; Ren et al.).
 
 **Superclass placement:** BaseEntity's three direct subclasses (NamedEntity, Person, Visit) fall in three different C1 services; the tie went to the larger service (DECISIONS 2).
 
@@ -102,9 +119,32 @@ All on 2026-10-31, recorded in `docs/DECISIONS.md`:
 - Metrics: SM and ICP on both graphs, Jaccard C1–C2, controllers split, resolution sweep; IFN, Q, per-run COV and Jaccard against C0 dropped (DECISIONS 30).
 - Load testing stays with Locust; k6 and the app's flow picture dropped (DECISIONS 31).
 
-## Step 1d: runtime estimate
+## Step 1d: remote calls per endpoint
 
-*To be added.*
+For each endpoint, the calls a request can make that would cross a service boundary in each decomposition, i.e. remote calls if it were deployed (DECISIONS 32). Each distinct call counts once (a loop is one call), and every call the request can reach is counted. Requests, p50 and p95 are measured in run `2026-10-25-run1`.
+
+| Endpoint | Requests | p50 ms | p95 ms | Remote calls C0 | C1 | C2 |
+|---|---|---|---|---|---|---|
+| `GET /` | 118 | 3.5 | 7.4 | 0 | 0 | 0 |
+| `GET /oups` | 36 | 5.7 | 14.2 | 0 | 0 | 0 |
+| `GET /owners` | 572 | 69.4 | 156.3 | 0 | 0 | 7 |
+| `GET /owners/find` | 114 | 6.1 | 11.8 | 0 | 0 | 0 |
+| `GET /owners/new` | 65 | 4.8 | 9.3 | 0 | 0 | 0 |
+| `GET /owners/{ownerId}` | 575 | 25.3 | 51.4 | 0 | 0 | 0 |
+| `GET /owners/{ownerId}/edit` | 66 | 18.2 | 31.3 | 0 | 0 | 0 |
+| `GET /owners/{ownerId}/pets/new` | 49 | 22.7 | 40.1 | 0 | 3 | 5 |
+| `GET /owners/{ownerId}/pets/{petId}/edit` | 55 | 28.5 | 49.7 | 0 | 2 | 4 |
+| `GET /owners/{ownerId}/pets/{petId}/visits/new` | 63 | 17.1 | 27.2 | 0 | 6 | 0 |
+| `GET /vets` | 298 | 3.5 | 6.7 | 0 | 0 | 0 |
+| `POST /owners/new` | 204 | 16.9 | 26.2 | 0 | 0 | 0 |
+| `POST /owners/{ownerId}/edit` | 122 | 22.5 | 41.8 | 0 | 0 | 0 |
+| `POST /owners/{ownerId}/pets/new` | 190 | 34.7 | 63.7 | 0 | 12 | 10 |
+| `POST /owners/{ownerId}/pets/{petId}/edit` | 137 | 33.1 | 61.0 | 0 | 13 | 18 |
+| `POST /owners/{ownerId}/pets/{petId}/visits/new` | 272 | 34.9 | 55.9 | 0 | 9 | 0 |
+
+The totals (remote calls per request, weighted by the 2,936 requests) are in the metrics table above.
+
+Estimated latency (remote calls × the measured cost of one remote call) is to be added once that cost is measured (Nov 12 milestone).
 
 ## Interpretation
 
