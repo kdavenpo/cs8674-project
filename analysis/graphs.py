@@ -1,19 +1,17 @@
+"""Build the static and dynamic graphs from the project database (DECISIONS 27, 29).
+
+Both graphs share one node set: every endpoint, and every analyzed class (node_type 'class'
+or 'entity') except the controllers, whose place their endpoints take. Edges are undirected
+pairs with a weight; weights are computed here, never stored (schema note on edge_fact).
+
+    static_graph(con)           Filippone et al.'s edge-type weights (memo §3)
+    dynamic_graph(con, run_id)  traffic-weighted co-reach (design §7)
 """
-Build the static and dynamic class graphs from the project database.
-
-Both graphs share one node set: every analyzed class (node_type 'class' or 'entity'). 
-Edges are undirected class pairs with a weight; weights are computed here, never stored 
-(schema note on edge_fact).
-
-    static_graph(con)          Filippone et al.'s edge-type weights (memo §3)
-    dynamic_graph(con, run_id) traffic-weighted co-reach (design §7)
-"""
-
 from collections import defaultdict
 from itertools import combinations
 
-# Filippone et al.: the weight of a class pair is the sum of the weights of the edge 
-# types present between them; how many of each is ignored.
+# Filippone et al.: the weight of a pair is the sum of the weights of the edge types
+# present between them; how many of each is ignored.
 FILIPPONE = {
     "persists": 1.0,
     "calls": 0.8,
@@ -22,33 +20,57 @@ FILIPPONE = {
     "extends": 0.0,
 }
 
-def class_nodes(con):
-    """Every analyzed class, sorted, so the graphs list nodes in one order."""
-    rows = con.execute(
-        "SELECT node_id FROM node WHERE node_type IN ('class', 'entity') ORDER BY node_id"
-    )
-    return [r[0] for r in rows]
+def controllers(con):
+    """{controller class: [its endpoints]}."""
+    found = defaultdict(list)
+    for endpoint, controller in con.execute(
+            "SELECT node_id, parent_class FROM node WHERE node_type = 'endpoint' ORDER BY node_id"):
+        found[controller].append(endpoint)
+    return found
+
+def graph_nodes(con):
+    """Every endpoint and every analyzed class except the controllers, sorted."""
+    split = controllers(con)
+    classes = [r[0] for r in con.execute(
+        "SELECT node_id FROM node WHERE node_type IN ('class', 'entity')")]
+    return sorted([c for c in classes if c not in split]
+                  + [e for endpoints in split.values() for e in endpoints])
+
+def owners(con):
+    """{method or class: [the graph nodes it belongs to]}; anything not listed belongs to itself.
+
+    A method belongs to its class, except a controller's method, which belongs to every
+    endpoint that reaches it (its handler, hooks and helpers; DECISIONS 11). A controller
+    class belongs to all its endpoints.
+    """
+    parent = dict(con.execute("SELECT node_id, parent_class FROM node WHERE node_type = 'method'"))
+    split = controllers(con)
+    reached = defaultdict(list)
+    for endpoint, method in con.execute(
+            "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method' ORDER BY endpoint"):
+        if parent.get(method) in split:
+            reached[method].append(endpoint)
+    found = {m: reached[m] if c in split else [c] for m, c in parent.items()}
+    found.update(split)
+    return found
 
 def pair(a, b):
     """An undirected pair as a sorted tuple."""
     return (a, b) if a < b else (b, a)
 
 def static_graph(con, weights=FILIPPONE):
-    """
-    Return (nodes, {pair: weight}) for the static signal.
+    """Return (nodes, {pair: weight}) for the static signal.
 
-    Method ends are rolled up to their class. Edges to tables are not class pairs; 
-    instead two classes that map the same table get a persists edge (DECISIONS 10). 
-    Pairs whose weight is 0 (extends only) are left out.
+    Each end of an edge is moved to the nodes it belongs to (owners). Calls inside one
+    controller are left out: each endpoint takes the controller's shared methods with it.
+    Edges to tables are not node pairs; instead two classes that map the same table get a
+    persists edge (DECISIONS 10). Pairs whose weight is 0 (extends only) are left out.
     """
-    nodes = class_nodes(con)
+    nodes = graph_nodes(con)
     known = set(nodes)
-    owner = dict(con.execute(
-        "SELECT node_id, parent_class FROM node WHERE node_type = 'method'"
-    ))
-
-    def to_class(node_id):
-        return owner.get(node_id, node_id)
+    owner = owners(con)
+    parent = dict(con.execute("SELECT node_id, parent_class FROM node WHERE node_type = 'method'"))
+    split = controllers(con)
 
     types = defaultdict(set)
     tables = defaultdict(set)
@@ -59,10 +81,12 @@ def static_graph(con, weights=FILIPPONE):
         if measure == "maps_table":
             tables[dst].add(src)
             continue
-        a, b = to_class(src), to_class(dst)
-        if a == b or a not in known or b not in known:
+        if parent.get(src) in split and parent.get(src) == parent.get(dst):
             continue
-        types[pair(a, b)].add(edge_type)
+        for a in owner.get(src, [src]):
+            for b in owner.get(dst, [dst]):
+                if a != b and a in known and b in known:
+                    types[pair(a, b)].add(edge_type)
 
     for classes in tables.values():
         for a, b in combinations(sorted(classes), 2):
@@ -73,17 +97,15 @@ def static_graph(con, weights=FILIPPONE):
         w = sum(weights[t] for t in present)
         if w > 0:
             edges[p] = w
-    
-    return nodes, edges 
+    return nodes, edges
 
 def dynamic_graph(con, run_id):
-    """
-    Return (nodes, {pair: weight}) for the dynamic signal of one run.
+    """Return (nodes, {pair: weight}) for the dynamic signal of one run.
 
-    The weight of a pair is the traffic of the endpoints that reach both classes 
-    divided by the traffic of the endpoints that reach either.
+    The weight of a pair is the traffic of the endpoints that reach both nodes divided by
+    the traffic of the endpoints that reach either. An endpoint is reached by itself.
     """
-    nodes = class_nodes(con)
+    nodes = graph_nodes(con)
     known = set(nodes)
     load = defaultdict(int)
     for endpoint, n in con.execute(
@@ -99,6 +121,9 @@ def dynamic_graph(con, run_id):
     ):
         if node_id in known and load[endpoint] > 0:
             reached_by[node_id].add(endpoint)
+    for endpoint in known & set(load):
+        if load[endpoint] > 0:
+            reached_by[endpoint].add(endpoint)
 
     edges = {}
     for a, b in combinations(sorted(reached_by), 2):
@@ -108,3 +133,4 @@ def dynamic_graph(con, run_id):
         either = reached_by[a] | reached_by[b]
         edges[(a, b)] = sum(load[e] for e in both) / sum(load[e] for e in either)
     return nodes, edges
+

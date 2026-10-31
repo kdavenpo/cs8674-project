@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from analysis.graphs import class_nodes, dynamic_graph, pair, static_graph
+from analysis.graphs import dynamic_graph, graph_nodes, pair, static_graph
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
@@ -14,6 +14,7 @@ SNAPSHOT = DATA / "static" / "2026-10-18"
 BYTECODE = DATA / "bytecode" / "2026-10-25"
 RUN = DATA / "dynamic" / "2026-10-25-run1"
 P = "org.springframework.samples.petclinic."
+E = "endpoint:clinic-core:"
 
 @pytest.fixture(scope="module")
 def db():
@@ -33,19 +34,25 @@ def isolated(nodes, edges):
 def services(db):
     return dict(db.execute("SELECT node_id, parent_service FROM node"))
 
-def test_one_node_set(db):
-    assert len(class_nodes(db)) == 20
-    assert static_graph(db)[0] == dynamic_graph(db, RUN.name)[0]
+def test_controllers_replaced_by_their_endpoints(db):
+    nodes = graph_nodes(db)
+    assert len(nodes) == 30                                         # 14 classes + 16 endpoints
+    assert P + "owner.OwnerController" not in nodes
+    assert E + "GET /owners" in nodes
+    assert static_graph(db)[0] == dynamic_graph(db, RUN.name)[0] == nodes
 
 def test_static_pairs(db):
     nodes, edges = static_graph(db)
-    assert len(edges) == 29
+    assert len(edges) == 58
     # references 0.2 + uses 0.6 + calls 0.8; counts are ignored
     assert edges[pair(P + "owner.Owner", P + "owner.Pet")] == pytest.approx(1.6)
-    # the three superclasses are linked only by extends (weight 0); Welcome and Crash by nothing
+    # the @ModelAttribute hook (findOwner) goes with every OwnerController endpoint
+    assert edges[pair(E + "GET /owners/new", P + "owner.OwnerRepository")] == pytest.approx(0.8)
+    # calls inside a controller are left out, so endpoints link only through classes
+    assert not [p for p in edges if all(n.startswith("endpoint:") for n in p)]
+    # the three superclasses are linked only by extends (weight 0); home and error pages by nothing
     assert isolated(nodes, edges) == {
-        "model.BaseEntity", "model.NamedEntity", "model.Person",
-        "system.CrashController", "system.WelcomeController",        
+        "model.BaseEntity", "model.NamedEntity", "model.Person", E + "GET /", E + "GET /oups",
     }
 
 def test_static_crossing_pair_is_the_shared_table(db):
@@ -56,12 +63,14 @@ def test_static_crossing_pair_is_the_shared_table(db):
 
 def test_dynamic_pairs(db):
     nodes, edges = dynamic_graph(db, RUN.name)
-    assert len(edges) == 86
+    assert len(edges) == 166
     assert all(0 < w <= 1 for w in edges.values())
-    assert isolated(nodes, edges) == {"system.CrashController", "system.WelcomeController"}
+    assert isolated(nodes, edges) == {E + "GET /", E + "GET /oups"}
     svc = services(db)
     assert not [p for p in edges if svc[p[0]] != svc[p[1]]]     # no traffic crosses services
 
-def test_dynamic_unknown_run(db): 
+def test_dynamic_unknown_run(db):
     with pytest.raises(ValueError):
         dynamic_graph(db, "no-such-run")
+
+        
