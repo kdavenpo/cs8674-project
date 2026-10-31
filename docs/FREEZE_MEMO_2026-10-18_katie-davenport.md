@@ -117,3 +117,9 @@ Made before any clustering run. The plan of 2026-10-30 (`PROJECT_PLAN_2026-10-30
 5. **The load generator changes** from Locust to Grafana k6, with the same load profile.
 6. **A second subject system** with a service layer is added, for static and dynamic graphs only.
 7. **The jdeps cross-check (§5.5) is dropped** (moved to future work).
+
+## 12. Addendum, 2026-10-30 (later the same day): pilot and main study
+
+Made before any clustering run. `docs/DECISIONS.md` entry 21.
+
+8. **PetClinic becomes the pilot** for working out the method and tooling; it is not deployed. A larger Spring + JPA system with a service layer becomes the main study, run through the same, unchanged pipeline; **its C3 is the decomposition deployed** (replaces §11 items 2 and 6 on where the deployment happens).

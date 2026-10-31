@@ -1,6 +1,6 @@
 # Implementation decisions
 
-This document records the design decisions that are not fully defined in the design document and freeze memo. Decisions 2, 3 and 11 add rules to the freeze memo and are recorded in its addenda (§9, 2026-10-24; §10, 2026-10-25); decisions 15–20 change the scope (§11, 2026-10-30); the others apply the design or the memo without changing it.
+This document records the design decisions that are not fully defined in the design document and freeze memo. Decisions 2, 3 and 11 add rules to the freeze memo and are recorded in its addenda (§9, 2026-10-24; §10, 2026-10-25); decisions 15–21 change the scope (§11 and §12, 2026-10-30) and 22–24 settle the larger system within it; the others apply the design or the memo without changing it.
 
 Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`) and "the parsing service" is `decomp-parsing-service` (fork `559570f`).
 
@@ -105,3 +105,23 @@ Note that "the analyzer" is Sellami's `decomp-java-analysis-service` (`8a433f1`)
 - **Choice.** Load tests move from Locust to k6, run in Docker from an image pinned by version and digest, with the profile of decision 12; the PetClinic baseline is run again with k6 (run 2) and compared with run 1. A second Spring + JPA system with a service layer is added (candidate `citerus/dddsample-core`): bytecode extraction, one k6 run, static and dynamic graphs, Leiden and HDBSCAN; its decompositions are not deployed.
 - **Why.** k6 is the tooling used at work. The counts and latencies come from the access logs (decision 13), so the load tool does not change what is measured. The second system tests the clustering and graphs on a richer structure than PetClinic.
 - **Effect.** Run 1 stays as the Locust record. The second system's deployment is a stretch goal.
+
+### 21. PetClinic is the pilot; a larger system is the main study (scope change, 2026-10-30)
+- **Choice.** PetClinic is used to work out the method and the tooling: graphs, clustering, C3 in the app and the runtime estimate, but no deployment. A larger Spring + JPA system with a service layer (candidate `citerus/dddsample-core`, to be checked) goes through the same pipeline, unchanged, and its C3 is the one deployed. This replaces the PetClinic deployment in decision 16 and the 'not deployed' second system in decision 20.
+- **Why.** PetClinic has one shared table, no calls between services and no service layer, so its decompositions have little to show and deploying one would mostly confirm that a tiny app still works when split. The larger system has real cross-service calls, so its deployment measures something, and running it through unchanged code tests that the tool works on any Spring + JPA project.
+- **Effect.** RQ1 and RQ3 are reported on both systems; RQ2's estimates on both, its deployment on the larger system. The larger system probably starts as a monolith, so its comparisons are between decompositions rather than before and after. If it slips, the study falls back to PetClinic with estimates only.
+
+### 22. DDDSample is the larger system (2026-10-31)
+- **Choice.** `citerus/dddsample-core` (Cargo Tracking), forked and pinned. DayTrader (`WASdev/sample.daytrader7`) was considered and set aside; SpringBlog and JPetStore were ruled out.
+- **Why.** DDDSample passes every must-have: Spring Boot 3.3, Java 17, Spring Data JPA, MIT licence, maintained (June 2025), in-memory HSQLDB with sample data. About 94 classes, 7 entities, 13 endpoints, a service layer, five JMS queues, and two published reference decompositions (Baresi et al. via Filippone; Sun). DayTrader is Java EE 7 with no Spring, and one servlet serves most operations through an `action` parameter, so the access log cannot tell its endpoints apart; supporting it needs a Java EE adapter (future work). SpringBlog is Boot 1.5 from 2018; JPetStore uses MyBatis, not JPA.
+- **Effect.** The extractor must also handle method-level `@RequestMapping(method = ...)`, which DDDSample uses.
+
+### 23. JMS queues are part of the graph (2026-10-31)
+- **Choice.** Each queue is a `queue` node. A method that sends to it (`JmsOperations`/`JmsTemplate` `send` or `convertAndSend`) gets a `publishes` edge to it; each consumer (`@JmsListener`, a `MessageListener`, or a listener bean wired to a named queue, as in DDDSample's `InfrastructureMessagingJmsConfig`) gets a `subscribes` edge from it. Senders and consumers are joined by queue name or bean name. Reach follows publisher → queue → consumer. The static weight for the class pair publisher–consumer is set before clustering (proposed 0.8, as `calls`), with a sensitivity check on C1.
+- **Why.** Asynchronous messaging is real coupling between business areas and is barely covered in the decomposition corpus. The schema already has the node and edge types.
+- **Effect.** Consumers run outside HTTP requests, so their dynamic weight is inferred from the publishing endpoint's traffic (threat 21b). Deployment adds an ActiveMQ container.
+
+### 24. DDDSample starts as two running services: cargo-core and pathfinder (2026-10-31)
+- **Choice.** The route finder (`com.pathfinder`, 6 classes, no database) moves into its own module and Spring Boot app with one endpoint. `ExternalRoutingService` calls it over HTTP instead of in-process. No other split is made by hand.
+- **Why.** DDDSample's own notes describe `com.pathfinder` as a separate application kept in the source tree for developer convenience, so this is the analogue of PetClinic's clinic-core and vets. It gives the tooling a real service-to-service call, which PetClinic does not have, and a starting baseline (`parent_service`) with two services.
+- **Effect.** Replaces "probably starts as a monolith" in decision 21. The extractor finds the HTTP client call, so the link is known statically. Behaviour is checked before and after the split (threat 21a). If time runs short, the fallback is a module split inside one app.
