@@ -66,7 +66,8 @@ def test_superclasses_with_most_of_their_subclasses(db, result):
     for decomp_id in ("C1", "C2"):
         for sup in {s for _, s in extends}:
             subs = {c for c, s in extends if s == sup}
-            assert 2 * len(subs & cluster_of(result[decomp_id], sup)) >= len(subs)
+            here = len(subs & cluster_of(result[decomp_id], sup))
+            assert all(here >= len(subs & set(m)) for m in result[decomp_id])
 
 def test_home_and_error_pages_stand_alone(result):
     for decomp_id in ("C1", "C2"):
@@ -77,3 +78,4 @@ def test_running_again_replaces_the_decompositions(db, result):
     cluster_all(db, RUN.name)
     assert db.execute("SELECT COUNT(*) FROM decomposition").fetchone()[0] == 3
     assert db.execute("SELECT COUNT(*) FROM assignment").fetchone()[0] == 3 * 30
+

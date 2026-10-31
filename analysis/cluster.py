@@ -24,12 +24,12 @@ SEED = 42
 CHECK_SEEDS = range(1, 11)        # memo §3: C1 and C2 re-run under other seeds
 LEIDEN = {"objective_function": "modularity", "resolution": 1.0, "n_iterations": -1}
 
-def leiden(nodes, edges, seed=SEED):
-    """{node: community number}, Leiden with the memo §3 settings."""
+def leiden(nodes, edges, seed=SEED, resolution=1.0):
+    """{node: community number}, Leiden with the memo §3 settings (resolution 1.0 unless swept)."""
     index = {n: i for i, n in enumerate(nodes)}
     graph = igraph.Graph(n=len(nodes), edges=[(index[a], index[b]) for a, b in edges])
     random.seed(seed)             # python-igraph draws from Python's random module
-    parts = graph.community_leiden(weights=list(edges.values()), **LEIDEN)
+    parts = graph.community_leiden(weights=list(edges.values()), **{**LEIDEN, "resolution": resolution})
     return {n: parts.membership[i] for n, i in index.items()}
 
 def groups(membership):
