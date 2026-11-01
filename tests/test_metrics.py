@@ -59,19 +59,12 @@ def test_results_saved(db, scored):
     assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 16
 
 def test_starting_system(db, scored):
-    rows, decomps, _ = scored
+    rows, decomps = scored
     value = {(d, m, s): v for d, m, s, v in rows}
     # no traffic crosses clinic-core and vets; the only static link is the shared vets table
     assert value["C0", "ICP", "dynamic"] == 0
     assert 0 < value["C0", "ICP", "static"] < 0.05
     assert split_controllers(db, decomps["C0"]) == []
-
-def test_sweep_matches_the_saved_decompositions_at_resolution_one(db, scored):
-    rows, decomps, swept = scored
-    at_one = next(row for row in swept if row[0] == 1.0)
-    assert at_one[1] == len(set(decomps["C1"].values()))
-    assert at_one[2] == len(set(decomps["C2"].values()))
-    assert at_one[3] == pytest.approx(jaccard(decomps["C1"], decomps["C2"]))
 
 def test_running_again_replaces_the_results(db, scored):
     score_all(db, RUN.name)

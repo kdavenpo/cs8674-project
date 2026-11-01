@@ -1,5 +1,5 @@
 /*
-Cleave data model: design proposal section 10.
+Data model: design proposal section 10.
 Observed data (filled by the loaders): 
     node, edge_fact, endpoint_reach, endpoint_load, endpoint_call
 Run output (filled by tool): 

@@ -3,8 +3,8 @@
 Each decomposition (C0, C1, C2) is scored on both graphs, static and dynamic:
     SM   structural modularity (Jin et al.): cohesion minus coupling; higher is better
     ICP  share of the graph's weight that crosses services; lower is better
-Also: Jaccard between C1 and C2, the controllers each decomposition splits, and a
-resolution sweep. Results are saved to metric_result.
+Also: Jaccard between C1 and C2, and the controllers each decomposition splits. Results are
+saved to metric_result. The resolution sweep is scratch/resolution_sweep.py.
 
 Usage: python -m analysis.metrics data/project.db 2026-10-25-run1
 """
@@ -12,13 +12,11 @@ import sys
 from collections import Counter, defaultdict
 from itertools import combinations
 
-from analysis.cluster import groups, leiden, place_superclasses
 from analysis.graphs import controllers, dynamic_graph, static_graph
 from loader.db import connect
 
 DECOMPOSITIONS = ("C0", "C1", "C2")
-RESOLUTIONS = (0.5, 0.75, 1.0, 1.5, 2.0)
-DELTA = 0.35                      # Jaccard below this: the two decompositions differ
+DELTA = 0.35                      # Jaccard below this: the two decompositions differ (Ren et al.)
 
 
 def saved(con, decomp_id):
@@ -44,9 +42,12 @@ def sm(membership, edges):
         else:
             between[min(i, j), max(i, j)] += w / top
     k = len(size)
+    # Cohesion: how densely each service is linked inside, averaged over the services.
+    # A one-node service has no inside links, so it counts as 0 and pulls the average down.
     cohesion = sum(inside[i] / size[i] ** 2 for i in size) / k
     if k == 1:
         return cohesion
+    # Coupling: how densely each pair of services is linked, averaged over all k(k-1)/2 pairs.
     coupling = sum(w / (2 * size[i] * size[j]) for (i, j), w in between.items())
     return cohesion - coupling / (k * (k - 1) / 2)
 
@@ -58,7 +59,10 @@ def icp(membership, edges):
 
 
 def jaccard(a, b):
-    """Pair-counting Jaccard: pairs together in both / pairs together in either."""
+    """Pair-counting Jaccard: pairs together in both / pairs together in either.
+
+    1 when the two put exactly the same nodes together, 0 when they share no pair.
+    """
     nodes = sorted(a)
     together_a = {p for p in combinations(nodes, 2) if a[p[0]] == a[p[1]]}
     together_b = {p for p in combinations(nodes, 2) if b[p[0]] == b[p[1]]}
@@ -72,30 +76,11 @@ def split_controllers(con, membership):
                   if len({membership[e] for e in endpoints}) > 1)
 
 
-def leiden_at(nodes, edges, extends, resolution):
-    """{node: cluster} from Leiden at one resolution, superclasses placed as in step 1b."""
-    clusters, _ = place_superclasses(groups(leiden(nodes, edges, resolution=resolution)), extends)
-    return {n: i for i, members in enumerate(clusters) for n in members}
-
-
-def sweep(con, run_id):
-    """[(resolution, clusters in C1, clusters in C2, Jaccard C1-C2)] across RESOLUTIONS."""
-    static, dynamic = static_graph(con), dynamic_graph(con, run_id)
-    extends = con.execute(
-        "SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'extends'").fetchall()
-    rows = []
-    for r in RESOLUTIONS:
-        c1 = leiden_at(*static, extends, r)
-        c2 = leiden_at(*dynamic, extends, r)
-        rows.append((r, len(set(c1.values())), len(set(c2.values())), jaccard(c1, c2)))
-    return rows
-
-
 def score_all(con, run_id):
-    """Score C0, C1 and C2, save the results, and return them with the sweep."""
+    """Score C0, C1 and C2, save the results, and return them with the memberships."""
     graphs = {"static": static_graph(con)[1], "dynamic": dynamic_graph(con, run_id)[1]}
     decomps = {d: saved(con, d) for d in DECOMPOSITIONS}
-    rows = []
+    rows = []                     # (decomp_id, metric, scope, value)
     for d, membership in decomps.items():
         for scope, edges in graphs.items():
             rows.append((d, "SM", scope, sm(membership, edges)))
@@ -104,17 +89,18 @@ def score_all(con, run_id):
                      len(split_controllers(con, membership))))
     rows.append(("C2", "jaccard_C1", "decomposition", jaccard(decomps["C1"], decomps["C2"])))
 
+    # Replace only this step's rows; step 1d's stay.
     con.execute("DELETE FROM metric_result WHERE metric IN ('SM', 'ICP', 'controllers_split', 'jaccard_C1')")
     con.executemany(
         "INSERT INTO metric_result (decomp_id, metric, scope, cluster_id, value) "
         "VALUES (?, ?, ?, NULL, ?)", rows)
     con.commit()
-    return rows, decomps, sweep(con, run_id)
+    return rows, decomps
 
 
 def main(db_path, run_id):
     con = connect(db_path)
-    rows, decomps, swept = score_all(con, run_id)
+    rows, decomps = score_all(con, run_id)
     value = {(d, m, s): v for d, m, s, v in rows}
     names = dict(con.execute("SELECT node_id, name FROM node"))
 
@@ -128,11 +114,7 @@ def main(db_path, run_id):
 
     j = value["C2", "jaccard_C1", "decomposition"]
     print(f"\nJaccard C1-C2: {j:.3f} ({'different' if j < DELTA else 'similar'}; cut-off {DELTA})")
-    print("\nResolution sweep:  resolution  C1 clusters  C2 clusters  Jaccard C1-C2")
-    for r, k1, k2, jr in swept:
-        print(f"                   {r:>10}  {k1:>11}  {k2:>11}  {jr:>13.3f}")
 
 
 if __name__ == "__main__":
     main(*sys.argv[1:3])
-

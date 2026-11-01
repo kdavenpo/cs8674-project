@@ -20,6 +20,7 @@ FILIPPONE = {
     "extends": 0.0,
 }
 
+
 def controllers(con):
     """{controller class: [its endpoints]}."""
     found = defaultdict(list)
@@ -27,6 +28,12 @@ def controllers(con):
             "SELECT node_id, parent_class FROM node WHERE node_type = 'endpoint' ORDER BY node_id"):
         found[controller].append(endpoint)
     return found
+
+
+def methods(con):
+    """{method: its class}."""
+    return dict(con.execute("SELECT node_id, parent_class FROM node WHERE node_type = 'method'"))
+
 
 def graph_nodes(con):
     """Every endpoint and every analyzed class except the controllers, sorted."""
@@ -36,6 +43,7 @@ def graph_nodes(con):
     return sorted([c for c in classes if c not in split]
                   + [e for endpoints in split.values() for e in endpoints])
 
+
 def owners(con):
     """{method or class: [the graph nodes it belongs to]}; anything not listed belongs to itself.
 
@@ -43,20 +51,23 @@ def owners(con):
     endpoint that reaches it (its handler, hooks and helpers; DECISIONS 11). A controller
     class belongs to all its endpoints.
     """
-    parent = dict(con.execute("SELECT node_id, parent_class FROM node WHERE node_type = 'method'"))
+    parent = methods(con)
     split = controllers(con)
     reached = defaultdict(list)
     for endpoint, method in con.execute(
             "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method' ORDER BY endpoint"):
         if parent.get(method) in split:
             reached[method].append(endpoint)
+    # A helper shared by several endpoints belongs to each of them, so its edges count for each.
     found = {m: reached[m] if c in split else [c] for m, c in parent.items()}
     found.update(split)
     return found
 
+
 def pair(a, b):
     """An undirected pair as a sorted tuple."""
     return (a, b) if a < b else (b, a)
+
 
 def static_graph(con, weights=FILIPPONE):
     """Return (nodes, {pair: weight}) for the static signal.
@@ -69,20 +80,18 @@ def static_graph(con, weights=FILIPPONE):
     nodes = graph_nodes(con)
     known = set(nodes)
     owner = owners(con)
-    parent = dict(con.execute("SELECT node_id, parent_class FROM node WHERE node_type = 'method'"))
+    parent = methods(con)
     split = controllers(con)
 
-    types = defaultdict(set)
-    tables = defaultdict(set)
-    rows = con.execute(
-        "SELECT src_node, dst_node, edge_type, measure FROM edge_fact WHERE signal = 'static'"
-    )
-    for src, dst, edge_type, measure in rows:
+    types = defaultdict(set)        # pair -> the edge types present between them
+    tables = defaultdict(set)       # table -> the classes that map it
+    for src, dst, edge_type, measure in con.execute(
+            "SELECT src_node, dst_node, edge_type, measure FROM edge_fact WHERE signal = 'static'"):
         if measure == "maps_table":
             tables[dst].add(src)
             continue
         if parent.get(src) in split and parent.get(src) == parent.get(dst):
-            continue
+            continue                # a call inside one controller (see docstring)
         for a in owner.get(src, [src]):
             for b in owner.get(dst, [dst]):
                 if a != b and a in known and b in known:
@@ -92,45 +101,37 @@ def static_graph(con, weights=FILIPPONE):
         for a, b in combinations(sorted(classes), 2):
             types[pair(a, b)].add("persists")
 
-    edges = {}
-    for p, present in types.items():
-        w = sum(weights[t] for t in present)
-        if w > 0:
-            edges[p] = w
-    return nodes, edges
+    edges = {p: sum(weights[t] for t in present) for p, present in types.items()}
+    return nodes, {p: w for p, w in edges.items() if w > 0}
+
 
 def dynamic_graph(con, run_id):
     """Return (nodes, {pair: weight}) for the dynamic signal of one run.
 
     The weight of a pair is the traffic of the endpoints that reach both nodes divided by
-    the traffic of the endpoints that reach either. An endpoint is reached by itself.
+    the traffic of the endpoints that reach either: 1 when the same requests always touch
+    both, near 0 when they rarely share a request. An endpoint is reached by itself.
     """
     nodes = graph_nodes(con)
     known = set(nodes)
-    load = defaultdict(int)
-    for endpoint, n in con.execute(
-        "SELECT endpoint, num_requests FROM endpoint_load WHERE run_id = ?", (run_id,)
-    ):
-        load[endpoint] += n
+    load = dict(con.execute(
+        "SELECT endpoint, SUM(num_requests) FROM endpoint_load WHERE run_id = ? GROUP BY endpoint",
+        (run_id,)))
     if not load:
         raise ValueError(f"no endpoint_load rows for run {run_id!r}")
 
-    reached_by = defaultdict(set)
-    for endpoint, node_id in con.execute(
-        "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'class'"
-    ):
-        if node_id in known and load[endpoint] > 0:
-            reached_by[node_id].add(endpoint)
-    for endpoint in known & set(load):
-        if load[endpoint] > 0:
-            reached_by[endpoint].add(endpoint)
+    reached_by = defaultdict(set)   # node -> the endpoints (with traffic) whose requests reach it
+    for endpoint, node in con.execute(
+            "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'class'"):
+        if node in known and endpoint in load:
+            reached_by[node].add(endpoint)
+    for endpoint in known & load.keys():
+        reached_by[endpoint].add(endpoint)
 
     edges = {}
     for a, b in combinations(sorted(reached_by), 2):
         both = reached_by[a] & reached_by[b]
-        if not both:
-            continue
-        either = reached_by[a] | reached_by[b]
-        edges[(a, b)] = sum(load[e] for e in both) / sum(load[e] for e in either)
+        if both:
+            either = reached_by[a] | reached_by[b]
+            edges[(a, b)] = sum(load[e] for e in both) / sum(load[e] for e in either)
     return nodes, edges
-

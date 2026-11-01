@@ -1,44 +1,45 @@
-"""Estimate the runtime cost of each decomposition (step 1d, DECISIONS 16).
+"""Estimate the runtime cost of each decomposition (step 1d, DECISIONS 16, 32).
 
 For each endpoint and each decomposition (C0, C1, C2), count the calls a request to that
 endpoint can make that cross a service boundary: each would become a remote call if the
 decomposition were deployed. Weighted by the measured traffic, this gives the expected
 remote calls per request. Results are saved to metric_result.
 
-Limits: a call counts once however often it runs (a loop is one call), and every call the
-request can reach is counted, whichever branch it takes (threats 12a, 13a).
+Limits: a call counts once however often it runs (a loop is one call); every call the
+request can reach is counted, whichever branch it takes (threats 12a, 13a); and calls are
+assumed to run one after another, as they do in PetClinic (threat 19a).
 
 Usage: python -m analysis.runtime data/project.db 2026-10-25-run1
 """
 import sys
 from collections import defaultdict
 
-from analysis.graphs import controllers
+from analysis.graphs import controllers, methods
 from analysis.metrics import DECOMPOSITIONS, saved
 from loader.db import connect
+
 
 def calls_by_endpoint(con):
     """{endpoint: [(caller node, callee node)]}: the calls a request to each endpoint can make.
 
     A call counts for an endpoint when its calling method is in the endpoint's reach
-    (DECISIONS 11). A controller's methods stand for the endpoint itself; any other method
-    stands for its class.
-    """ 
-    parent = dict(con.execute("SELECT node_id, parent_class FROM node WHERE node_type = 'method'"))
+    (DECISIONS 11). Each end is turned into a graph node: a controller's method stands for
+    the endpoint itself, any other method for its class.
+    """
+    parent = methods(con)
     split = controllers(con)
-    reach = defaultdict(set)
+    reach = defaultdict(set)      # endpoint -> the methods its request can run
     for endpoint, method in con.execute(
             "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method'"):
         reach[endpoint].add(method)
     calls = con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'calls'").fetchall()
 
-    found = {}
-    for endpoint, methods in reach.items():
-        def node(x):
-            c = parent.get(x, x)
-            return endpoint if c in split else c
-        found[endpoint] = [(node(a), node(b)) for a, b in calls if a in methods]
-    return found
+    def node(x, endpoint):
+        c = parent.get(x, x)
+        return endpoint if c in split else c
+
+    return {endpoint: [(node(a, endpoint), node(b, endpoint)) for a, b in calls if a in run]
+            for endpoint, run in reach.items()}
 
 
 def remote_calls(membership, calls):
@@ -59,8 +60,10 @@ def estimate_all(con, run_id):
     for d in DECOMPOSITIONS:
         membership = saved(con, d)
         per_endpoint[d] = {e: remote_calls(membership, calls.get(e, [])) for e in sorted(load)}
+        # A busy endpoint counts for more: the average over all requests in the run.
         per_request[d] = sum(load[e] * n for e, n in per_endpoint[d].items()) / sum(load.values())
 
+    # Replace only this step's rows; step 1c's stay.
     con.execute("DELETE FROM metric_result WHERE metric IN ('remote_calls', 'remote_calls_per_request')")
     rows = [(d, "remote_calls_per_request", "dynamic", v) for d, v in per_request.items()]
     rows += [(d, "remote_calls", e, n) for d in DECOMPOSITIONS for e, n in per_endpoint[d].items()]
@@ -69,6 +72,7 @@ def estimate_all(con, run_id):
         "VALUES (?, ?, ?, NULL, ?)", rows)
     con.commit()
     return per_endpoint, per_request
+
 
 def main(db_path, run_id):
     con = connect(db_path)
@@ -89,4 +93,3 @@ def main(db_path, run_id):
 
 if __name__ == "__main__":
     main(*sys.argv[1:3])
-    

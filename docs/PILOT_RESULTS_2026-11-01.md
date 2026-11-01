@@ -96,15 +96,24 @@ Resolution 1.0 is the reported setting (memo §3); the 0.5 row is an additional 
 
 ## Resolution sweep
 
-Leiden at each resolution on both graphs, superclasses placed as above; 1.0 is the reported setting.
+Leiden at each resolution on both graphs, superclasses placed as above, scored the same way as the metrics table (`python -m scratch.resolution_sweep <resolution>`). 1.0 is the reported setting.
 
-| Resolution | C1 services | C2 services | Jaccard C1–C2 |
-|---|---|---|---|
-| 0.5 | 4 | 4 | 1.000 |
-| 0.75 | 4 | 5 | 0.498 |
-| 1.0 | 6 | 6 | 0.315 |
-| 1.5 | 8 | 13 | 0.158 |
-| 2.0 | 10 | 18 | 0.250 |
+| Resolution | Decomposition | Services | SM, measured against code | ICP, measured against code | SM, measured against traffic | ICP, measured against traffic | Remote calls per request | Endpoints with remote calls | Controllers split | Jaccard C1–C2 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0.5 | C1 | 4 | 0.045 | 0.017 | 0.112 | 0.000 | 0.00 | 0 of 16 | none | 1.000 |
+| 0.5 | C2 | 4 | 0.045 | 0.017 | 0.112 | 0.000 | 0.00 | 0 of 16 | none | |
+| 0.75 | C1 | 4 | 0.036 | 0.161 | 0.043 | 0.311 | 0.56 | 1 of 16 | VisitController | 0.498 |
+| 0.75 | C2 | 5 | 0.032 | 0.301 | 0.101 | 0.098 | 1.65 | 4 of 16 | none | |
+| 1.0 | C1 | 6 | 0.069 | 0.421 | 0.087 | 0.577 | 2.43 | 6 of 16 | PetController | 0.315 |
+| 1.0 | C2 | 6 | 0.026 | 0.339 | 0.079 | 0.160 | 3.01 | 5 of 16 | OwnerController | |
+| 1.5 | C1 | 8 | 0.071 | 0.606 | 0.066 | 0.692 | 3.38 | 9 of 16 | OwnerController, PetController | 0.158 |
+| 1.5 | C2 | 13 | −0.041 | 0.935 | −0.037 | 0.826 | 5.65 | 13 of 16 | OwnerController | |
+| 2.0 | C1 | 10 | 0.054 | 0.651 | 0.061 | 0.694 | 3.40 | 9 of 16 | OwnerController, PetController, VisitController | 0.250 |
+| 2.0 | C2 | 18 | −0.041 | 0.945 | −0.037 | 0.825 | 5.65 | 13 of 16 | OwnerController, VisitController | |
+
+For comparison, C0 (starting system): 2 services; SM 0.085 and ICP 0.017 measured against code; SM 0.219 and ICP 0.000 measured against traffic; 0.00 remote calls per request.
+
+![Resolution sweep](figures/resolution_sweep.png)
 
 ## Tried and dropped
 

@@ -22,15 +22,18 @@ from loader.db import connect
 
 SEED = 42
 CHECK_SEEDS = range(1, 11)        # memo §3: C1 and C2 re-run under other seeds
-LEIDEN = {"objective_function": "modularity", "resolution": 1.0, "n_iterations": -1}
+RESOLUTION = 1.0                  # higher: more, smaller services; lower: fewer, larger
+LEIDEN = {"objective_function": "modularity", "n_iterations": -1}   # -1: repeat until stable
 
-def leiden(nodes, edges, seed=SEED, resolution=1.0):
-    """{node: community number}, Leiden with the memo §3 settings (resolution 1.0 unless swept)."""
+
+def leiden(nodes, edges, seed=SEED, resolution=RESOLUTION):
+    """{node: community number}, Leiden with the memo §3 settings."""
     index = {n: i for i, n in enumerate(nodes)}
     graph = igraph.Graph(n=len(nodes), edges=[(index[a], index[b]) for a, b in edges])
     random.seed(seed)             # python-igraph draws from Python's random module
-    parts = graph.community_leiden(weights=list(edges.values()), **{**LEIDEN, "resolution": resolution})
+    parts = graph.community_leiden(weights=list(edges.values()), resolution=resolution, **LEIDEN)
     return {n: parts.membership[i] for n, i in index.items()}
+
 
 def groups(membership):
     """Clusters as sorted lists of nodes, largest first."""
@@ -38,6 +41,7 @@ def groups(membership):
     for n, label in membership.items():
         found[label].append(n)
     return sorted((sorted(m) for m in found.values()), key=lambda m: (-len(m), m[0]))
+
 
 def place_superclasses(clusters, extends):
     """DECISIONS 2: move each superclass to the cluster holding most of its direct subclasses.
@@ -47,12 +51,12 @@ def place_superclasses(clusters, extends):
     the list (the larger). Returns the new clusters and the classes moved.
     """
     where = {n: i for i, members in enumerate(clusters) for n in members}
-    below = defaultdict(set)
+    below = defaultdict(set)      # superclass -> its direct subclasses
     for sub, sup in extends:
         if sub in where and sup in where:
             below[sup].add(sub)
 
-    def depth(c):
+    def depth(c):                 # 0 for a class with no subclasses here, 1 above that, ...
         return 1 + max(depth(s) for s in below[c]) if c in below else 0
 
     moved = []
@@ -63,17 +67,27 @@ def place_superclasses(clusters, extends):
         if where[sup] != target:
             where[sup] = target
             moved.append(sup)
-    placed = defaultdict(list)
-    for n, i in where.items():
-        placed[i].append(n)
-    return groups({n: i for i, members in placed.items() for n in members}), moved
+    return groups(where), moved
 
-def same_partition(a, b):
-    """True if two memberships put the nodes in the same groups, whatever the numbers."""
-    return {frozenset(m) for m in groups(a)} == {frozenset(m) for m in groups(b)}
+
+def cluster(nodes, edges, extends, seed=SEED, resolution=RESOLUTION):
+    """Leiden, then superclass placement: (clusters, superclasses moved)."""
+    return place_superclasses(groups(leiden(nodes, edges, seed, resolution)), extends)
+
+
+def membership(clusters):
+    """{node: cluster number} from a list of clusters."""
+    return {n: i for i, members in enumerate(clusters) for n in members}
+
+
+def extends_pairs(con):
+    """The (subclass, superclass) pairs."""
+    return con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'extends'").fetchall()
+
 
 def save(con, decomp_id, name, algorithm, params, clusters, labels=None):
     """Replace one decomposition with these clusters (cluster ids '0', '1', ... largest first)."""
+    # Children before parents, so the foreign keys allow each delete.
     con.execute("DELETE FROM decomp_parent WHERE decomp_id = ? OR parent_decomp_id = ?",
                 (decomp_id, decomp_id))
     for table in ("metric_result", "assignment", "cluster", "decomposition"):
@@ -90,12 +104,12 @@ def save(con, decomp_id, name, algorithm, params, clusters, labels=None):
         con.executemany("INSERT INTO assignment (decomp_id, node_id, cluster_id) VALUES (?, ?, ?)",
                         [(decomp_id, n, str(i)) for n in members])
 
+
 def cluster_all(con, run_id):
     """Build both graphs, run Leiden on each, save C0, C1 and C2; return their clusters."""
     static = static_graph(con)
     dynamic = dynamic_graph(con, run_id)
-    extends = con.execute(
-        "SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'extends'").fetchall()
+    extends = extends_pairs(con)
     out = {}
 
     parent_service = dict(con.execute("SELECT node_id, parent_service FROM node"))
@@ -107,16 +121,19 @@ def cluster_all(con, run_id):
     for decomp_id, name, (nodes, edges), graph in (
             ("C1", "Leiden, static", static, {"graph": "static", "weights": "Filippone"}),
             ("C2", "Leiden, dynamic", dynamic, {"graph": "dynamic", "run_id": run_id})):
-        membership = leiden(nodes, edges)
-        matching = sum(same_partition(membership, leiden(nodes, edges, s)) for s in CHECK_SEEDS)
-        out[decomp_id], moved = place_superclasses(groups(membership), extends)
-        params = {**graph, **LEIDEN, "seed": SEED,
+        out[decomp_id], moved = cluster(nodes, edges, extends)
+        # Seed check: how many other seeds give exactly the same services.
+        same = {frozenset(m) for m in out[decomp_id]}
+        matching = sum({frozenset(m) for m in cluster(nodes, edges, extends, seed=s)[0]} == same
+                       for s in CHECK_SEEDS)
+        params = {**graph, **LEIDEN, "resolution": RESOLUTION, "seed": SEED,
                   "seeds_matching": f"{matching}/{len(CHECK_SEEDS)}",
                   "superclasses_moved": moved}
         save(con, decomp_id, name, "leiden", params, out[decomp_id])
 
     con.commit()
     return out
+
 
 def main(db_path, run_id):
     con = connect(db_path)
@@ -128,7 +145,7 @@ def main(db_path, run_id):
     service = {n: s for n, _, s in rows}
     repeated = {name for name, k in Counter(names.values()).items() if k > 1}
 
-    def show(n):
+    def show(n):                  # the short name, with the service when two nodes share it (Vet)
         name = names[n]
         return f"{name} ({service[n].removeprefix('service:')})" if name in repeated else name
 
@@ -144,6 +161,7 @@ def main(db_path, run_id):
         print(f"\n{decomp_id}  {name}: {len(clusters[decomp_id])} clusters. " + "; ".join(notes))
         for i, members in enumerate(clusters[decomp_id]):
             print(f"  {i:>2}  " + ", ".join(show(n) for n in members))
+
 
 if __name__ == "__main__":
     main(*sys.argv[1:3])
