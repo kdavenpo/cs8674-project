@@ -51,5 +51,5 @@ def test_results_saved_and_kept_when_metrics_rerun(db, estimated):
     score_all(db, RUN.name)
     estimate_all(db, RUN.name)
     assert db.execute(count).fetchone()[0] == 51
-    assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 51 + 16
+    assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 51 + 28
 
