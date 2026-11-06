@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from analysis.cluster import cluster_all
-from analysis.metrics import icp, jaccard, score_all, sm, split_controllers
+from analysis.metrics import icp, jaccard, score_all, sm, sm_parts, split_controllers
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
@@ -56,7 +56,7 @@ def scored(db):
 
 def test_results_saved(db, scored):
     # 3 decompositions x (2 graphs x 2 metrics + controllers split) + Jaccard C1-C2
-    assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 16
+     assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 28
 
 def test_starting_system(db, scored):
     rows, decomps = scored
@@ -68,5 +68,11 @@ def test_starting_system(db, scored):
 
 def test_running_again_replaces_the_results(db, scored):
     score_all(db, RUN.name)
-    assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 16
+    assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 28
+
+def test_sm_parts_by_hand():
+    # the same toy graph: cohesion (1/4 + 1/4) / 2 = 0.25; coupling 1 / (2 * 2 * 2) / 1 pair = 0.125
+    assert sm_parts(TWO, EDGES) == pytest.approx((0.25, 0.125))
+    # one service: cohesion 3 / 16, no coupling
+    assert sm_parts({n: 0 for n in "abcd"}, EDGES) == pytest.approx((3 / 16, 0.0))    
     

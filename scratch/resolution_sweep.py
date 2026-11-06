@@ -9,7 +9,7 @@ import sys
 
 from analysis.cluster import cluster, extends_pairs, membership
 from analysis.graphs import dynamic_graph, static_graph
-from analysis.metrics import icp, jaccard, sm, split_controllers
+from analysis.metrics import icp, jaccard, sm, sm_parts, split_controllers
 from analysis.runtime import calls_by_endpoint, remote_calls
 from loader.db import connect
 
@@ -35,6 +35,9 @@ for label, graph in (("C1 (built from code structure)", static), ("C2 (built fro
     print(f"\n{label} at resolution {resolution}: {len(set(m.values()))} services")
     print(f"  measured against code:     SM {sm(m, static[1]):.3f}   ICP {icp(m, static[1]):.3f}")
     print(f"  measured against traffic:  SM {sm(m, dynamic[1]):.3f}   ICP {icp(m, dynamic[1]):.3f}")
+    for label2, edges in (("code", static[1]), ("traffic", dynamic[1])):
+        coh, cop = sm_parts(m, edges)
+        print(f"  SM parts, {label2 + ':':<9} cohesion {coh:.3f}   coupling {cop:.3f}")
     print(f"  remote calls per request {per_request:.2f}   "
           f"endpoints with remote calls {sum(1 for n in remote.values() if n)} of {len(load)}   "
           f"controllers split: {', '.join(split)}")

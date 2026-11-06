@@ -2,6 +2,7 @@
 
 Each decomposition (C0, C1, C2) is scored on both graphs, static and dynamic:
     SM   structural modularity (Jin et al.): cohesion minus coupling; higher is better
+        (SM's two terms, cohesion and coupling, are also saved: SM_cohesion, SM_coupling)
     ICP  share of the graph's weight that crosses services; lower is better
 Also: Jaccard between C1 and C2, and the controllers each decomposition splits. Results are
 saved to metric_result. The resolution sweep is scratch/resolution_sweep.py.
@@ -25,11 +26,13 @@ def saved(con, decomp_id):
         "SELECT node_id, cluster_id FROM assignment WHERE decomp_id = ?", (decomp_id,)))
 
 
-def sm(membership, edges):
-    """Structural modularity: mean of mu_i / m_i^2 minus mean of sigma_ij / (2 m_i m_j).
+def sm_parts(membership, edges):
+    """SM's two terms (Jin et al.): (cohesion, coupling); SM = cohesion - coupling.
 
-    mu_i is the weight inside service i, sigma_ij the weight between services i and j,
-    m_i the number of nodes in service i. Weights are divided by the largest weight.
+    Cohesion is the mean of mu_i / m_i^2 over the services; coupling the mean of
+    sigma_ij / (2 m_i m_j) over all k(k-1)/2 pairs of services. mu_i is the weight
+    inside service i, sigma_ij the weight between i and j, m_i the number of nodes in i.
+    Weights are divided by the largest weight.
     """
     top = max(edges.values())
     size = Counter(membership.values())
@@ -46,10 +49,15 @@ def sm(membership, edges):
     # A one-node service has no inside links, so it counts as 0 and pulls the average down.
     cohesion = sum(inside[i] / size[i] ** 2 for i in size) / k
     if k == 1:
-        return cohesion
+        return cohesion, 0.0
     # Coupling: how densely each pair of services is linked, averaged over all k(k-1)/2 pairs.
     coupling = sum(w / (2 * size[i] * size[j]) for (i, j), w in between.items())
-    return cohesion - coupling / (k * (k - 1) / 2)
+    return cohesion, coupling / (k * (k - 1) / 2)
+
+def sm(membership, edges):
+    """Structural modularity: cohesion minus coupling (see sm_parts)."""
+    cohesion, coupling = sm_parts(membership, edges)
+    return cohesion - coupling
 
 
 def icp(membership, edges):
@@ -83,14 +91,18 @@ def score_all(con, run_id):
     rows = []                     # (decomp_id, metric, scope, value)
     for d, membership in decomps.items():
         for scope, edges in graphs.items():
-            rows.append((d, "SM", scope, sm(membership, edges)))
+            cohesion, coupling = sm_parts(membership, edges)
+            rows.append((d, "SM", scope, cohesion - coupling))
+            rows.append((d, "SM_cohesion", scope, cohesion))
+            rows.append((d, "SM_coupling", scope, coupling))
             rows.append((d, "ICP", scope, icp(membership, edges)))
         rows.append((d, "controllers_split", "decomposition",
                      len(split_controllers(con, membership))))
     rows.append(("C2", "jaccard_C1", "decomposition", jaccard(decomps["C1"], decomps["C2"])))
 
     # Replace only this step's rows; step 1d's stay.
-    con.execute("DELETE FROM metric_result WHERE metric IN ('SM', 'ICP', 'controllers_split', 'jaccard_C1')")
+    con.execute("DELETE FROM metric_result WHERE metric IN "
+                "('SM', 'SM_cohesion', 'SM_coupling', 'ICP', 'controllers_split', 'jaccard_C1')")
     con.executemany(
         "INSERT INTO metric_result (decomp_id, metric, scope, cluster_id, value) "
         "VALUES (?, ?, ?, NULL, ?)", rows)
@@ -104,13 +116,12 @@ def main(db_path, run_id):
     value = {(d, m, s): v for d, m, s, v in rows}
     names = dict(con.execute("SELECT node_id, name FROM node"))
 
-    print("\n           SM static  SM dynamic  ICP static  ICP dynamic  clusters  controllers split")
+    print("\n           cohesion static  coupling static  cohesion dynamic  coupling dynamic")
     for d in DECOMPOSITIONS:
-        split = split_controllers(con, decomps[d])
-        print(f"  {d}       {value[d, 'SM', 'static']:>8.3f}  {value[d, 'SM', 'dynamic']:>10.3f}"
-              f"  {value[d, 'ICP', 'static']:>10.3f}  {value[d, 'ICP', 'dynamic']:>11.3f}"
-              f"  {len(set(decomps[d].values())):>8}  "
-              + (", ".join(names[c] for c in split) or "none"))
+        print(f"  {d}       {value[d, 'SM_cohesion', 'static']:>15.3f}"
+              f"  {value[d, 'SM_coupling', 'static']:>15.3f}"
+              f"  {value[d, 'SM_cohesion', 'dynamic']:>16.3f}"
+              f"  {value[d, 'SM_coupling', 'dynamic']:>16.3f}")
 
     j = value["C2", "jaccard_C1", "decomposition"]
     print(f"\nJaccard C1-C2: {j:.3f} ({'different' if j < DELTA else 'similar'}; cut-off {DELTA})")
