@@ -6,12 +6,11 @@ from analysis.graphs import dynamic_graph, graph_nodes, pair, static_graph
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
-    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types,
+    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, read_facts,
 )
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-SNAPSHOT = DATA / "static" / "2026-10-18"
-BYTECODE = DATA / "bytecode" / "2026-10-25"
+FACTS = read_facts(DATA / "static" / "2026-11-07" / "facts.json")
 RUN = DATA / "dynamic" / "2026-10-25-run1"
 P = "org.springframework.samples.petclinic."
 E = "endpoint:clinic-core:"
@@ -19,10 +18,10 @@ E = "endpoint:clinic-core:"
 @pytest.fixture(scope="module")
 def db():
     con = connect(":memory:")
-    load_nodes(con, SNAPSHOT)
-    load_calls(con, SNAPSHOT, BYTECODE)
+    load_nodes(con, FACTS)
+    load_calls(con, FACTS)
     for load in (load_types, load_tables, load_persists, load_endpoints):
-        load(con, SNAPSHOT)
+        load(con, FACTS)
     load_run(con, RUN)
     yield con
     con.close()
@@ -43,11 +42,13 @@ def test_controllers_replaced_by_their_endpoints(db):
 
 def test_static_pairs(db):
     nodes, edges = static_graph(db)
-    assert len(edges) == 58
+    assert len(edges) == 62
     # references 0.2 + uses 0.6 + calls 0.8; counts are ignored
     assert edges[pair(P + "owner.Owner", P + "owner.Pet")] == pytest.approx(1.6)
     # the @ModelAttribute hook (findOwner) goes with every OwnerController endpoint
     assert edges[pair(E + "GET /owners/new", P + "owner.OwnerRepository")] == pytest.approx(0.8)
+    # the initPetBinder hook creates the validator for every PetController endpoint (DECISIONS 38)
+    assert edges[pair(E + "GET /owners/{ownerId}/pets/new", P + "owner.PetValidator")] == pytest.approx(0.8)
     # calls inside a controller are left out, so endpoints link only through classes
     assert not [p for p in edges if all(n.startswith("endpoint:") for n in p)]
     # the three superclasses are linked only by extends (weight 0); home and error pages by nothing

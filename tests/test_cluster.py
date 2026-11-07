@@ -7,22 +7,22 @@ from analysis.graphs import graph_nodes, static_graph
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
-    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types,
+    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, read_facts,
 )
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-SNAPSHOT = DATA / "static" / "2026-10-18"
-BYTECODE = DATA / "bytecode" / "2026-10-25"
+FACTS = read_facts(DATA / "static" / "2026-11-07" / "facts.json")
 RUN = DATA / "dynamic" / "2026-10-25-run1"
 E = "endpoint:clinic-core:"
+
 
 @pytest.fixture(scope="module")
 def db():
     con = connect(":memory:")
-    load_nodes(con, SNAPSHOT)
-    load_calls(con, SNAPSHOT, BYTECODE)
+    load_nodes(con, FACTS)
+    load_calls(con, FACTS)
     for load in (load_types, load_tables, load_persists, load_endpoints):
-        load(con, SNAPSHOT)
+        load(con, FACTS)
     load_run(con, RUN)
     yield con
     con.close()

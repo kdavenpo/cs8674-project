@@ -4,16 +4,15 @@ import pytest
 
 from loader.db import connect 
 from loader.load_static import (
-    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, source_path,
+    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, read_facts,
 )
 
-SNAPSHOT = Path(__file__).resolve().parent.parent / "data" / "static" / "2026-10-18"
-BYTECODE = Path(__file__).resolve().parent.parent / "data" / "bytecode" / "2026-10-25"
+FACTS = read_facts(Path(__file__).resolve().parent.parent / "data" / "static" / "2026-11-07" / "facts.json")
 
 @pytest.fixture
 def db():
     con = connect(":memory:")
-    load_nodes(con, SNAPSHOT)
+    load_nodes(con, FACTS)
     yield con 
     con.close() 
 
@@ -22,16 +21,21 @@ def count(db, node_type):
 
 def test_node_counts(db):
     assert count(db, "service") == 2
-    assert count(db, "class") + count(db, "entity") == 20   #26 analyzed minus 6 excluded
+    assert count(db, "class") + count(db, "entity") == 20   # 28 compiled minus 8 excluded
     assert count(db, "entity") == 7
-    assert count(db, "method") == 127
+    # 92 written in the classes, 35 inherited from an analyzed superclass (DECISIONS 3), and
+    # 12 constructors javac adds where the source has none
+    assert count(db, "method") == 139
 
-def test_excluded_classes_are_the_memos_six(db):
-    # with test_node_counts (20 of 26 kept), this shows the rule excludes exactly these six
-    memo_5_2 = {"PetClinicApplication", "PetClinicRuntimeHints", "CacheConfiguration",
-                "WebConfiguration", "VetsServiceApplication", "CacheConfig"}
+def test_excluded_classes_are_the_memos_six_and_the_vets_settings(db):
+    # with test_node_counts (20 of 28 kept), this shows the rule excludes exactly these eight:
+    # memo 5.2's six, and the @ConfigurationProperties class with the record nested in it
+    # (DECISIONS 38), which the analyzer did not list
+    excluded = {"PetClinicApplication", "PetClinicRuntimeHints", "CacheConfiguration",
+                "WebConfiguration", "VetsServiceApplication", "CacheConfig",
+                "VetsProperties", "VetsProperties$Cache"}
     names = {row[0] for row in db.execute("SELECT name FROM node")}
-    assert not names & memo_5_2
+    assert not names & excluded
 
 def test_each_service_has_its_own_vet_entity(db):
     rows = db.execute(
@@ -41,7 +45,7 @@ def test_each_service_has_its_own_vet_entity(db):
 
 @pytest.fixture
 def calls_db(db):
-    load_calls(db, SNAPSHOT, BYTECODE)   
+    load_calls(db, FACTS)   
     return db 
 
 def short(name):
@@ -50,9 +54,10 @@ def short(name):
 def test_call_counts(calls_db):
     rows = {provenance: (n, total) for provenance, n, total in calls_db.execute(
         "SELECT provenance, COUNT(*), SUM(value) FROM edge_fact WHERE edge_type = 'calls' GROUP BY provenance")} 
-    assert rows["analyzer"] == (43, 46)
-    assert rows["memo 9: receiver from bytecode"] == (28, 32)   # same 78 call sites as the analyzer found
-    assert rows["memo 5.3: inherited Spring Data call"] == (6, 6)
+    # the analyzer's 43 rows and 46 call sites, plus 5 constructor calls (DECISIONS 38)
+    assert rows["bytecode"] == (48, 51)
+    assert rows["DECISIONS 3: receiver's class"] == (28, 32)
+    assert rows["memo 5.3: inherited from outside the analyzed classes"] == (6, 6)
 
 def test_inherited_calls_go_to_the_held_repository(calls_db):
     pairs = {(short(caller), short(repo)) for caller, repo in calls_db.execute(
@@ -81,7 +86,7 @@ def test_no_call_crosses_services(calls_db):
 
 @pytest.fixture
 def types_db(db):
-    load_types(db, SNAPSHOT)
+    load_types(db, FACTS)
     return db 
 
 def edge_pairs(db, edge_type):
@@ -119,7 +124,7 @@ def test_extends_edges(types_db):
 
 @pytest.fixture
 def tables_db(db):
-    load_tables(db, SNAPSHOT)
+    load_tables(db, FACTS)
     return db
 
 def test_table_nodes(tables_db):
@@ -137,7 +142,7 @@ def test_the_one_shared_table_links_the_two_services(tables_db):
 
 @pytest.fixture
 def persists_db(db):
-    load_persists(db, SNAPSHOT)
+    load_persists(db, FACTS)
     return db
 
 def persist_pairs(db, measure):
@@ -165,9 +170,9 @@ def test_writes_cascade_from_owner_to_pets_and_visits(persists_db):
 
 @pytest.fixture
 def endpoints_db(db):
-    load_calls(db, SNAPSHOT, BYTECODE)
+    load_calls(db, FACTS)
     for load in (load_types, load_tables, load_persists, load_endpoints):
-        load(db, SNAPSHOT)
+        load(db, FACTS)
     return db
 
 def reached_classes(db, endpoint):
@@ -214,7 +219,42 @@ def test_framework_called_classes_are_reached(endpoints_db):
     assert "owner.PetValidator" in pet_form       # created in the initPetBinder hook
     assert "owner.PetTypeFormatter" in pet_form   # Formatter<PetType>, called by Spring
 
-def test_service_folder_from_windows_or_posix_paths():
-    expected = ("billing", "billing/src/main/java/a/B.java")
-    assert source_path(r"C:\work\apps\billing\src\main\java\a\B.java") == expected
-    assert source_path("/home/me/apps/billing/src/main/java/a/B.java") == expected   
+# --- DECISIONS 25: a call through an interface, on made-up facts in the shape of Cargo Tracking's
+#   BookingService (interface) <- BookingServiceImpl; CargoRepository <- CargoRepositoryJPA,
+#   whose default store() calls Spring Data's save.
+
+def made_up_class(name, kind="class", interfaces=(), methods=(), annotations=()):
+    return {"name": name, "service": "core", "kind": kind, "superclass": None,
+            "interfaces": list(interfaces), "signature_types": [],
+            "annotations": [{"type": a, "values": ""} for a in annotations], "fields": [],
+            "methods": [{"id": f"{name}::{m}()", "name": m, "parameters": [], "annotations": [],
+                         "flags": flags, "calls": [list(c) for c in calls], "types": []}
+                        for m, flags, calls in methods]}
+
+ABSTRACT = ["ACC_PUBLIC", "ACC_ABSTRACT"]
+INTERFACE_FACTS = [
+    made_up_class("a.Controller", methods=[("book", [], [("a.BookingService", "book", [], "invokeinterface")])]),
+    made_up_class("a.BookingService", "interface", methods=[("book", ABSTRACT, [])]),
+    made_up_class("a.BookingServiceImpl", interfaces=["a.BookingService"],
+                  methods=[("book", [], [("a.CargoRepository", "store", [], "invokeinterface")])]),
+    made_up_class("a.CargoRepository", "interface", methods=[("store", ABSTRACT, [])]),
+    made_up_class("a.CargoRepositoryJPA", "interface",
+                  interfaces=["a.CargoRepository", "org.springframework.data.jpa.repository.JpaRepository"],
+                  methods=[("store", ["ACC_PUBLIC"], [("a.CargoRepositoryJPA", "save", [], "invokeinterface")])]),
+    made_up_class("a.Config", annotations=["org.springframework.context.annotation.Configuration"]),
+]
+
+def test_an_interface_call_also_reaches_its_implementations():
+    con = connect(":memory:")
+    load_nodes(con, INTERFACE_FACTS)
+    load_calls(con, INTERFACE_FACTS)
+    calls = {(s.removeprefix("a."), d.removeprefix("a.")) for s, d in con.execute(
+        "SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'calls'")}
+    assert calls == {
+        ("Controller::book()", "BookingService::book()"),
+        ("Controller::book()", "BookingServiceImpl::book()"),           # the implementation
+        ("BookingServiceImpl::book()", "CargoRepository::store()"),
+        ("BookingServiceImpl::book()", "CargoRepositoryJPA::store()"),  # a default method
+        ("CargoRepositoryJPA::store()", "CargoRepositoryJPA"),          # Spring Data's save
+    }
+    assert "a.Config" not in {n for n, in con.execute("SELECT node_id FROM node")}

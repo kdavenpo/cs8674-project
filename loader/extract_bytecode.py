@@ -10,7 +10,11 @@ One javap file per service, named <service>.javap-v.txt. Per class it records:
   generic signature (Formatter<PetType>, JpaRepository<Owner, Integer>), its annotations,
   its fields (type, the types in the field's generic signature, annotations),
   and its methods: id, name, parameter types, flags, annotations, the calls it makes
-  (receiver class, method, parameter types, invoke opcode), and the types it names.
+  (receiver class, method, parameter types, invoke opcode), and the types it names: its own
+  parameter, return and local-variable types, the classes it creates, casts to or checks, and
+  the classes and types of the fields it reads or writes. A called method's parameter and
+  return types are not among them, because the source need not name them
+  (pet.getType() == null names no PetType).
 
 Methods javac writes for us are handled as follows: a lambda body (lambda$m$0) is folded into the
 method that creates it, so its calls count for that method, as in the source; a method reference
@@ -189,7 +193,6 @@ def read_member(lines, i, header):
                     m = MEMBER_REF.match(ref)
                     owner = dotted(m.group(1)) if m.group(1) else None
                     member["calls"].append([owner, m.group(2).strip('"'), parameters(m.group(3)), opcode])
-                    types |= named_types(m.group(3))
                 elif kind == "Field":
                     m = MEMBER_REF.match(ref)
                     if m.group(1):

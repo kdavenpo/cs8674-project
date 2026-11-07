@@ -62,9 +62,7 @@
       ]
      ],
      "types": [
-      "java.lang.Class",
       "java.lang.String",
-      "org.springframework.context.ConfigurableApplicationContext",
       "org.springframework.samples.petclinic.PetClinicApplication"
      ],
      "id": "org.springframework.samples.petclinic.PetClinicApplication::main(java.lang.String[])"
@@ -200,12 +198,8 @@
       ]
      ],
      "types": [
-      "java.lang.Class",
       "java.lang.ClassLoader",
-      "java.lang.String",
-      "org.springframework.aot.hint.ResourceHints",
       "org.springframework.aot.hint.RuntimeHints",
-      "org.springframework.aot.hint.SerializationHints",
       "org.springframework.samples.petclinic.PetClinicRuntimeHints",
       "org.springframework.samples.petclinic.model.BaseEntity",
       "org.springframework.samples.petclinic.model.Person",
@@ -826,7 +820,6 @@
       ]
      ],
      "types": [
-      "java.util.List",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.Pet"
      ],
@@ -916,8 +909,6 @@
      ],
      "types": [
       "java.lang.Integer",
-      "java.util.Iterator",
-      "java.util.List",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.Pet"
      ],
@@ -981,8 +972,6 @@
      ],
      "types": [
       "java.lang.String",
-      "java.util.Iterator",
-      "java.util.List",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.Pet"
      ],
@@ -1099,7 +1088,6 @@
       ]
      ],
      "types": [
-      "java.lang.Integer",
       "java.lang.String",
       "org.springframework.core.style.ToStringCreator",
       "org.springframework.samples.petclinic.owner.Owner"
@@ -1163,7 +1151,6 @@
      ],
      "types": [
       "java.lang.Integer",
-      "java.lang.String",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.Pet",
       "org.springframework.samples.petclinic.owner.Visit"
@@ -1312,9 +1299,6 @@
      "types": [
       "java.lang.IllegalArgumentException",
       "java.lang.Integer",
-      "java.lang.String",
-      "java.util.Optional",
-      "java.util.function.Supplier",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerController",
       "org.springframework.samples.petclinic.owner.OwnerRepository"
@@ -1397,7 +1381,6 @@
       ]
      ],
      "types": [
-      "java.lang.Integer",
       "java.lang.String",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerController",
@@ -1525,9 +1508,7 @@
       ]
      ],
      "types": [
-      "java.lang.Integer",
       "java.lang.String",
-      "java.util.Iterator",
       "org.springframework.data.domain.Page",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerController",
@@ -1705,10 +1686,8 @@
      ],
      "types": [
       "java.lang.Integer",
-      "java.lang.Long",
       "java.lang.String",
       "java.util.HashMap",
-      "java.util.Iterator",
       "java.util.List",
       "java.util.Map",
       "org.springframework.data.domain.Page",
@@ -1752,7 +1731,6 @@
      "types": [
       "java.lang.String",
       "org.springframework.data.domain.Page",
-      "org.springframework.data.domain.PageRequest",
       "org.springframework.data.domain.Pageable",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerController",
@@ -1878,7 +1856,6 @@
       ]
      ],
      "types": [
-      "java.lang.Integer",
       "java.lang.String",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerController",
@@ -1954,10 +1931,7 @@
      ],
      "types": [
       "java.lang.IllegalArgumentException",
-      "java.lang.Integer",
-      "java.lang.String",
       "java.util.Optional",
-      "java.util.function.Supplier",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerController",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
@@ -2297,7 +2271,6 @@
       ]
      ],
      "types": [
-      "java.util.Collection",
       "org.springframework.samples.petclinic.owner.Pet",
       "org.springframework.samples.petclinic.owner.Visit"
      ],
@@ -2391,7 +2364,6 @@
      ],
      "types": [
       "java.util.Collection",
-      "java.util.List",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
       "org.springframework.samples.petclinic.owner.PetController",
       "org.springframework.samples.petclinic.owner.PetType"
@@ -2448,10 +2420,7 @@
      ],
      "types": [
       "java.lang.IllegalArgumentException",
-      "java.lang.Integer",
-      "java.lang.String",
       "java.util.Optional",
-      "java.util.function.Supplier",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
       "org.springframework.samples.petclinic.owner.PetController"
@@ -2524,9 +2493,7 @@
      "types": [
       "java.lang.IllegalArgumentException",
       "java.lang.Integer",
-      "java.lang.String",
       "java.util.Optional",
-      "java.util.function.Supplier",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
       "org.springframework.samples.petclinic.owner.Pet",
@@ -2598,7 +2565,6 @@
      "types": [
       "org.springframework.samples.petclinic.owner.PetController",
       "org.springframework.samples.petclinic.owner.PetValidator",
-      "org.springframework.validation.Validator",
       "org.springframework.web.bind.WebDataBinder"
      ],
      "id": "org.springframework.samples.petclinic.owner.PetController::initPetBinder(org.springframework.web.bind.WebDataBinder)"
@@ -2776,7 +2742,6 @@
      "types": [
       "java.lang.String",
       "java.time.LocalDate",
-      "java.time.chrono.ChronoLocalDate",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
       "org.springframework.samples.petclinic.owner.Pet",
@@ -2937,10 +2902,8 @@
       ]
      ],
      "types": [
-      "java.lang.Integer",
       "java.lang.String",
       "java.time.LocalDate",
-      "java.time.chrono.ChronoLocalDate",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.Pet",
       "org.springframework.samples.petclinic.owner.PetController",
@@ -3034,14 +2997,10 @@
       ]
      ],
      "types": [
-      "java.lang.Integer",
-      "java.lang.String",
-      "java.time.LocalDate",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
       "org.springframework.samples.petclinic.owner.Pet",
-      "org.springframework.samples.petclinic.owner.PetController",
-      "org.springframework.samples.petclinic.owner.PetType"
+      "org.springframework.samples.petclinic.owner.PetController"
      ],
      "id": "org.springframework.samples.petclinic.owner.PetController::updatePetDetails(org.springframework.samples.petclinic.owner.Owner,org.springframework.samples.petclinic.owner.Pet)"
     }
@@ -3231,8 +3190,6 @@
       "java.lang.String",
       "java.text.ParseException",
       "java.util.Collection",
-      "java.util.Iterator",
-      "java.util.List",
       "java.util.Locale",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
       "org.springframework.samples.petclinic.owner.PetType",
@@ -3362,9 +3319,7 @@
      ],
      "types": [
       "java.lang.String",
-      "java.time.LocalDate",
       "org.springframework.samples.petclinic.owner.Pet",
-      "org.springframework.samples.petclinic.owner.PetType",
       "org.springframework.samples.petclinic.owner.PetValidator",
       "org.springframework.validation.Errors"
      ],
@@ -3795,11 +3750,9 @@
      ],
      "types": [
       "java.lang.IllegalArgumentException",
-      "java.lang.Integer",
       "java.lang.String",
       "java.util.Map",
       "java.util.Optional",
-      "java.util.function.Supplier",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
       "org.springframework.samples.petclinic.owner.Pet",
@@ -3916,13 +3869,11 @@
       ]
      ],
      "types": [
-      "java.lang.Integer",
       "java.lang.String",
       "org.springframework.samples.petclinic.owner.Owner",
       "org.springframework.samples.petclinic.owner.OwnerRepository",
       "org.springframework.samples.petclinic.owner.Visit",
       "org.springframework.samples.petclinic.owner.VisitController",
-      "org.springframework.samples.petclinic.vet.Vet",
       "org.springframework.validation.BindingResult",
       "org.springframework.web.servlet.mvc.support.RedirectAttributes"
      ],
@@ -3997,10 +3948,7 @@
       ]
      ],
      "types": [
-      "java.lang.String",
-      "javax.cache.Cache",
       "javax.cache.CacheManager",
-      "javax.cache.configuration.Configuration",
       "org.springframework.boot.autoconfigure.cache.JCacheManagerCustomizer",
       "org.springframework.samples.petclinic.system.CacheConfiguration"
      ],
@@ -4204,7 +4152,6 @@
       ]
      ],
      "types": [
-      "java.lang.String",
       "org.springframework.samples.petclinic.system.WebConfiguration",
       "org.springframework.web.servlet.i18n.LocaleChangeInterceptor"
      ],
@@ -4237,10 +4184,7 @@
      ],
      "types": [
       "org.springframework.samples.petclinic.system.WebConfiguration",
-      "org.springframework.web.servlet.HandlerInterceptor",
-      "org.springframework.web.servlet.config.annotation.InterceptorRegistration",
-      "org.springframework.web.servlet.config.annotation.InterceptorRegistry",
-      "org.springframework.web.servlet.i18n.LocaleChangeInterceptor"
+      "org.springframework.web.servlet.config.annotation.InterceptorRegistry"
      ],
      "id": "org.springframework.samples.petclinic.system.WebConfiguration::addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry)"
     }
@@ -4410,9 +4354,7 @@
       ]
      ],
      "types": [
-      "java.lang.Class",
       "java.lang.String",
-      "org.springframework.context.ConfigurableApplicationContext",
       "org.springframework.samples.petclinic.vets.VetsServiceApplication"
      ],
      "id": "org.springframework.samples.petclinic.vets.VetsServiceApplication::main(java.lang.String[])"
@@ -4730,13 +4672,9 @@
       ]
      ],
      "types": [
-      "java.lang.String",
       "java.util.ArrayList",
-      "java.util.Collection",
       "java.util.List",
-      "java.util.Set",
       "org.springframework.beans.support.MutableSortDefinition",
-      "org.springframework.beans.support.SortDefinition",
       "org.springframework.samples.petclinic.vets.model.Specialty",
       "org.springframework.samples.petclinic.vets.model.Vet"
      ],
@@ -4764,7 +4702,6 @@
       ]
      ],
      "types": [
-      "java.util.Set",
       "org.springframework.samples.petclinic.vets.model.Vet"
      ],
      "id": "org.springframework.samples.petclinic.vets.model.Vet::getNrOfSpecialties()"
@@ -4795,7 +4732,6 @@
       ]
      ],
      "types": [
-      "java.util.Set",
       "org.springframework.samples.petclinic.vets.model.Specialty",
       "org.springframework.samples.petclinic.vets.model.Vet"
      ],

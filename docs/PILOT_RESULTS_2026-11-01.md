@@ -2,25 +2,26 @@
 
 Katie Davenport
 
-Results of steps 1a–1d on the PetClinic pilot. Revised 2026-11-07 to follow Section 15 of the report (working document v4): the same results, tables and wording, with the full member lists and per-endpoint data kept here as the record.
+Results of steps 1a–1d on the PetClinic pilot, following Section 15 of the report (working document v4), with the full member lists and per-endpoint data kept here as the record. **Re-run 2026-11-07** on static data from the bytecode extractor (DECISIONS 38): it reproduced the analyzer's data exactly, and then counted constructor calls, which the analyzer missed. That adds a `calls` edge to 11 static pairs and changes C1, Jaccard, the metrics and the sweep; the first run's results are in this file's git history (commit `df5782d`).
 
 ## Setup
 
 | | |
 |---|---|
 | System | Spring PetClinic, two services: clinic-core and vets (frozen code, tag `freeze-2026-10-18`) |
-| Static data | Analyzer snapshot 2026-10-18, receivers from the compiled classes (bytecode 2026-10-25) |
+| Static data | Bytecode extractor on `javap -v -p` of the frozen classes (`data/bytecode/2026-11-07`, facts in `data/static/2026-11-07`) |
 | Dynamic data | Locust run `2026-10-25-run1`: 2,936 requests, 16 endpoints, all exercised |
 | Nodes | 30: 16 endpoints and 14 classes (each controller replaced by its endpoints; DECISIONS 27, 29) |
-| Static graph | 58 weighted pairs (Filippone et al.'s edge-type weights) |
+| Static graph | 62 weighted pairs (Filippone et al.'s edge-type weights) |
 | Dynamic graph | 166 weighted pairs (traffic-weighted co-reach) |
 | Algorithm | Leiden: modularity, resolution 1.0, iterate until stable, seed 42 (memo §3); superclasses placed with most of their subclasses (DECISIONS 2) |
 | Metrics | Jaccard C1–C2 (cut-off 0.35); SM, with its cohesion and coupling terms, and ICP, each measured against both graphs; remote calls per request; resolution sweep (DECISIONS 30, 32) |
-| Code | `analysis/graphs.py`, `analysis/cluster.py`, `analysis/metrics.py`, `analysis/runtime.py` |
+| Code | `loader/extract_bytecode.py`, `loader/load_static.py`, `analysis/graphs.py`, `analysis/cluster.py`, `analysis/metrics.py`, `analysis/runtime.py` |
 
 To reproduce:
 ```
-python -m loader.load_static data/static/2026-10-18 data/bytecode/2026-10-25 data/project.db
+python -m loader.extract_bytecode data/bytecode/2026-11-07 data/static/2026-11-07/facts.json
+python -m loader.load_static data/static/2026-11-07/facts.json data/project.db
 python -m loader.load_dynamic data/dynamic/2026-10-25-run1 data/project.db
 python -m analysis.cluster data/project.db 2026-10-25-run1
 python -m analysis.metrics data/project.db 2026-10-25-run1
@@ -30,7 +31,7 @@ python -m scratch.resolution_sweep 0.5      # also 0.75, 1.0, 1.5, 2.0
 
 ## 1. Decompositions (report §15.1, Figure 7)
 
-Leiden, resolution 1.0, seed 42; re-running each decomposition under ten other seeds gave the same services every time. Both C1 and C2 have six services. They share three: the vets service (`GET /vets` and three classes) and the two isolated endpoints `GET /` and `GET /oups`, which have no edges in either graph. Otherwise they differ. C2 forms one large service of 18 nodes with smaller services broken off it: `GET /owners` on its own, and PetValidator with the four pet endpoints, separated from Pet. C1's services are more even in size (13, 7, 4 and 4 nodes), with visits in a service of their own. Each decomposition splits one controller: C1 separates PetController's GET forms (with owners) from its POST saves (with pets), and C2 separates `GET /owners` from the rest of OwnerController.
+Leiden, resolution 1.0, seed 42; re-running each decomposition under ten other seeds gave the same services every time. Both C1 and C2 have six services. They share three: the vets service (`GET /vets` and three classes) and the two isolated endpoints `GET /` and `GET /oups`, which have no edges in either graph. Otherwise they differ. C2 forms one large service of 18 nodes with smaller services broken off it: `GET /owners` on its own, and PetValidator with the four pet endpoints, separated from Pet. C1's services are more uniform in size (11, 9, 4 and 4 nodes), with owners, pets and visits each in a service of their own. C1 keeps every controller whole, whereas C2 separates `GET /owners` from the rest of OwnerController.
 
 Endpoint paths are shown without their service; `Vet (clinic-core)` and `Vet (vets)` are the two `Vet` classes.
 
@@ -47,8 +48,8 @@ Same partition under 10 of 10 other seeds. Superclasses moved after Leiden: Name
 
 | | Members |
 |---|---|
-| 0 | `GET /owners`, `GET /owners/find`, `GET /owners/new`, `GET /owners/{ownerId}`, `GET /owners/{ownerId}/edit`, `GET /owners/{ownerId}/pets/new`, `GET /owners/{ownerId}/pets/{petId}/edit`, `POST /owners/new`, `POST /owners/{ownerId}/edit`, BaseEntity, Person, Owner, OwnerRepository |
-| 1 | `POST /owners/{ownerId}/pets/new`, `POST /owners/{ownerId}/pets/{petId}/edit`, NamedEntity, Pet, PetType, PetTypeFormatter, PetValidator |
+| 0 | `GET /owners`, `GET /owners/find`, `GET /owners/new`, `GET /owners/{ownerId}`, `GET /owners/{ownerId}/edit`, `POST /owners/new`, `POST /owners/{ownerId}/edit`, BaseEntity, Person, Owner, OwnerRepository |
+| 1 | `GET /owners/{ownerId}/pets/new`, `GET /owners/{ownerId}/pets/{petId}/edit`, `POST /owners/{ownerId}/pets/new`, `POST /owners/{ownerId}/pets/{petId}/edit`, NamedEntity, Pet, PetType, PetTypeFormatter, PetValidator |
 | 2 | `GET /owners/{ownerId}/pets/{petId}/visits/new`, `POST /owners/{ownerId}/pets/{petId}/visits/new`, Visit, Vet (clinic-core) |
 | 3 | `GET /vets`, Specialty, Vet (vets), VetRepository |
 | 4 | `GET /` |
@@ -56,7 +57,7 @@ Same partition under 10 of 10 other seeds. Superclasses moved after Leiden: Name
 
 ### C2: Leiden, dynamic graph (6 services)
 
-Same partition under 10 of 10 other seeds. Superclasses moved after Leiden: NamedEntity, Person.
+Same partition under 10 of 10 other seeds. Superclasses moved after Leiden: NamedEntity, Person. (Unchanged by the re-run: the dynamic graph is the same.)
 
 | | Members |
 |---|---|
@@ -73,9 +74,9 @@ Same partition under 10 of 10 other seeds. Superclasses moved after Leiden: Name
 
 Pair-counting Jaccard: with P(C) the set of node pairs that decomposition C places in the same service, J(C1, C2) = |P(C1) ∩ P(C2)| / |P(C1) ∪ P(C2)|. Two decompositions count as different when J is below 0.35 (Ren et al., 2018).
 
-Of the 435 possible pairs among the 30 nodes, C1 places 111 together and C2 places 169 together. Only 67 pairs are together in both, out of the 213 together in either, so **J(C1, C2) = 67 / 213 = 0.315**: below the cut-off, so for the pilot the answer to RQ1 is yes.
+Of the 435 possible pairs among the 30 nodes, C1 places 103 together and C2 places 169 together. 73 pairs are together in both, out of the 199 together in either, so **J(C1, C2) = 73 / 199 = 0.367**: just above the cut-off, so at the resolution fixed in advance the two signals produce similar boundaries, and the pilot does not support a yes for RQ1. The result is close to the cut-off and sensitive to how the static data is extracted: before constructor calls were counted, J was 0.315 (C1 then split PetController).
 
-The difference depends on granularity: C1 and C2 are identical at resolution 0.5 and similar at 0.75 (J = 0.498), and differ from 1.0 upward (section 5).
+The result also depends on granularity: C1 and C2 are similar at 0.5 (J = 0.678) and stay just above the cut-off at 0.75 and 1.0; they fall below it only at 1.5 and 2.0, where C2 fragments into 13 and 18 services (section 5). The pilot therefore leaves RQ1 open; Cargo Tracking is the test that decides it.
 
 ## 3. Structural metrics (report §15.3, Figure 9)
 
@@ -83,20 +84,21 @@ Each decomposition is built from one graph and measured against both. SM is cohe
 
 | Metric | C0 (starting system) | C1 (Leiden from code) | C2 (Leiden from traffic) |
 |---|---|---|---|
-| SM, measured against code | **0.085** | 0.069 | 0.026 |
-| SM, measured against traffic | **0.219** | 0.087 | 0.079 |
-| Cohesion, measured against code | **0.088** | 0.079 | 0.032 |
-| Cohesion, measured against traffic | **0.219** | 0.105 | 0.086 |
+| SM, measured against code | **0.089** | 0.081 | 0.040 |
+| SM, measured against traffic | **0.219** | 0.082 | 0.079 |
+| Cohesion, measured against code | **0.092** | 0.091 | 0.047 |
+| Cohesion, measured against traffic | **0.219** | 0.099 | 0.086 |
 | Coupling, measured against code | **0.003** | 0.010 | 0.007 |
-| Coupling, measured against traffic | **0.000** | 0.018 | 0.007 |
-| ICP, measured against code | **0.017** | 0.421 | 0.339 |
-| ICP, measured against traffic | **0.000** | 0.577 | 0.160 |
+| Coupling, measured against traffic | **0.000** | 0.017 | 0.007 |
+| ICP, measured against code | **0.015** | 0.396 | 0.318 |
+| ICP, measured against traffic | **0.000** | 0.572 | 0.160 |
 | Services | 2 | 6 | 6 |
+| Controllers split | none | none | OwnerController |
 
 Cohesion minus coupling gives SM in every cell, to rounding.
 
 - **C0 is best on every structural metric.** It has two services, each with many internal links; C1 and C2 have one-node services with no internal links (`GET /` and `GET /oups`, and in C2 also `GET /owners`), which pull their average cohesion down. C0's two services share a single link in the code (the shared Vet table) and none in the traffic.
-- **Between C1 and C2, C1 is better on SM and cohesion, and C2 on coupling, against both graphs.** C1 breaks the core of the system into several services of similar size (owners, pet saves and visits), each densely linked inside but with more links between them. C2 keeps most of the core in one service of 18 nodes, which cuts fewer links but is less densely linked inside, and it adds a third one-node service.
+- **Between C1 and C2, C1 is better on SM and cohesion, and C2 on coupling, against both graphs**, although against the traffic C1's lead on SM is small (0.082 against 0.079). C1 breaks the core of the system into three services (owners, pets and visits), each densely linked inside but with more links between them. C2 keeps most of the core in one service of 18 nodes, which cuts fewer links but is less densely linked inside, and it adds a third one-node service.
 
 ## 4. Runtime estimate (step 1d; report §15.4, Table 10)
 
@@ -105,10 +107,10 @@ For each endpoint, the calls a request can make that would cross a service bound
 | Decomposition | Remote calls per request | Endpoints with remote calls | Estimated p95, traffic-weighted average (ms) | Largest contributors (remote calls; contribution to the per-request total) |
 |---|---|---|---|---|
 | C0 | 0.00 | 0 of 16 | 61 | — |
-| C1 | 2.43 | 6 of 16 | TBD | `POST …/visits/new` (9; 0.83), `POST …/pets/new` (12; 0.78), `POST …/pets/:petId/edit` (13; 0.61) |
-| C2 | 3.01 | 5 of 16 | TBD | `GET /owners` (7; 1.36), `POST …/pets/:petId/edit` (18; 0.84), `POST …/pets/new` (10; 0.65) |
+| C1 | 2.59 | 6 of 16 | TBD | `POST …/visits/new` (9; 0.83), `POST …/pets/new` (12; 0.78), `POST …/pets/:petId/edit` (13; 0.61) |
+| C2 | 3.37 | 5 of 16 | TBD | `GET /owners` (8; 1.56), `POST …/pets/:petId/edit` (19; 0.89), `POST …/pets/new` (11; 0.71) |
 
-Although the structural metrics show C2 with lower coupling than C1, C2 makes about 24% more remote calls per request. The difference comes from one endpoint: C2 places `GET /owners` in a service of its own, and because it is the second-busiest endpoint (572 requests), its seven remote calls make up 45% (1.36 of 3.01) of C2's total. It is also the slowest endpoint (p95 156 ms, modification B's N + 1 read).
+Although the structural metrics show C2 with lower coupling than C1, C2 makes about 30% more remote calls per request. The difference comes mainly from one endpoint: C2 places `GET /owners` in a service of its own, and because it is the second-busiest endpoint (572 requests), its eight remote calls make up 46% (1.56 of 3.37) of C2's total. It is also the slowest endpoint (p95 156 ms, modification B's N + 1 read).
 
 The 61 ms for C0 is the average of the endpoints' p95 latencies, each weighted by its number of requests; C0 adds no remote calls, so its estimate is this measured baseline. **TO DO (Nov 12):** add C1's and C2's estimates once the cost of one remote call is measured (estimated p95 = baseline p95 + remote calls × that cost).
 
@@ -120,19 +122,19 @@ Per endpoint (run `2026-10-25-run1`; not in the report):
 |---|---|---|---|---|---|---|
 | `GET /` | 118 | 3.5 | 7.4 | 0 | 0 | 0 |
 | `GET /oups` | 36 | 5.7 | 14.2 | 0 | 0 | 0 |
-| `GET /owners` | 572 | 69.4 | 156.3 | 0 | 0 | 7 |
+| `GET /owners` | 572 | 69.4 | 156.3 | 0 | 0 | 8 |
 | `GET /owners/find` | 114 | 6.1 | 11.8 | 0 | 0 | 0 |
 | `GET /owners/new` | 65 | 4.8 | 9.3 | 0 | 0 | 0 |
 | `GET /owners/{ownerId}` | 575 | 25.3 | 51.4 | 0 | 0 | 0 |
 | `GET /owners/{ownerId}/edit` | 66 | 18.2 | 31.3 | 0 | 0 | 0 |
-| `GET /owners/{ownerId}/pets/new` | 49 | 22.7 | 40.1 | 0 | 3 | 5 |
-| `GET /owners/{ownerId}/pets/{petId}/edit` | 55 | 28.5 | 49.7 | 0 | 2 | 4 |
+| `GET /owners/{ownerId}/pets/new` | 49 | 22.7 | 40.1 | 0 | 8 | 7 |
+| `GET /owners/{ownerId}/pets/{petId}/edit` | 55 | 28.5 | 49.7 | 0 | 6 | 5 |
 | `GET /owners/{ownerId}/pets/{petId}/visits/new` | 63 | 17.1 | 27.2 | 0 | 6 | 0 |
 | `GET /vets` | 298 | 3.5 | 6.7 | 0 | 0 | 0 |
 | `POST /owners/new` | 204 | 16.9 | 26.2 | 0 | 0 | 0 |
 | `POST /owners/{ownerId}/edit` | 122 | 22.5 | 41.8 | 0 | 0 | 0 |
-| `POST /owners/{ownerId}/pets/new` | 190 | 34.7 | 63.7 | 0 | 12 | 10 |
-| `POST /owners/{ownerId}/pets/{petId}/edit` | 137 | 33.1 | 61.0 | 0 | 13 | 18 |
+| `POST /owners/{ownerId}/pets/new` | 190 | 34.7 | 63.7 | 0 | 12 | 11 |
+| `POST /owners/{ownerId}/pets/{petId}/edit` | 137 | 33.1 | 61.0 | 0 | 13 | 19 |
 | `POST /owners/{ownerId}/pets/{petId}/visits/new` | 272 | 34.9 | 55.9 | 0 | 9 | 0 |
 
 ## 5. Resolution sweep (report §15.2 and Figure A1)
@@ -141,19 +143,19 @@ Leiden at each resolution on both graphs, scored the same way (`python -m scratc
 
 | Resolution | C1 services | C2 services | Jaccard C1–C2 | SM vs code, C1 / C2 | SM vs traffic, C1 / C2 | ICP vs code, C1 / C2 | ICP vs traffic, C1 / C2 | Remote calls per request, C1 / C2 |
 |---|---|---|---|---|---|---|---|---|
-| 0.5 | 4 | 4 | 1.000 (identical) | 0.045 / 0.045 | 0.112 / 0.112 | 0.017 / 0.017 | 0.000 / 0.000 | 0.00 / 0.00 |
-| 0.75 | 4 | 5 | 0.498 | 0.036 / 0.032 | 0.043 / 0.101 | 0.161 / 0.301 | 0.311 / 0.098 | 0.56 / 1.65 |
-| **1.0** | 6 | 6 | **0.315** | 0.069 / 0.026 | 0.087 / 0.079 | 0.421 / 0.339 | 0.577 / 0.160 | 2.43 / 3.01 |
-| 1.5 | 8 | 13 | 0.158 | 0.071 / −0.041 | 0.066 / −0.037 | 0.606 / 0.935 | 0.692 / 0.826 | 3.38 / 5.65 |
-| 2.0 | 10 | 18 | 0.250 | 0.054 / −0.041 | 0.061 / −0.037 | 0.651 / 0.945 | 0.694 / 0.825 | 3.40 / 5.65 |
+| 0.5 | 4 | 4 | 0.678 | 0.038 / 0.048 | 0.037 / 0.112 | 0.176 / 0.015 | 0.313 / 0.000 | 0.64 / 0.00 |
+| 0.75 | 5 | 5 | 0.372 | 0.051 / 0.049 | 0.035 / 0.101 | 0.381 / 0.286 | 0.572 / 0.098 | 2.59 / 1.81 |
+| **1.0** | 6 | 6 | **0.367** | 0.081 / 0.040 | 0.082 / 0.079 | 0.396 / 0.318 | 0.572 / 0.160 | 2.59 / 3.37 |
+| 1.5 | 7 | 13 | 0.242 | 0.094 / −0.033 | 0.096 / −0.037 | 0.515 / 0.884 | 0.646 / 0.826 | 3.87 / 6.49 |
+| 2.0 | 8 | 18 | 0.210 | 0.075 / −0.040 | 0.081 / −0.037 | 0.548 / 0.905 | 0.669 / 0.825 | 4.20 / 6.51 |
 
-C0 for comparison: SM 0.085 and ICP 0.017 measured against code; SM 0.219 and ICP 0.000 measured against traffic; no remote calls. At 0.5, C1 and C2 are the same four services: C0's two services, with `GET /` and `GET /oups` each on its own. At 1.5 and above, C2 fragments (13–18 services) and its SM turns negative: its coupling rises and its cohesion falls (at 1.5, coupling 0.054 against code and 0.081 against traffic; cohesion 0.013 against code). The SM terms at every resolution are printed by the sweep script.
+C0 for comparison: SM 0.089 and ICP 0.015 measured against code; SM 0.219 and ICP 0.000 measured against traffic; no remote calls. At 0.5, C2 is C0's two services with `GET /` and `GET /oups` each on its own, while C1 joins the visit endpoints, Visit and clinic-core's Vet to the vets service, which shares the vets table with clinic-core's Vet. At 1.5 and above, C2 fragments (13–18 services) and its SM turns negative: its coupling rises and its cohesion falls (at 1.5, coupling 0.056 against code and 0.081 against traffic; cohesion 0.023 against code). C1 splits PetController only at 2.0. The SM terms at every resolution are printed by the sweep script.
 
-![Resolution sweep](figures/resolution_sweep.png)
+![Resolution sweep](figures/resolution_sweep.jpg)
 
 ## 6. Summary of pilot findings (report §15.5)
 
-The pilot answered yes to RQ1: with a Jaccard coefficient of 0.315 (below 0.35), the decompositions built from the code (C1) and from the traffic (C2) differ when Leiden is run at a resolution of 1.0. The starting system outperforms both C1 and C2 on the evaluation metrics; however, comparing its two services with the six of C1 and C2 is not like-for-like. Further, the metrics measure the costs of a split rather than its benefits, such as scaling, deploying or owning each service independently, which this study does not measure. Comparing C1 with C2, C1 is more cohesive. The coupling results are mixed: C2 cuts fewer links but makes more remote calls per request, because it isolates a busy endpoint. Reporting these metrics separately shows clearly how each decomposition performs on each goal.
+The pilot study does not give a clear answer to RQ1. At the resolution fixed in advance (1.0), the Jaccard coefficient between the decompositions built from the code (C1) and from the traffic (C2) is 0.367, just above the 0.35 cut-off, so by the pre-set criterion they are similar. The result is close to the cut-off, it moved with how the static data was extracted (0.315 before constructor calls were counted), and C1 and C2 differ clearly only at finer resolutions, where C2 fragments. The starting system outperforms both C1 and C2 on the evaluation metrics; however, comparing its two services with the six of C1 and C2 is not like-for-like. Further, the metrics measure the costs of a split rather than its benefits, such as scaling, deploying or owning each service independently, which this study does not measure. Comparing C1 with C2, C1 is more cohesive whereas the coupling results are mixed: C2 cuts fewer links but makes more remote calls per request, because it isolates a busy endpoint.
 
 RQ2 and RQ3: to be added after the C3 tooling (Nov 12).
 
@@ -170,3 +172,4 @@ Recorded in `docs/DECISIONS.md`:
 - 2026-10-31: metrics are SM and ICP on both graphs, Jaccard C1–C2, controllers split and the resolution sweep; IFN, Q, per-run COV and Jaccard against C0 dropped (DECISIONS 30).
 - 2026-10-31: load testing stays with Locust; k6 and the app's flow picture dropped (DECISIONS 31).
 - 2026-11-06: SM's cohesion and coupling terms saved and reported alongside SM (`SM_cohesion`, `SM_coupling`).
+- 2026-11-07: static data from the bytecode extractor instead of the analyzer; constructor calls counted; the pilot re-run (DECISIONS 38).

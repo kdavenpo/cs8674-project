@@ -1,336 +1,286 @@
 """
-Load the static snapshot (Sellami's analyzer output) into the project database.
+Load the static facts (loader.extract_bytecode's output) into the project database.
 
-The rules applied here are fixed in the freeze memo of 2026-10-18, section 5 and its addenda.
-The second argument is the javap output of the same frozen code (step 3a), used to find receivers.
+The rules applied here are fixed in the freeze memo of 2026-10-18, section 5 and its addenda, as
+made general in DECISIONS 25: every fact comes from the compiled classes, so the same rules run
+on any Spring + JPA system.
 
 Use from the repo root:
-    python -m loader.load_static data/static/2026-10-18 data/bytecode/2026-10-25 data/project.db
+    python -m loader.load_static data/static/2026-11-07/facts.json data/project.db
 
 """
 import json
 import re
 import sys
 from collections import Counter, defaultdict, deque
-from pathlib import Path, PurePosixPath, PureWindowsPath 
+from pathlib import Path
 
-from loader.db import connect 
+from loader.db import connect
 
-# Constants 
+# Constants
 
 # Memo 5.2: application, configuration and native-hint classes are not nodes. Stated as a rule,
-# so it carries to other Spring systems; on PetClinic it picks out the six classes the memo names.
-INFRASTRUCTURE = re.compile(r"^@(?:[\w.]+\.)?(?:SpringBootApplication|Configuration)\b", re.MULTILINE)
+# so it carries to other Spring systems.
+INFRASTRUCTURE = {"SpringBootApplication", "Configuration", "ConfigurationProperties"}
 NATIVE_HINTS = "org.springframework.aot.hint.RuntimeHintsRegistrar"
 
-# A class annotated @Entity maps a table, so it is an entity node. Match the simple
-# name: in vets the analyzer could not resolve jakarta.persistence and wrote 
-# @org.springframework.samples.petclinic.vets.model.Entity instead. 
-ENTITY = re.compile(r"@(?:[\w.]+\.)?Entity\b")
+# Spring Data interfaces live here; a repository is an analyzed interface that extends one.
+SPRING_DATA = "org.springframework.data."
 
-# Memo 5.3: Spring Data generates these methods, so the analyzer cannot resolve them. 
-SPRING_DATA_CALL = re.compile(r"(save|findAll|findById|delete\w*)\(")
-
-# A field declaration in the analyzer's printed source: four-space indent, modifiers,
-# then the type and the name. Methods never match, because a "(" follows their name.
-FIELD = re.compile(
-    r"^    (?:(?:private|protected|public|static|final|transient)\s+)+([^=;(]+?)\s+\w+\s*[=;]",
-    re.MULTILINE)
-TYPE_NAME = re.compile(r"[\w.]+")
-
-# @Table and @JoinTable name the tables an entity maps. Short annotation name, as for 
-# @Entity (DECISIONS 7): the analyzer left the vets annotations unresolved. 
-TABLE = re.compile(r'@(?:[\w.]+\.)?(?:Table|JoinTable)\(name = "(\w+)"')
-
-# Spring Data method names that write; every other repository method reads
-WRITE_CALL = re.compile(r"(save|delete)\w*\(")
+# A call that reaches one of Spring Data's own save... or delete... methods writes;
+# every other repository method reads (DECISIONS 25).
+WRITE_CALL = re.compile(r"(save|delete)\w*$")
 
 # Cascade types that carry a write on to the associated entity (design: Database tables)
-CASCADE = re.compile(r"CascadeType\.(?:ALL|PERSIST|MERGE)\b")
+CASCADE = re.compile(r"CascadeType;\.(?:ALL|PERSIST|MERGE)\b")
 
-# The entity a repository serves: JpaRepository<Owner, Integer>.
-DOMAIN_TYPE = re.compile(r"Repository<([\w.]+),")
-
-# Spring MVC request mappings. A method's paths are appended to its class's @RequestMapping path. 
-MAPPING = re.compile(r"^@(?:[\w.]+\.)?(Get|Post|Put|Delete|Patch|Request)Mapping\b(?:\((.*)\))?", re.MULTILINE)
+# Spring MVC request mappings. A method's paths are appended to its class's @RequestMapping path.
+MAPPING = re.compile(r"^(Get|Post|Put|Delete|Patch|Request)Mapping$")
 PATH = re.compile(r'"(/[^"]*)"')
 
-# Methods Spring runs before every handler in the same controller. 
-HOOK = re.compile(r"^@(?:[\w.]+\.)?(?:ModelAttribute|InitBinder)\b", re.MULTILINE)
+# Methods Spring runs before every handler in the same controller.
+HOOKS = {"ModelAttribute", "InitBinder"}
 
-# A Spring formatter and the type it converts: implements Formatter<PetType>
-FORMATTER = re.compile(r"implements\s[^{]*\bFormatter<([\w.]+)>")
+# A Spring formatter converts one type: implements Formatter<PetType>
+FORMATTER = "org.springframework.format.Formatter"
 
-# javap -c -p output (step 3a): class headers, method headers, and the comment on each call.
-# javap leaves out the receiver's class when it is the class being printed.
-JAVAP_CLASS = re.compile(r"^(?:[\w ]+ )?(?:class|interface) ([\w.$]+)")
-JAVAP_METHOD = re.compile(r"^  (?:[\w$.\[\]]+ )*?([\w$.]+)\((.*)\)(?: throws [\w$., ]+)?;$")
-JAVAP_CALL = re.compile(r"// (?:Interface)?Method (?:([\w/$]+)\.)?([\w$]+):\(([^)]*)\)")
-GENERIC = re.compile(r"<[^<>]*>")
-DESCRIPTOR = re.compile(r"(\[*)(?:L([\w/$]+);|([BCDFIJSZ]))")
-PRIMITIVE = {"B": "byte", "C": "char", "D": "double", "F": "float",
-             "I": "int", "J": "long", "S": "short", "Z": "boolean"}
 
-def read_json(snapshot, file_name, key):
-    with open(Path(snapshot) / "analysis" / file_name, encoding="utf-8") as f:
-        return json.load(f)[key]
+def read_facts(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["classes"]
 
-def source_path(file_path):
-    """Split an analyzer path into (service, path from the service folder).
 
-    Each service is a Maven or Gradle module, so its folder is the one that holds src/main.
-    Accepts Windows or POSIX paths.
-    """
-    path = PureWindowsPath(file_path) if "\\" in file_path else PurePosixPath(file_path)
-    parts = path.parts
-    i = next(i for i in range(1, len(parts) - 1) if parts[i] == "src" and parts[i + 1] == "main")
-    return parts[i - 1], "/".join(parts[i - 1:])
+def simple(annotation):
+    return annotation["type"].rsplit(".", 1)[-1]
+
+
+def has(item, names):
+    """True if the class, field or method carries an annotation with one of these simple names."""
+    return any(simple(a) in names for a in item["annotations"])
+
 
 def is_infrastructure(c):
     """True for an application, configuration or native-hint class (memo 5.2)."""
-    return bool(INFRASTRUCTURE.search(annotations(c["content"]))) or NATIVE_HINTS in c["inheritedTypes"]
+    return has(c, INFRASTRUCTURE) or NATIVE_HINTS in c["interfaces"]
 
-def load_nodes(con, snapshot): 
-    """
-    Add service, class and method nodes
-    """
-    classes = [c for c in read_json(snapshot, "typeData.json", "classes")
-               if not is_infrastructure(c)]
 
-    service_of = {}
-    for c in classes: 
-        service, path = source_path(c["filePath"])
-        service_of[c["fullName"]] = f"service:{service}"
+def analyzed(facts):
+    """The classes that are nodes: every compiled class but the infrastructure and the classes
+    nested in it (a configuration's record of settings), by name."""
+    left_out = {c["name"] for c in facts if is_infrastructure(c)}
+    return {c["name"]: c for c in facts
+            if c["name"] not in left_out and c["name"].split("$")[0] not in left_out}
 
-    for service_id in sorted(set(service_of.values())):
+
+def load_nodes(con, facts):
+    """Add service, class and method nodes."""
+    classes = analyzed(facts)
+    for service in sorted({c["service"] for c in classes.values()}):
+        con.execute("INSERT INTO node (node_id, node_type, name) VALUES (?, 'service', ?)",
+                    (f"service:{service}", service))
+
+    # A class is its own parent_class, so rolling methods up to classes is a GROUP BY.
+    for name, c in classes.items():
+        node_type = "entity" if has(c, {"Entity"}) else "class"
         con.execute(
-            "INSERT INTO node (node_id, node_type, name) VALUES (?, 'service', ?)",
-            (service_id, service_id.removeprefix("service:")),
-        )
-
-    # A class is its own parent_class, so rolling methods up to classes is a GROUP BY
-    for c in classes: 
-        service, path = source_path(c["filePath"])
-        node_type = "entity" if ENTITY.search(c["content"]) else "class"
-        con.execute(
-            "INSERT INTO node (node_id, node_type, name, fqn, parent_class, parent_service, file_path) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (c["fullName"], node_type, c["simpleName"], c["fullName"], c["fullName"], service_of[c["fullName"]], path),
-        )
-
-    # Memo 5.4: only methods written in an analyzed class. isLocal is false for inherited ones such as Object.getClass().
-    for m in read_json(snapshot, "methodData.json", "methods"):
-        parent = m["parentName"]
-        if m["isLocal"] and parent in service_of:
+            "INSERT INTO node (node_id, node_type, name, fqn, parent_class, parent_service) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (name, node_type, name.rsplit(".", 1)[-1], name, name, f"service:{c['service']}"))
+        # Memo 5.4 and DECISIONS 3: the methods written in the class, and those it inherits
+        # from an analyzed supertype, which a call through this class counts against.
+        for method_id, m_name in [(m["id"], m["name"]) for m in c["methods"]] + [
+                (i, m["name"]) for i, m in inherited(c, classes).items()]:
             con.execute(
                 "INSERT INTO node (node_id, node_type, name, fqn, parent_class, parent_service) "
                 "VALUES (?, 'method', ?, ?, ?, ?)",
-                (m["fullName"], m["simpleName"], m["fullName"], parent, service_of[parent]),
-            )
+                (method_id, m_name, method_id, name, f"service:{c['service']}"))
 
-def erase(text):
-    """Drop generic arguments, as the analyzer's method names do: List<Pet> becomes List."""
-    while GENERIC.search(text):
-        text = GENERIC.sub("", text)
-    return text
 
-def descriptor_types(descriptor):
-    """JVM parameter descriptor to Java type names: ILjava/lang/String; -> (int, java.lang.String)."""
-    return tuple((name.replace("/", ".") if name else PRIMITIVE[primitive]) + "[]" * len(dims)
-                 for dims, name, primitive in DESCRIPTOR.findall(descriptor))
+def supertypes(c, classes):
+    """The analyzed superclass and interfaces of c, nearest first."""
+    direct = ([c["superclass"]] if c["superclass"] else []) + c["interfaces"]
+    return [classes[t] for t in direct if t in classes]
 
-def compiled_calls(bytecode):
-    """Each compiled method's calls, from the javap output: method -> Counter of
-    (receiver class, method name, parameter types). javac records the receiver's class."""
-    calls = defaultdict(Counter)
-    for path in sorted(Path(bytecode).glob("*.javap.txt")):
-        cls = method = None
-        for line in path.read_text(encoding="utf-8-sig").splitlines():
-            header = JAVAP_CLASS.match(line)
-            signature = JAVAP_METHOD.match(erase(line))
-            call = JAVAP_CALL.search(line)
-            if header:
-                cls, method = header.group(1), None
-            elif signature and cls:
-                name, params = signature.groups()
-                method = f"{cls}::{name}({params.replace(', ', ',')})"
-            elif call and method:
-                receiver, name, descriptor = call.groups()
-                receiver = receiver.replace("/", ".") if receiver else cls
-                calls[method][receiver, name, descriptor_types(descriptor)] += 1
-    return calls
 
-def subclasses(classes, nodes):
-    """Each analyzed class mapped to the analyzed classes below it in the hierarchy."""
-    parents = {c["fullName"]: [t for t in c["inheritedTypes"] if t in nodes]
-               for c in classes if c["fullName"] in nodes}
+def inherited(c, classes):
+    """The methods c inherits from its analyzed supertypes: {c::name(params): the declaring
+    method}. Constructors are not inherited; a method c or a nearer supertype declares hides it."""
+    found, seen = {}, {(m["name"], tuple(m["parameters"])) for m in c["methods"]}
+    todo = supertypes(c, classes)
+    while todo:
+        s = todo.pop(0)
+        for m in s["methods"]:
+            key = (m["name"], tuple(m["parameters"]))
+            if m["name"] != "<init>" and key not in seen:
+                seen.add(key)
+                found[f"{c['name']}::{m['name']}({','.join(m['parameters'])})"] = m
+        todo += supertypes(s, classes)
+    return found
+
+
+def declared(cls, name, params, classes):
+    """The method a call reaches when it names cls: declared in cls or the nearest analyzed
+    supertype that declares it. None when only an unanalyzed type declares it (Spring Data's save)."""
+    todo, seen = [classes[cls]], set()
+    while todo:
+        c = todo.pop(0)
+        if c["name"] in seen:
+            continue
+        seen.add(c["name"])
+        for m in c["methods"]:
+            if m["name"] == name and m["parameters"] == params:
+                return m
+        todo += supertypes(c, classes)
+    return None
+
+
+def implementers(classes):
+    """Each analyzed interface mapped to the analyzed classes and interfaces below it."""
     below = defaultdict(set)
-    for c in parents:
-        todo = list(parents[c])
+    for c in classes.values():
+        todo = list(supertypes(c, classes))
         while todo:
-            p = todo.pop()
-            below[p].add(c)
-            todo.extend(parents.get(p, []))
+            s = todo.pop()
+            if s["kind"] == "interface" and c["name"] not in below[s["name"]]:
+                below[s["name"]].add(c["name"])
+                todo += supertypes(s, classes)
+            elif s["kind"] != "interface":
+                todo += supertypes(s, classes)
     return below
 
-def held_repositories(classes):
+
+def targets(call, classes, below):
+    """The nodes one call counts against, with the rule that placed it.
+
+    - A method the receiver's class declares: that method.
+    - A method it inherits from an analyzed supertype: the receiver's own node for that
+      method (DECISIONS 3), not the declaring class's, which the receiver hides.
+    - A method it inherits from outside the analyzed classes, such as Spring Data's save:
+      the receiver's class (memo 5.3).
+    - A call to an interface also reaches each analyzed class or interface below it that
+      declares the method, such as a default store() that calls save (DECISIONS 25).
     """
-    Each class's domain repository field, when it holds exactly one (memo 5.3).
-    
-    A domain repository is an analyzed interface that extends a Spring Data type. 
+    receiver, name, params, _ = call
+    m = declared(receiver, name, params, classes)
+    if m and m["id"].startswith(receiver + "::"):
+        found = [(m["id"], "declared")]
+    elif m:                                 # inherited from an analyzed supertype
+        found = [(f"{receiver}::{name}({','.join(params)})", "DECISIONS 3: receiver's class")]
+    else:                                   # inherited from outside, such as Spring Data's save
+        found = [(receiver, "memo 5.3: inherited from outside the analyzed classes")]
+    if classes[receiver]["kind"] == "interface":
+        for sub in sorted(below[receiver]):
+            for sm in classes[sub]["methods"]:
+                if sm["name"] == name and sm["parameters"] == params and "ACC_ABSTRACT" not in sm["flags"]:
+                    found.append((sm["id"], "DECISIONS 25: implementation of an interface call"))
+    return found
+
+
+def is_super_constructor(method, call, c):
+    """A constructor's call to its superclass's constructor: inheritance, which the extends
+    edge already records (DECISIONS 38)."""
+    return method["name"] == "<init>" and call[1] == "<init>" and call[0] == c["superclass"]
+
+
+def load_calls(con, facts):
+    """Add method-level calls edges, counted per (caller, callee) pair.
+
+    A constructor call (new Owner()) is a call like any other (DECISIONS 38).
     """
-    repositories = {c["fullName"] for c in classes
-                    if any(t.startswith("org.springframework.data.") for t in c["inheritedTypes"])}
-    held = {}
-    for c in classes:
-        repos = [f for f in c["fieldTypes"] if f in repositories]
-        if len(repos) == 1:
-            held[c["fullName"]] = repos[0]
-    return held 
+    classes = analyzed(facts)
+    below = implementers(classes)
+    counts, provenance, dropped = Counter(), {}, Counter()
+    for c in classes.values():
+        for m in c["methods"]:
+            for call in m["calls"]:
+                if call[0] not in classes:
+                    dropped["callee outside the analyzed classes"] += 1
+                elif is_super_constructor(m, call, c):
+                    dropped["superclass constructor"] += 1
+                else:
+                    for target, rule in targets(call, classes, below):
+                        counts[m["id"], target] += 1
+                        provenance[m["id"], target] = "bytecode" if rule == "declared" else rule
+    con.executemany(
+        "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
+        "VALUES (?, ?, 'calls', 'static', 'method', 'num_calls', ?, ?)",
+        [(a, b, n, provenance[a, b]) for (a, b), n in counts.items()])
+    return dropped
 
 
-def load_calls(con, snapshot, bytecode=None):
-    """Add method-level calls edges, counted per (caller, callee) pair."""
-    classes = read_json(snapshot, "typeData.json", "classes")
-    nodes = {row[0] for row in con.execute("SELECT node_id FROM node")}
+def field_types(f):
+    """The types a field names: List<Pet> names List and Pet."""
+    return {f["type"].removesuffix("[]")} | set(f["signature_types"])
 
-    counts = Counter()      # (caller, callee)  -> number of call sites
-    provenance = {}
-    dropped = Counter()
 
-    # Resolved calls, from each method's two invocation lists 
-    for m in read_json(snapshot, "methodData.json", "methods"):
-        for inv in m["localInvocations"] + m["invocations"]:
-            caller = f'{inv["invokingObject"]}::{inv["invokingMethod"]}'
-            callee = f'{inv["invokedObject"]}::{inv["invokedMethod"]}'
-            if caller not in nodes:
-                dropped["caller is not a node"] += 1
-            elif callee in nodes: 
-                counts[caller, callee] += 1
-                provenance[caller, callee] = "analyzer"
-            elif inv["invokedObject"] in nodes:
-                dropped["callee has no method node"] += 1   # e.g. an implicit constructor
-            else:
-                dropped["callee outside the analyzed classes"] += 1
-
-    # Memo 9 (DECISIONS 3): a call to a method declared in a superclass counts against the
-    # receiver's class, read from the compiled classes.
-    if bytecode:
-        compiled = compiled_calls(bytecode)
-        below = subclasses(classes, nodes)
-        for (caller, callee), n in list(counts.items()):
-            declaring, method = callee.split("::", 1)
-            name, params = method[:-1].split("(")
-            types = tuple(params.split(",")) if params else ()
-            found = {r: k for (r, called, t), k in compiled[caller].items()
-                     if called == name and t == types and r in below[declaring]}
-            if found:
-                del counts[caller, callee]
-                for receiver, k in found.items():
-                    target = f"{receiver}::{method}" if f"{receiver}::{method}" in nodes else receiver
-                    counts[caller, target] += k
-                    provenance[caller, target] = "memo 9: receiver from bytecode"
-
-    # Unresolved calls (invocationData.json). Credit inherited Spring Data calls to the one domain 
-    # repository the calling class holds as a field; drop the rest. 
-    held = held_repositories(classes)
-    for inv in read_json(snapshot, "invocationData.json", "invocations"):
-        caller = f'{inv["invokingObject"]}::{inv["invokingMethod"]}'
-        repo = held.get(inv["invokingObject"])
-        if caller in nodes and SPRING_DATA_CALL.match(inv["invokedMethod"]) and repo:
-            counts[caller, repo] += 1
-            provenance[caller, repo] = "memo 5.3: inherited Spring Data call"
-        else:
-            dropped["unresolved"] += 1
-
-    # The callee of a credited call is the repository class: its inherited methods have no node. 
-    for (caller, callee), n in counts.items():
-        con.execute(
-            "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
-            "VALUES (?, ?, 'calls', 'static', 'method', 'num_calls', ?, ?)",
-            (caller, callee, n, provenance[caller, callee]),
-        )
-    return dropped 
-
-def load_types(con, snapshot):
+def load_types(con, facts):
     """Add uses (method -> entity), references (entity -> entity) and extends edges."""
-    node_type = dict(con.execute("SELECT node_id, node_type FROM node"))
-    entities = {n for n, t in node_type.items() if t == "entity"}
+    classes = analyzed(facts)
+    entities = {n for n, c in classes.items() if has(c, {"Entity"})}
     rows = []
+    for name, c in classes.items():
+        # uses: an entity named in a method's code, other than the method's own class.
+        for m in c["methods"]:
+            for t in sorted(set(m["types"]) & (entities - {name})):
+                rows.append((m["id"], t, "uses", "method", "present", 1))
 
-    # uses: an entity named in a method's code, other than the method's own class.
-    for m in read_json(snapshot, "methodData.json", "methods"):
-        if m["fullName"] in node_type:
-            used = set(m["referencedTypes"]) & (entities - {m["parentName"]})
-            for t in sorted(used):
-                rows.append((m["fullName"], t, "uses", "method", "present", 1))
-
-    for c in read_json(snapshot, "typeData.json", "classes"):
-        name = c["fullName"]
-        if name not in node_type:
-            continue
-
-        # references: an entity's fields whose type names another entity. Read from the
-        # source text, because fieldTypes drops generics (List<Pet> is just java.util.List).
+        # references: an entity's fields whose type, generics included, names another entity.
         if name in entities:
             fields = Counter()
-            for field_type in FIELD.findall(c["content"]):
-                for t in set(TYPE_NAME.findall(field_type)) & (entities - {name}):
+            for f in c["fields"]:
+                for t in field_types(f) & (entities - {name}):
                     fields[t] += 1
             for t, n in sorted(fields.items()):
                 rows.append((name, t, "references", "class", "num_fields", n))
 
-        # extends: a superclass or interface that is itself a node.
-        for t in sorted(set(c["inheritedTypes"]) & node_type.keys()):
-            rows.append((name, t, "extends", "class", "present", 1))
+        # extends: a direct superclass or interface that is itself a node.
+        for s in sorted(t["name"] for t in supertypes(c, classes)):
+            rows.append((name, s, "extends", "class", "present", 1))
 
     con.executemany(
         "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
-        "VALUES (?, ?, ?, 'static', ?, ?, ?, 'analyzer')",
-        rows,
-    )
+        "VALUES (?, ?, ?, 'static', ?, ?, ?, 'bytecode')",
+        rows)
 
-def load_tables(con, snapshot):
-    """Add a node for each table and a persists row from each entity to the tables it maps."""
-    entities = {row[0] for row in con.execute("SELECT node_id FROM node WHERE node_type = 'entity'")}
+
+def top_level_name(values):
+    """The name= value of an annotation, not of one nested inside it (a @JoinColumn in a @JoinTable)."""
+    depth = 0
+    for line in values.splitlines():
+        if depth == 0 and line.startswith('name="'):
+            return line[len('name="'):-1]
+        depth += line.count("(") - line.count(")")
+    return None
+
+
+def load_tables(con, facts):
+    """Add a node for each table and a persists row from each entity to the tables it maps.
+
+    @Table names the entity's table; a field's @JoinTable names a link table."""
     rows = []
-    for c in read_json(snapshot, "typeData.json", "classes"):
-        if c["fullName"] in entities: 
-            for table in sorted(set(TABLE.findall(c["content"]))):
-                rows.append((c["fullName"], f"table:{table}"))
+    for name, c in analyzed(facts).items():
+        if has(c, {"Entity"}):
+            found = [a for a in c["annotations"] if simple(a) == "Table"]
+            found += [a for f in c["fields"] for a in f["annotations"] if simple(a) == "JoinTable"]
+            for table in sorted({top_level_name(a["values"]) for a in found} - {None}):
+                rows.append((name, f"table:{table}"))
 
-    # Tables belong to the shared schema, not to a service, so parent_service stays empty. 
+    # Tables belong to the shared schema, not to a service, so parent_service stays empty.
     for table_id in sorted({table_id for _, table_id in rows}):
-        con.execute(
-            "INSERT INTO node (node_id, node_type, name) VALUES (?, 'table', ?)",
-            (table_id, table_id.removeprefix("table:")),
-        )
+        con.execute("INSERT INTO node (node_id, node_type, name) VALUES (?, 'table', ?)",
+                    (table_id, table_id.removeprefix("table:")))
     con.executemany(
         "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
-        "VALUES (?, ?, 'persists', 'static', 'class', 'maps_table', 1, 'analyzer')",
-        rows,
-    )
+        "VALUES (?, ?, 'persists', 'static', 'class', 'maps_table', 1, 'bytecode')",
+        rows)
+
 
 def cascades(classes, entities):
-    """
-    For each entity, the entities a write to it cascades to directly.
-    The analyzer prints each annotation on its own line above the field it annotates.
-    """
-    targets = {}
-    for c in classes:
-        if c["fullName"] not in entities:
-            continue
-        found, annotations = set(), ""
-        for line in c["content"].splitlines():
-            if line.strip().startswith("@"):
-                annotations += line
-                continue
-            field = FIELD.match(line)
-            if field and CASCADE.search(annotations):
-                found |= set(TYPE_NAME.findall(field.group(1))) & entities
-            annotations = ""
-        targets[c["fullName"]] = found
-    return targets
+    """For each entity, the entities a write to it cascades to directly."""
+    return {name: set().union(*[field_types(f) & entities for f in c["fields"]
+                               if any(CASCADE.search(a["values"]) for a in f["annotations"])])
+            for name, c in classes.items() if name in entities}
+
 
 def reached(entity, targets):
     """Every entity a write to 'entity' reaches through cascades, not counting itself."""
@@ -342,60 +292,59 @@ def reached(entity, targets):
                 todo.append(t)
     return seen - {entity}
 
-def load_persists(con, snapshot):
+
+def repositories(classes, entities):
+    """Each repository (an analyzed interface extending a Spring Data one) and the entity it serves."""
+    found = {}
+    for name, c in classes.items():
+        if c["kind"] == "interface" and any(t.startswith(SPRING_DATA) for t in c["interfaces"]):
+            served = set(c["signature_types"]) & entities      # JpaRepository<Owner, Integer>
+            if len(served) == 1:
+                found[name] = served.pop()
+    return found
+
+
+def load_persists(con, facts):
     """Add persist_read and persist_write rows from the repositories to the entities."""
-    classes = read_json(snapshot, "typeData.json", "classes")
-    node_type = dict(con.execute("SELECT node_id, node_type FROM node"))
-    entities = {n for n, t in node_type.items() if t == "entity"}
-    domain = {c["fullName"]: DOMAIN_TYPE.search(c["content"]).group(1)
-              for c in classes if c["fullName"] in node_type and DOMAIN_TYPE.search(c["content"])}
-    rows = Counter()        # (source, entity, measure, provenance) -> number of methods or call sites 
+    classes = analyzed(facts)
+    entities = {n for n, c in classes.items() if has(c, {"Entity"})}
+    domain = repositories(classes, entities)
+    rows = Counter()        # (source, entity, measure, provenance) -> number of methods or call sites
 
-    # Methods declared in a repository: the entities named in the method. 
-    for m in read_json(snapshot, "methodData.json", "methods"):
-        if m["parentName"] in domain and m["fullName"] in node_type:
-            measure = "persist_write" if WRITE_CALL.match(m["simpleName"] + "(") else "persist_read"
-            for t in sorted(set(m["referencedTypes"]) & entities):
-                rows[m["fullName"], t, measure, "analyzer"] += 1
+    # Methods declared in a repository read the entities they name.
+    for repo in domain:
+        for m in classes[repo]["methods"]:
+            for t in sorted(set(m["types"]) & entities):
+                rows[m["id"], t, "persist_read", "bytecode"] += 1
 
-    # Inherited Spring Data calls (memo 5.3): the repository class and the entity it serves 
-    held = held_repositories(classes)
-    for inv in read_json(snapshot, "invocationData.json", "invocations"):
-        repo = held.get(inv["invokingObject"])
-        caller = f'{inv["invokingObject"]}::{inv["invokingMethod"]}'
-        if caller in node_type and SPRING_DATA_CALL.match(inv["invokedMethod"]) and repo:
-            measure = "persist_write" if WRITE_CALL.match(inv["invokedMethod"]) else "persist_read"
-            rows[repo, domain[repo], measure, "memo 5.3: inherited Spring Data call"] +=1
+    # Calls to Spring Data's own methods (memo 5.3): the repository and the entity it serves.
+    # A save... or delete... writes; anything else reads.
+    for c in classes.values():
+        for m in c["methods"]:
+            for receiver, name, params, _ in m["calls"]:
+                if receiver in domain and declared(receiver, name, params, classes) is None:
+                    measure = "persist_write" if WRITE_CALL.match(name) else "persist_read"
+                    rows[receiver, domain[receiver], measure, "Spring Data call"] += 1
 
-    # A write also writes every entity it cascades to (design: Database tables)
+    # A write also writes every entity it cascades to (design: Database tables).
     targets = cascades(classes, entities)
     for (src, entity, measure, _), n in list(rows.items()):
         if measure == "persist_write":
             for t in sorted(reached(entity, targets)):
-                rows[src, t, "persist_write", "cascade closure"] +=n
+                rows[src, t, "persist_write", "cascade closure"] += n
 
     for (src, entity, measure, provenance), n in rows.items():
-        unit_level = "method" if node_type[src] == "method" else "class"
+        unit_level = "class" if src in classes else "method"
         con.execute(
             "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
             "VALUES (?, ?, 'persists', 'static', ?, ?, ?, ?)",
-            (src, entity, unit_level, measure, n, provenance)
-        )
+            (src, entity, unit_level, measure, n, provenance))
 
-def annotations(content):
-    """The annotation lines above a class or method declaration, skipping its Javadoc."""
-    lines = []
-    for line in content.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("@"):
-            lines.append(stripped)
-        elif stripped and not stripped.startswith(("/", "*")):
-            break
-    return "\n".join(lines)
 
-def paths(arguments):
-    """The paths in a mapping annotation's arguments; no path means the empty path."""
-    return PATH.findall(arguments or "") or [""]
+def paths(annotation):
+    """The paths in a mapping annotation's values; no path means the empty path."""
+    return PATH.findall(annotation["values"]) or [""]
+
 
 def closure(starts, follows):
     """Every node reachable from `starts`, with its fewest hops (the starts are 0)."""
@@ -409,31 +358,26 @@ def closure(starts, follows):
                 queue.append(d)
     return hops
 
-def load_endpoints(con, snapshot):
+
+def load_endpoints(con, facts):
     """Add a node per endpoint and its endpoint_reach rows, the static closure from its entry methods."""
+    classes = analyzed(facts)
     node = {n: (node_type, parent_class, service) for n, node_type, parent_class, service in con.execute(
         "SELECT node_id, node_type, parent_class, parent_service FROM node")}
 
-    # Class-level @RequestMapping path, if any.
-    prefix = {}
-    for c in read_json(snapshot, "typeData.json", "classes"):
-        if c["fullName"] in node:
-            found = [a for a in MAPPING.finditer(annotations(c["content"])) if a.group(1) == "Request"]
-            prefix[c["fullName"]] = paths(found[0].group(2))[0] if found else ""
-
-    # Handlers (one endpoint per HTTP method and path) and the hooks Spring runs before them. 
-    endpoints = []
-    hooks = defaultdict(list)
-    for m in read_json(snapshot, "methodData.json", "methods"):
-        if m["fullName"] not in node:
-            continue
-        method_annotations = annotations(m["content"])
-        if HOOK.search(method_annotations):
-            hooks[m["parentName"]].append(m["fullName"])
-        for a in MAPPING.finditer(method_annotations):
-            if a.group(1) != "Request":   # a method-level @RequestMapping names no HTTP method
-                for path in paths(a.group(2)):
-                    endpoints.append((a.group(1).upper(), (prefix[m["parentName"]] + path) or "/", m["fullName"]))
+    # Handlers (one endpoint per HTTP method and path) and the hooks Spring runs before them.
+    endpoints, hooks = [], defaultdict(list)
+    for name, c in classes.items():
+        found = [a for a in c["annotations"] if simple(a) == "RequestMapping"]
+        prefix = paths(found[0])[0] if found else ""
+        for m in c["methods"]:
+            if has(m, HOOKS):
+                hooks[name].append(m["id"])
+            for a in m["annotations"]:
+                kind = MAPPING.match(simple(a))
+                if kind and kind.group(1) != "Request":   # a method-level @RequestMapping names no HTTP method
+                    for path in paths(a):
+                        endpoints.append((kind.group(1).upper(), (prefix + path) or "/", m["id"]))
 
     # What a request needs (DECISIONS 11): the code it calls, the entities it reads or writes and
     # the entities JPA loads with them, every analyzed class its methods name, and the Spring
@@ -442,15 +386,17 @@ def load_endpoints(con, snapshot):
     for src, dst in con.execute(
             "SELECT src_node, dst_node FROM edge_fact "
             "WHERE edge_type IN ('calls', 'uses', 'persists', 'references') AND measure <> 'maps_table'"):
-        follows[src].add(dst)   
-    for m in read_json(snapshot, "methodData.json", "methods"):
-        if m["fullName"] in node:
-            follows[m["fullName"]] |= {t for t in m["referencedTypes"]
-                                       if t in node and node[t][0] in ("class", "entity")}
-    for c in read_json(snapshot, "typeData.json", "classes"):
-        target = FORMATTER.search(c["content"])
-        if c["fullName"] in node and target and target.group(1) in node:
-            follows[target.group(1)].add(c["fullName"])
+        follows[src].add(dst)
+    for c in classes.values():
+        for m in c["methods"]:
+            follows[m["id"]] |= {t for t in m["types"] if t in node and node[t][0] in ("class", "entity")}
+        # A call to an inherited method counts against the receiver (DECISIONS 3), but a
+        # request still runs the inherited code, so the closure goes on into it.
+        for method_id, m in inherited(c, classes).items():
+            follows[method_id].add(m["id"])
+        if FORMATTER in c["interfaces"]:
+            for t in set(c["signature_types"]) & classes.keys():
+                follows[t].add(c["name"])
 
     for http_method, path, handler in sorted(endpoints):
         _, controller, service = node[handler]
@@ -458,8 +404,7 @@ def load_endpoints(con, snapshot):
         con.execute(
             "INSERT INTO node (node_id, node_type, name, parent_class, parent_service) "
             "VALUES (?, 'endpoint', ?, ?, ?)",
-            (endpoint_id, f"{http_method} {path}", controller, service),
-        )
+            (endpoint_id, f"{http_method} {path}", controller, service))
         hops = closure([handler] + hooks[controller], follows)
         by_class = {}
         for n, h in hops.items():
@@ -469,25 +414,26 @@ def load_endpoints(con, snapshot):
         rows += [(endpoint_id, c, "class", h) for c, h in by_class.items()]
         con.executemany(
             "INSERT INTO endpoint_reach (endpoint, node_id, unit_level, hops) VALUES (?, ?, ?, ?)",
-            rows,
-        )
+            rows)
 
-def main(snapshot, bytecode, db_path):
+
+def main(facts_path, db_path):
     db_path = Path(db_path)
     if db_path.exists():
-        db_path.unlink()    # always rebuild from the snapshot, never add to an old file 
-    
+        db_path.unlink()    # always rebuild from the facts, never add to an old file
+
+    facts = read_facts(facts_path)
     con = connect(db_path)
     with con:
-        load_nodes(con, snapshot)
-        dropped = load_calls(con, snapshot, bytecode)
-        load_types(con, snapshot)
-        load_tables(con, snapshot)
-        load_persists(con, snapshot)
-        load_endpoints(con, snapshot)
+        load_nodes(con, facts)
+        dropped = load_calls(con, facts)
+        load_types(con, facts)
+        load_tables(con, facts)
+        load_persists(con, facts)
+        load_endpoints(con, facts)
 
-    print(f"Loaded {snapshot} into {db_path}")
-    
+    print(f"Loaded {facts_path} into {db_path}")
+
     for node_type, n in con.execute(
             "SELECT node_type, COUNT(*) FROM node GROUP BY node_type ORDER BY node_type"):
         print(f"    {node_type:8} {n}")
@@ -496,15 +442,16 @@ def main(snapshot, bytecode, db_path):
             "SELECT edge_type, provenance, COUNT(*), SUM(value) FROM edge_fact "
             "GROUP BY edge_type, provenance ORDER BY edge_type, provenance"):
         print(f"    {edge_type} ({provenance}): {rows} rows, value total {total:.0f}")
-    
+
     for unit_level, rows in con.execute(
             "SELECT unit_level, COUNT(*) FROM endpoint_reach GROUP BY unit_level ORDER BY unit_level"):
         print(f"    endpoint_reach ({unit_level}): {rows} rows")
-    
+
     for reason, n in sorted(dropped.items()):
         print(f"    dropped, {reason}: {n}")
-    
+
     con.close()
 
+
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+    main(sys.argv[1], sys.argv[2])
