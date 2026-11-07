@@ -1,0 +1,5279 @@
+{
+ "source": "data/bytecode/2026-11-07",
+ "classes": [
+  {
+   "name": "org.springframework.samples.petclinic.PetClinicApplication",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.boot.autoconfigure.SpringBootApplication",
+     "values": ""
+    },
+    {
+     "type": "org.springframework.context.annotation.ImportRuntimeHints",
+     "values": "value=[class Lorg/springframework/samples/petclinic/PetClinicRuntimeHints;]"
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.PetClinicApplication"
+     ],
+     "id": "org.springframework.samples.petclinic.PetClinicApplication::org.springframework.samples.petclinic.PetClinicApplication()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_STATIC"
+     ],
+     "name": "main",
+     "parameters": [
+      "java.lang.String[]"
+     ],
+     "calls": [
+      [
+       "org.springframework.boot.SpringApplication",
+       "run",
+       [
+        "java.lang.Class",
+        "java.lang.String[]"
+       ],
+       "invokestatic"
+      ]
+     ],
+     "types": [
+      "java.lang.Class",
+      "java.lang.String",
+      "org.springframework.context.ConfigurableApplicationContext",
+      "org.springframework.samples.petclinic.PetClinicApplication"
+     ],
+     "id": "org.springframework.samples.petclinic.PetClinicApplication::main(java.lang.String[])"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.PetClinicRuntimeHints",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [
+    "org.springframework.aot.hint.RuntimeHintsRegistrar"
+   ],
+   "signature_types": [],
+   "annotations": [],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.PetClinicRuntimeHints"
+     ],
+     "id": "org.springframework.samples.petclinic.PetClinicRuntimeHints::org.springframework.samples.petclinic.PetClinicRuntimeHints()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "registerHints",
+     "parameters": [
+      "org.springframework.aot.hint.RuntimeHints",
+      "java.lang.ClassLoader"
+     ],
+     "calls": [
+      [
+       "org.springframework.aot.hint.RuntimeHints",
+       "resources",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.ResourceHints",
+       "registerPattern",
+       [
+        "java.lang.String"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.RuntimeHints",
+       "resources",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.ResourceHints",
+       "registerPattern",
+       [
+        "java.lang.String"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.RuntimeHints",
+       "resources",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.ResourceHints",
+       "registerPattern",
+       [
+        "java.lang.String"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.RuntimeHints",
+       "serialization",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.SerializationHints",
+       "registerType",
+       [
+        "java.lang.Class"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.RuntimeHints",
+       "serialization",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.SerializationHints",
+       "registerType",
+       [
+        "java.lang.Class"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.RuntimeHints",
+       "serialization",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.aot.hint.SerializationHints",
+       "registerType",
+       [
+        "java.lang.Class"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.Class",
+      "java.lang.ClassLoader",
+      "java.lang.String",
+      "org.springframework.aot.hint.ResourceHints",
+      "org.springframework.aot.hint.RuntimeHints",
+      "org.springframework.aot.hint.SerializationHints",
+      "org.springframework.samples.petclinic.PetClinicRuntimeHints",
+      "org.springframework.samples.petclinic.model.BaseEntity",
+      "org.springframework.samples.petclinic.model.Person",
+      "org.springframework.samples.petclinic.vet.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.PetClinicRuntimeHints::registerHints(org.springframework.aot.hint.RuntimeHints,java.lang.ClassLoader)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.model.BaseEntity",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [
+    "java.io.Serializable"
+   ],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.MappedSuperclass",
+     "values": ""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Id",
+       "values": ""
+      },
+      {
+       "type": "jakarta.persistence.GeneratedValue",
+       "values": "strategy=Ljakarta/persistence/GenerationType;.IDENTITY"
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "id",
+     "type": "java.lang.Integer",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.model.BaseEntity"
+     ],
+     "id": "org.springframework.samples.petclinic.model.BaseEntity::org.springframework.samples.petclinic.model.BaseEntity()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getId",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.Integer",
+      "org.springframework.samples.petclinic.model.BaseEntity"
+     ],
+     "id": "org.springframework.samples.petclinic.model.BaseEntity::getId()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setId",
+     "parameters": [
+      "java.lang.Integer"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.Integer",
+      "org.springframework.samples.petclinic.model.BaseEntity"
+     ],
+     "id": "org.springframework.samples.petclinic.model.BaseEntity::setId(java.lang.Integer)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "isNew",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.Integer",
+      "org.springframework.samples.petclinic.model.BaseEntity"
+     ],
+     "id": "org.springframework.samples.petclinic.model.BaseEntity::isNew()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.model.NamedEntity",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "org.springframework.samples.petclinic.model.BaseEntity",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.MappedSuperclass",
+     "values": ""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"name\""
+      },
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "name",
+     "type": "java.lang.String",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.model.BaseEntity",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.model.NamedEntity"
+     ],
+     "id": "org.springframework.samples.petclinic.model.NamedEntity::org.springframework.samples.petclinic.model.NamedEntity()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getName",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.model.NamedEntity"
+     ],
+     "id": "org.springframework.samples.petclinic.model.NamedEntity::getName()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setName",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.model.NamedEntity"
+     ],
+     "id": "org.springframework.samples.petclinic.model.NamedEntity::setName(java.lang.String)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "toString",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.model.NamedEntity",
+       "getName",
+       [],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.model.NamedEntity"
+     ],
+     "id": "org.springframework.samples.petclinic.model.NamedEntity::toString()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.model.Person",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "org.springframework.samples.petclinic.model.BaseEntity",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.MappedSuperclass",
+     "values": ""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"first_name\""
+      },
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "firstName",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"last_name\""
+      },
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "lastName",
+     "type": "java.lang.String",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.model.BaseEntity",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.model.Person"
+     ],
+     "id": "org.springframework.samples.petclinic.model.Person::org.springframework.samples.petclinic.model.Person()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getFirstName",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.model.Person"
+     ],
+     "id": "org.springframework.samples.petclinic.model.Person::getFirstName()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setFirstName",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.model.Person"
+     ],
+     "id": "org.springframework.samples.petclinic.model.Person::setFirstName(java.lang.String)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getLastName",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.model.Person"
+     ],
+     "id": "org.springframework.samples.petclinic.model.Person::getLastName()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setLastName",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.model.Person"
+     ],
+     "id": "org.springframework.samples.petclinic.model.Person::setLastName(java.lang.String)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.Owner",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "org.springframework.samples.petclinic.model.Person",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.Entity",
+     "values": ""
+    },
+    {
+     "type": "jakarta.persistence.Table",
+     "values": "name=\"owners\""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"address\""
+      },
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "address",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"city\""
+      },
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "city",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"telephone\""
+      },
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      },
+      {
+       "type": "jakarta.validation.constraints.Pattern",
+       "values": "regexp=\"\\\\d{10}\"\nmessage=\"{telephone.invalid}\""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "telephone",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.OneToMany",
+       "values": "cascade=[Ljakarta/persistence/CascadeType;.ALL]\nfetch=Ljakarta/persistence/FetchType;.EAGER"
+      },
+      {
+       "type": "jakarta.persistence.JoinColumn",
+       "values": "name=\"owner_id\""
+      },
+      {
+       "type": "jakarta.persistence.OrderBy",
+       "values": "value=\"name\""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "pets",
+     "type": "java.util.List",
+     "signature_types": [
+      "org.springframework.samples.petclinic.owner.Pet"
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.model.Person",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "java.util.ArrayList",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.util.ArrayList",
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::org.springframework.samples.petclinic.owner.Owner()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getAddress",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::getAddress()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setAddress",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::setAddress(java.lang.String)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getCity",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::getCity()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setCity",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::setCity(java.lang.String)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getTelephone",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::getTelephone()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setTelephone",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::setTelephone(java.lang.String)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getPets",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::getPets()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "addPet",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "isNew",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPets",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.util.List",
+       "add",
+       [
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::addPet(org.springframework.samples.petclinic.owner.Pet)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getPet",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPet",
+       [
+        "java.lang.String",
+        "boolean"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::getPet(java.lang.String)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getPet",
+     "parameters": [
+      "java.lang.Integer"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPets",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.util.List",
+       "iterator",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "hasNext",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "next",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "isNew",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.Integer",
+       "equals",
+       [
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.util.Iterator",
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::getPet(java.lang.Integer)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getPet",
+     "parameters": [
+      "java.lang.String",
+      "boolean"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPets",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.util.List",
+       "iterator",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "hasNext",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "next",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.String",
+       "equalsIgnoreCase",
+       [
+        "java.lang.String"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "isNew",
+       [],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "java.util.Iterator",
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::getPet(java.lang.String,boolean)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "toString",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "<init>",
+       [
+        "java.lang.Object"
+       ],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "append",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "isNew",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "append",
+       [
+        "java.lang.String",
+        "boolean"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getLastName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "append",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getFirstName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "append",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "append",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "append",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "append",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.core.style.ToStringCreator",
+       "toString",
+       [],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.String",
+      "org.springframework.core.style.ToStringCreator",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::toString()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "addVisit",
+     "parameters": [
+      "java.lang.Integer",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "calls": [
+      [
+       "org.springframework.util.Assert",
+       "notNull",
+       [
+        "java.lang.Object",
+        "java.lang.String"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.util.Assert",
+       "notNull",
+       [
+        "java.lang.Object",
+        "java.lang.String"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPet",
+       [
+        "java.lang.Integer"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.util.Assert",
+       "notNull",
+       [
+        "java.lang.Object",
+        "java.lang.String"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "addVisit",
+       [
+        "org.springframework.samples.petclinic.owner.Visit"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Owner::addVisit(java.lang.Integer,org.springframework.samples.petclinic.owner.Visit)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.OwnerController",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.stereotype.Controller",
+     "values": ""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_STATIC",
+      "ACC_FINAL"
+     ],
+     "name": "VIEWS_OWNER_CREATE_OR_UPDATE_FORM",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "owners",
+     "type": "org.springframework.samples.petclinic.owner.OwnerRepository",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.OwnerRepository"
+     ],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.samples.petclinic.owner.OwnerRepository"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::org.springframework.samples.petclinic.owner.OwnerController(org.springframework.samples.petclinic.owner.OwnerRepository)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.InitBinder",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setAllowedFields",
+     "parameters": [
+      "org.springframework.web.bind.WebDataBinder"
+     ],
+     "calls": [
+      [
+       "org.springframework.web.bind.WebDataBinder",
+       "setDisallowedFields",
+       [
+        "java.lang.String[]"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.web.bind.WebDataBinder"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::setAllowedFields(org.springframework.web.bind.WebDataBinder)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.ModelAttribute",
+       "values": "value=\"owner\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "findOwner",
+     "parameters": [
+      "java.lang.Integer"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findById",
+       [
+        "java.lang.Integer"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Optional",
+       "orElseThrow",
+       [
+        "java.util.function.Supplier"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.IllegalArgumentException",
+       "<init>",
+       [
+        "java.lang.String"
+       ],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.lang.IllegalArgumentException",
+      "java.lang.Integer",
+      "java.lang.String",
+      "java.util.Optional",
+      "java.util.function.Supplier",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.samples.petclinic.owner.OwnerRepository"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::findOwner(java.lang.Integer)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/owners/new\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "initCreationForm",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.OwnerController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::initCreationForm()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.PostMapping",
+       "values": "value=[\"/owners/new\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "processCreationForm",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "calls": [
+      [
+       "org.springframework.validation.BindingResult",
+       "hasErrors",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.web.servlet.mvc.support.RedirectAttributes",
+       "addFlashAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "save",
+       [
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.web.servlet.mvc.support.RedirectAttributes",
+       "addFlashAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getId",
+       [],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::processCreationForm(org.springframework.samples.petclinic.owner.Owner,org.springframework.validation.BindingResult,org.springframework.web.servlet.mvc.support.RedirectAttributes)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/owners/find\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "initFindForm",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.OwnerController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::initFindForm()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/owners\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "processFindForm",
+     "parameters": [
+      "int",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.ui.Model"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getLastName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "setLastName",
+       [
+        "java.lang.String"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getLastName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerController",
+       "findPaginatedForOwnersLastName",
+       [
+        "int",
+        "java.lang.String"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.data.domain.Page",
+       "isEmpty",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.data.domain.Page",
+       "getTotalElements",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.data.domain.Page",
+       "iterator",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "next",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerController",
+       "addPaginationModel",
+       [
+        "int",
+        "org.springframework.ui.Model",
+        "org.springframework.data.domain.Page"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.String",
+      "java.util.Iterator",
+      "org.springframework.data.domain.Page",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.ui.Model",
+      "org.springframework.validation.BindingResult"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::processFindForm(int,org.springframework.samples.petclinic.owner.Owner,org.springframework.validation.BindingResult,org.springframework.ui.Model)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "addPaginationModel",
+     "parameters": [
+      "int",
+      "org.springframework.ui.Model",
+      "org.springframework.data.domain.Page"
+     ],
+     "calls": [
+      [
+       "org.springframework.data.domain.Page",
+       "getContent",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.HashMap",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "java.util.List",
+       "iterator",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "hasNext",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "next",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findVisitsByOwnerId",
+       [
+        "java.lang.Integer"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.util.List",
+       "size",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "java.util.Map",
+       "put",
+       [
+        "java.lang.Object",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.ui.Model",
+       "addAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.ui.Model",
+       "addAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.data.domain.Page",
+       "getTotalPages",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.ui.Model",
+       "addAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.data.domain.Page",
+       "getTotalElements",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.lang.Long",
+       "valueOf",
+       [
+        "long"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.ui.Model",
+       "addAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.ui.Model",
+       "addAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.Long",
+      "java.lang.String",
+      "java.util.HashMap",
+      "java.util.Iterator",
+      "java.util.List",
+      "java.util.Map",
+      "org.springframework.data.domain.Page",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.ui.Model"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::addPaginationModel(int,org.springframework.ui.Model,org.springframework.data.domain.Page)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "findPaginatedForOwnersLastName",
+     "parameters": [
+      "int",
+      "java.lang.String"
+     ],
+     "calls": [
+      [
+       "org.springframework.data.domain.PageRequest",
+       "of",
+       [
+        "int",
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findByLastNameStartingWith",
+       [
+        "java.lang.String",
+        "org.springframework.data.domain.Pageable"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "org.springframework.data.domain.Page",
+      "org.springframework.data.domain.PageRequest",
+      "org.springframework.data.domain.Pageable",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.samples.petclinic.owner.OwnerRepository"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::findPaginatedForOwnersLastName(int,java.lang.String)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/owners/{ownerId}/edit\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "initUpdateOwnerForm",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.OwnerController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::initUpdateOwnerForm()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.PostMapping",
+       "values": "value=[\"/owners/{ownerId}/edit\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "processUpdateOwnerForm",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.validation.BindingResult",
+      "int",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "calls": [
+      [
+       "org.springframework.validation.BindingResult",
+       "hasErrors",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.web.servlet.mvc.support.RedirectAttributes",
+       "addFlashAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.Integer",
+       "intValue",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.web.servlet.mvc.support.RedirectAttributes",
+       "addFlashAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "setId",
+       [
+        "java.lang.Integer"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "save",
+       [
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.web.servlet.mvc.support.RedirectAttributes",
+       "addFlashAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::processUpdateOwnerForm(org.springframework.samples.petclinic.owner.Owner,org.springframework.validation.BindingResult,int,org.springframework.web.servlet.mvc.support.RedirectAttributes)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/owners/{ownerId}\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "showOwner",
+     "parameters": [
+      "int"
+     ],
+     "calls": [
+      [
+       "org.springframework.web.servlet.ModelAndView",
+       "<init>",
+       [
+        "java.lang.String"
+       ],
+       "invokespecial"
+      ],
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findById",
+       [
+        "java.lang.Integer"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Optional",
+       "orElseThrow",
+       [
+        "java.util.function.Supplier"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.web.servlet.ModelAndView",
+       "addObject",
+       [
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.IllegalArgumentException",
+       "<init>",
+       [
+        "java.lang.String"
+       ],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.lang.IllegalArgumentException",
+      "java.lang.Integer",
+      "java.lang.String",
+      "java.util.Optional",
+      "java.util.function.Supplier",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerController",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.web.servlet.ModelAndView"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerController::showOwner(int)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.OwnerRepository",
+   "service": "clinic-core",
+   "kind": "interface",
+   "superclass": null,
+   "interfaces": [
+    "org.springframework.data.jpa.repository.JpaRepository"
+   ],
+   "signature_types": [
+    "java.lang.Integer",
+    "org.springframework.data.jpa.repository.JpaRepository",
+    "org.springframework.samples.petclinic.owner.Owner"
+   ],
+   "annotations": [],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.data.jpa.repository.Query",
+       "values": "value=\"SELECT ptype FROM PetType ptype ORDER BY ptype.name\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_ABSTRACT"
+     ],
+     "name": "findPetTypes",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.PetType"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerRepository::findPetTypes()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.data.jpa.repository.Query",
+       "values": "value=\"SELECT vet from Vet vet ORDER BY vet.lastName\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_ABSTRACT"
+     ],
+     "name": "findVets",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.util.List",
+      "org.springframework.samples.petclinic.vet.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerRepository::findVets()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_ABSTRACT"
+     ],
+     "name": "findByLastNameStartingWith",
+     "parameters": [
+      "java.lang.String",
+      "org.springframework.data.domain.Pageable"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.data.domain.Page",
+      "org.springframework.data.domain.Pageable",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerRepository::findByLastNameStartingWith(java.lang.String,org.springframework.data.domain.Pageable)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.data.jpa.repository.Query",
+       "values": "value=\"SELECT visit FROM Owner owner JOIN owner.pets pet JOIN pet.visits visit WHERE owner.id = :ownerId\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_ABSTRACT"
+     ],
+     "name": "findVisitsByOwnerId",
+     "parameters": [
+      "java.lang.Integer"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.Integer",
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerRepository::findVisitsByOwnerId(java.lang.Integer)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_ABSTRACT"
+     ],
+     "name": "findById",
+     "parameters": [
+      "java.lang.Integer"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.Integer",
+      "java.util.Optional",
+      "org.springframework.samples.petclinic.owner.Owner"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.OwnerRepository::findById(java.lang.Integer)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.Pet",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "org.springframework.samples.petclinic.model.NamedEntity",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.Entity",
+     "values": ""
+    },
+    {
+     "type": "jakarta.persistence.Table",
+     "values": "name=\"pets\""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"birth_date\""
+      },
+      {
+       "type": "org.springframework.format.annotation.DateTimeFormat",
+       "values": "pattern=\"yyyy-MM-dd\""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "birthDate",
+     "type": "java.time.LocalDate",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.ManyToOne",
+       "values": ""
+      },
+      {
+       "type": "jakarta.persistence.JoinColumn",
+       "values": "name=\"type_id\""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "type",
+     "type": "org.springframework.samples.petclinic.owner.PetType",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.OneToMany",
+       "values": "cascade=[Ljakarta/persistence/CascadeType;.ALL]\nfetch=Ljakarta/persistence/FetchType;.EAGER"
+      },
+      {
+       "type": "jakarta.persistence.JoinColumn",
+       "values": "name=\"pet_id\""
+      },
+      {
+       "type": "jakarta.persistence.OrderBy",
+       "values": "value=\"date ASC\""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "visits",
+     "type": "java.util.Set",
+     "signature_types": [
+      "org.springframework.samples.petclinic.owner.Visit"
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.model.NamedEntity",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "java.util.LinkedHashSet",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.util.LinkedHashSet",
+      "java.util.Set",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Pet::org.springframework.samples.petclinic.owner.Pet()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setBirthDate",
+     "parameters": [
+      "java.time.LocalDate"
+     ],
+     "calls": [],
+     "types": [
+      "java.time.LocalDate",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Pet::setBirthDate(java.time.LocalDate)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getBirthDate",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.time.LocalDate",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Pet::getBirthDate()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getType",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetType"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Pet::getType()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setType",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.PetType"
+     ],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetType"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Pet::setType(org.springframework.samples.petclinic.owner.PetType)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getVisits",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.util.Collection",
+      "java.util.Set",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Pet::getVisits()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "addVisit",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getVisits",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.util.Collection",
+       "add",
+       [
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.util.Collection",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Pet::addVisit(org.springframework.samples.petclinic.owner.Visit)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.PetController",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.stereotype.Controller",
+     "values": ""
+    },
+    {
+     "type": "org.springframework.web.bind.annotation.RequestMapping",
+     "values": "value=[\"/owners/{ownerId}\"]"
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_STATIC",
+      "ACC_FINAL"
+     ],
+     "name": "VIEWS_PETS_CREATE_OR_UPDATE_FORM",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "owners",
+     "type": "org.springframework.samples.petclinic.owner.OwnerRepository",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.OwnerRepository"
+     ],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.PetController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::org.springframework.samples.petclinic.owner.PetController(org.springframework.samples.petclinic.owner.OwnerRepository)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.ModelAttribute",
+       "values": "value=\"types\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "populatePetTypes",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findPetTypes",
+       [],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.util.Collection",
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.PetController",
+      "org.springframework.samples.petclinic.owner.PetType"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::populatePetTypes()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.ModelAttribute",
+       "values": "value=\"owner\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "findOwner",
+     "parameters": [
+      "int"
+     ],
+     "calls": [
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findById",
+       [
+        "java.lang.Integer"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Optional",
+       "orElseThrow",
+       [
+        "java.util.function.Supplier"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.IllegalArgumentException",
+       "<init>",
+       [
+        "java.lang.String"
+       ],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.lang.IllegalArgumentException",
+      "java.lang.Integer",
+      "java.lang.String",
+      "java.util.Optional",
+      "java.util.function.Supplier",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.PetController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::findOwner(int)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.ModelAttribute",
+       "values": "value=\"pet\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "findPet",
+     "parameters": [
+      "int",
+      "java.lang.Integer"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findById",
+       [
+        "java.lang.Integer"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Optional",
+       "orElseThrow",
+       [
+        "java.util.function.Supplier"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPet",
+       [
+        "java.lang.Integer"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.IllegalArgumentException",
+       "<init>",
+       [
+        "java.lang.String"
+       ],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.lang.IllegalArgumentException",
+      "java.lang.Integer",
+      "java.lang.String",
+      "java.util.Optional",
+      "java.util.function.Supplier",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::findPet(int,java.lang.Integer)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.InitBinder",
+       "values": "value=[\"owner\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "initOwnerBinder",
+     "parameters": [
+      "org.springframework.web.bind.WebDataBinder"
+     ],
+     "calls": [
+      [
+       "org.springframework.web.bind.WebDataBinder",
+       "setDisallowedFields",
+       [
+        "java.lang.String[]"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.PetController",
+      "org.springframework.web.bind.WebDataBinder"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::initOwnerBinder(org.springframework.web.bind.WebDataBinder)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.InitBinder",
+       "values": "value=[\"pet\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "initPetBinder",
+     "parameters": [
+      "org.springframework.web.bind.WebDataBinder"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.PetValidator",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.web.bind.WebDataBinder",
+       "setValidator",
+       [
+        "org.springframework.validation.Validator"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.owner.PetController",
+      "org.springframework.samples.petclinic.owner.PetValidator",
+      "org.springframework.validation.Validator",
+      "org.springframework.web.bind.WebDataBinder"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::initPetBinder(org.springframework.web.bind.WebDataBinder)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/pets/new\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "initCreationForm",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.ui.ModelMap"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "addPet",
+       [
+        "org.springframework.samples.petclinic.owner.Pet"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetController",
+      "org.springframework.ui.ModelMap"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::initCreationForm(org.springframework.samples.petclinic.owner.Owner,org.springframework.ui.ModelMap)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.PostMapping",
+       "values": "value=[\"/pets/new\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "processCreationForm",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.util.StringUtils",
+       "hasText",
+       [
+        "java.lang.String"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "isNew",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPet",
+       [
+        "java.lang.String",
+        "boolean"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.time.LocalDate",
+       "now",
+       [],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getBirthDate",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getBirthDate",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.time.LocalDate",
+       "isAfter",
+       [
+        "java.time.chrono.ChronoLocalDate"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "hasErrors",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "addPet",
+       [
+        "org.springframework.samples.petclinic.owner.Pet"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "save",
+       [
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.web.servlet.mvc.support.RedirectAttributes",
+       "addFlashAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "java.time.LocalDate",
+      "java.time.chrono.ChronoLocalDate",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetController",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::processCreationForm(org.springframework.samples.petclinic.owner.Owner,org.springframework.samples.petclinic.owner.Pet,org.springframework.validation.BindingResult,org.springframework.web.servlet.mvc.support.RedirectAttributes)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/pets/{petId}/edit\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "initUpdateForm",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.PetController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::initUpdateForm()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.PostMapping",
+       "values": "value=[\"/pets/{petId}/edit\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "processUpdateForm",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.util.StringUtils",
+       "hasText",
+       [
+        "java.lang.String"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPet",
+       [
+        "java.lang.String",
+        "boolean"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.Integer",
+       "equals",
+       [
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.time.LocalDate",
+       "now",
+       [],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getBirthDate",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getBirthDate",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.time.LocalDate",
+       "isAfter",
+       [
+        "java.time.chrono.ChronoLocalDate"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "hasErrors",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.PetController",
+       "updatePetDetails",
+       [
+        "org.springframework.samples.petclinic.owner.Owner",
+        "org.springframework.samples.petclinic.owner.Pet"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.web.servlet.mvc.support.RedirectAttributes",
+       "addFlashAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.String",
+      "java.time.LocalDate",
+      "java.time.chrono.ChronoLocalDate",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetController",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::processUpdateForm(org.springframework.samples.petclinic.owner.Owner,org.springframework.samples.petclinic.owner.Pet,org.springframework.validation.BindingResult,org.springframework.web.servlet.mvc.support.RedirectAttributes)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "updatePetDetails",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.Pet"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPet",
+       [
+        "java.lang.Integer"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "setName",
+       [
+        "java.lang.String"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getBirthDate",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "setBirthDate",
+       [
+        "java.time.LocalDate"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getType",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "setType",
+       [
+        "org.springframework.samples.petclinic.owner.PetType"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "addPet",
+       [
+        "org.springframework.samples.petclinic.owner.Pet"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "save",
+       [
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.String",
+      "java.time.LocalDate",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetController",
+      "org.springframework.samples.petclinic.owner.PetType"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetController::updatePetDetails(org.springframework.samples.petclinic.owner.Owner,org.springframework.samples.petclinic.owner.Pet)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.PetType",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "org.springframework.samples.petclinic.model.NamedEntity",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.Entity",
+     "values": ""
+    },
+    {
+     "type": "jakarta.persistence.Table",
+     "values": "name=\"types\""
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.model.NamedEntity",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.owner.PetType"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetType::org.springframework.samples.petclinic.owner.PetType()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.PetTypeFormatter",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [
+    "org.springframework.format.Formatter"
+   ],
+   "signature_types": [
+    "org.springframework.format.Formatter",
+    "org.springframework.samples.petclinic.owner.PetType"
+   ],
+   "annotations": [
+    {
+     "type": "org.springframework.stereotype.Component",
+     "values": ""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "owners",
+     "type": "org.springframework.samples.petclinic.owner.OwnerRepository",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.OwnerRepository"
+     ],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.PetTypeFormatter"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetTypeFormatter::org.springframework.samples.petclinic.owner.PetTypeFormatter(org.springframework.samples.petclinic.owner.OwnerRepository)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "print",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.PetType",
+      "java.util.Locale"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.PetType",
+       "getName",
+       [],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "java.util.Locale",
+      "org.springframework.samples.petclinic.owner.PetType",
+      "org.springframework.samples.petclinic.owner.PetTypeFormatter"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetTypeFormatter::print(org.springframework.samples.petclinic.owner.PetType,java.util.Locale)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "parse",
+     "parameters": [
+      "java.lang.String",
+      "java.util.Locale"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findPetTypes",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Collection",
+       "iterator",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "hasNext",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Iterator",
+       "next",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.PetType",
+       "getName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.String",
+       "equals",
+       [
+        "java.lang.Object"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "java.text.ParseException",
+       "<init>",
+       [
+        "java.lang.String",
+        "int"
+       ],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "java.text.ParseException",
+      "java.util.Collection",
+      "java.util.Iterator",
+      "java.util.List",
+      "java.util.Locale",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.PetType",
+      "org.springframework.samples.petclinic.owner.PetTypeFormatter"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetTypeFormatter::parse(java.lang.String,java.util.Locale)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.PetValidator",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [
+    "org.springframework.validation.Validator"
+   ],
+   "signature_types": [],
+   "annotations": [],
+   "fields": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_STATIC",
+      "ACC_FINAL"
+     ],
+     "name": "REQUIRED",
+     "type": "java.lang.String",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.owner.PetValidator"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetValidator::org.springframework.samples.petclinic.owner.PetValidator()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "validate",
+     "parameters": [
+      "java.lang.Object",
+      "org.springframework.validation.Errors"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getName",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.util.StringUtils",
+       "hasText",
+       [
+        "java.lang.String"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.validation.Errors",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "isNew",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getType",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.validation.Errors",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "getBirthDate",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.validation.Errors",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "java.time.LocalDate",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetType",
+      "org.springframework.samples.petclinic.owner.PetValidator",
+      "org.springframework.validation.Errors"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetValidator::validate(java.lang.Object,org.springframework.validation.Errors)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "supports",
+     "parameters": [
+      "java.lang.Class"
+     ],
+     "calls": [
+      [
+       "java.lang.Class",
+       "isAssignableFrom",
+       [
+        "java.lang.Class"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.Class",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.PetValidator"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.PetValidator::supports(java.lang.Class)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.Visit",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "org.springframework.samples.petclinic.model.BaseEntity",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.Entity",
+     "values": ""
+    },
+    {
+     "type": "jakarta.persistence.Table",
+     "values": "name=\"visits\""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"visit_date\""
+      },
+      {
+       "type": "org.springframework.format.annotation.DateTimeFormat",
+       "values": "pattern=\"yyyy-MM-dd\""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "date",
+     "type": "java.time.LocalDate",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "description",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.ManyToOne",
+       "values": ""
+      },
+      {
+       "type": "jakarta.persistence.JoinColumn",
+       "values": "name=\"vet_id\""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "vet",
+     "type": "org.springframework.samples.petclinic.vet.Vet",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.model.BaseEntity",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "java.time.LocalDate",
+       "now",
+       [],
+       "invokestatic"
+      ]
+     ],
+     "types": [
+      "java.time.LocalDate",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Visit::org.springframework.samples.petclinic.owner.Visit()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getDate",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.time.LocalDate",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Visit::getDate()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setDate",
+     "parameters": [
+      "java.time.LocalDate"
+     ],
+     "calls": [],
+     "types": [
+      "java.time.LocalDate",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Visit::setDate(java.time.LocalDate)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getDescription",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Visit::getDescription()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setDescription",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Visit"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Visit::setDescription(java.lang.String)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getVet",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.owner.Visit",
+      "org.springframework.samples.petclinic.vet.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Visit::getVet()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setVet",
+     "parameters": [
+      "org.springframework.samples.petclinic.vet.Vet"
+     ],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.owner.Visit",
+      "org.springframework.samples.petclinic.vet.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.Visit::setVet(org.springframework.samples.petclinic.vet.Vet)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.owner.VisitController",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.stereotype.Controller",
+     "values": ""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "owners",
+     "type": "org.springframework.samples.petclinic.owner.OwnerRepository",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.OwnerRepository"
+     ],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.VisitController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.VisitController::org.springframework.samples.petclinic.owner.VisitController(org.springframework.samples.petclinic.owner.OwnerRepository)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.InitBinder",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setAllowedFields",
+     "parameters": [
+      "org.springframework.web.bind.WebDataBinder"
+     ],
+     "calls": [
+      [
+       "org.springframework.web.bind.WebDataBinder",
+       "setDisallowedFields",
+       [
+        "java.lang.String[]"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.VisitController",
+      "org.springframework.web.bind.WebDataBinder"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.VisitController::setAllowedFields(org.springframework.web.bind.WebDataBinder)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.ModelAttribute",
+       "values": "value=\"vets\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "populateVets",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findVets",
+       [],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.util.List",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.VisitController",
+      "org.springframework.samples.petclinic.vet.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.VisitController::populateVets()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.ModelAttribute",
+       "values": "value=\"visit\""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "loadPetWithVisit",
+     "parameters": [
+      "int",
+      "int",
+      "java.util.Map"
+     ],
+     "calls": [
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "findById",
+       [
+        "java.lang.Integer"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Optional",
+       "orElseThrow",
+       [
+        "java.util.function.Supplier"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "getPet",
+       [
+        "java.lang.Integer"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "java.util.Map",
+       "put",
+       [
+        "java.lang.Object",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "java.util.Map",
+       "put",
+       [
+        "java.lang.Object",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Visit",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Pet",
+       "addVisit",
+       [
+        "org.springframework.samples.petclinic.owner.Visit"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "java.lang.IllegalArgumentException",
+       "<init>",
+       [
+        "java.lang.String"
+       ],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.lang.IllegalArgumentException",
+      "java.lang.Integer",
+      "java.lang.String",
+      "java.util.Map",
+      "java.util.Optional",
+      "java.util.function.Supplier",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.Pet",
+      "org.springframework.samples.petclinic.owner.Visit",
+      "org.springframework.samples.petclinic.owner.VisitController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.VisitController::loadPetWithVisit(int,int,java.util.Map)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/owners/{ownerId}/pets/{petId}/visits/new\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "initNewVisitForm",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.VisitController"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.VisitController::initNewVisitForm()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.PostMapping",
+       "values": "value=[\"/owners/{ownerId}/pets/{petId}/visits/new\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "processNewVisitForm",
+     "parameters": [
+      "org.springframework.samples.petclinic.owner.Owner",
+      "int",
+      "org.springframework.samples.petclinic.owner.Visit",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.owner.Visit",
+       "getVet",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Visit",
+       "getVet",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.vet.Vet",
+       "getId",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "rejectValue",
+       [
+        "java.lang.String",
+        "java.lang.String",
+        "java.lang.String"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.validation.BindingResult",
+       "hasErrors",
+       [],
+       "invokeinterface"
+      ],
+      [
+       "java.lang.Integer",
+       "valueOf",
+       [
+        "int"
+       ],
+       "invokestatic"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.Owner",
+       "addVisit",
+       [
+        "java.lang.Integer",
+        "org.springframework.samples.petclinic.owner.Visit"
+       ],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.samples.petclinic.owner.OwnerRepository",
+       "save",
+       [
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ],
+      [
+       "org.springframework.web.servlet.mvc.support.RedirectAttributes",
+       "addFlashAttribute",
+       [
+        "java.lang.String",
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.Integer",
+      "java.lang.String",
+      "org.springframework.samples.petclinic.owner.Owner",
+      "org.springframework.samples.petclinic.owner.OwnerRepository",
+      "org.springframework.samples.petclinic.owner.Visit",
+      "org.springframework.samples.petclinic.owner.VisitController",
+      "org.springframework.samples.petclinic.vet.Vet",
+      "org.springframework.validation.BindingResult",
+      "org.springframework.web.servlet.mvc.support.RedirectAttributes"
+     ],
+     "id": "org.springframework.samples.petclinic.owner.VisitController::processNewVisitForm(org.springframework.samples.petclinic.owner.Owner,int,org.springframework.samples.petclinic.owner.Visit,org.springframework.validation.BindingResult,org.springframework.web.servlet.mvc.support.RedirectAttributes)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.system.CacheConfiguration",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.context.annotation.Configuration",
+     "values": "proxyBeanMethods=false"
+    },
+    {
+     "type": "org.springframework.cache.annotation.EnableCaching",
+     "values": ""
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.system.CacheConfiguration"
+     ],
+     "id": "org.springframework.samples.petclinic.system.CacheConfiguration::org.springframework.samples.petclinic.system.CacheConfiguration()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.context.annotation.Bean",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "petclinicCacheConfigurationCustomizer",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.system.CacheConfiguration",
+       "cacheConfiguration",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "javax.cache.CacheManager",
+       "createCache",
+       [
+        "java.lang.String",
+        "javax.cache.configuration.Configuration"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "javax.cache.Cache",
+      "javax.cache.CacheManager",
+      "javax.cache.configuration.Configuration",
+      "org.springframework.boot.autoconfigure.cache.JCacheManagerCustomizer",
+      "org.springframework.samples.petclinic.system.CacheConfiguration"
+     ],
+     "id": "org.springframework.samples.petclinic.system.CacheConfiguration::petclinicCacheConfigurationCustomizer()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "cacheConfiguration",
+     "parameters": [],
+     "calls": [
+      [
+       "javax.cache.configuration.MutableConfiguration",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "javax.cache.configuration.MutableConfiguration",
+       "setStatisticsEnabled",
+       [
+        "boolean"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "javax.cache.configuration.Configuration",
+      "javax.cache.configuration.MutableConfiguration",
+      "org.springframework.samples.petclinic.system.CacheConfiguration"
+     ],
+     "id": "org.springframework.samples.petclinic.system.CacheConfiguration::cacheConfiguration()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.system.CrashController",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.stereotype.Controller",
+     "values": ""
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.system.CrashController"
+     ],
+     "id": "org.springframework.samples.petclinic.system.CrashController::org.springframework.samples.petclinic.system.CrashController()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/oups\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "triggerException",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.RuntimeException",
+       "<init>",
+       [
+        "java.lang.String"
+       ],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.lang.RuntimeException",
+      "java.lang.String",
+      "org.springframework.samples.petclinic.system.CrashController"
+     ],
+     "id": "org.springframework.samples.petclinic.system.CrashController::triggerException()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.system.WebConfiguration",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [
+    "org.springframework.web.servlet.config.annotation.WebMvcConfigurer"
+   ],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.context.annotation.Configuration",
+     "values": ""
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.system.WebConfiguration"
+     ],
+     "id": "org.springframework.samples.petclinic.system.WebConfiguration::org.springframework.samples.petclinic.system.WebConfiguration()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.context.annotation.Bean",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "localeResolver",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.web.servlet.i18n.SessionLocaleResolver",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.web.servlet.i18n.SessionLocaleResolver",
+       "setDefaultLocale",
+       [
+        "java.util.Locale"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.util.Locale",
+      "org.springframework.samples.petclinic.system.WebConfiguration",
+      "org.springframework.web.servlet.LocaleResolver",
+      "org.springframework.web.servlet.i18n.SessionLocaleResolver"
+     ],
+     "id": "org.springframework.samples.petclinic.system.WebConfiguration::localeResolver()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.context.annotation.Bean",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "localeChangeInterceptor",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.web.servlet.i18n.LocaleChangeInterceptor",
+       "<init>",
+       [],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.web.servlet.i18n.LocaleChangeInterceptor",
+       "setParamName",
+       [
+        "java.lang.String"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.system.WebConfiguration",
+      "org.springframework.web.servlet.i18n.LocaleChangeInterceptor"
+     ],
+     "id": "org.springframework.samples.petclinic.system.WebConfiguration::localeChangeInterceptor()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "addInterceptors",
+     "parameters": [
+      "org.springframework.web.servlet.config.annotation.InterceptorRegistry"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.system.WebConfiguration",
+       "localeChangeInterceptor",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "org.springframework.web.servlet.config.annotation.InterceptorRegistry",
+       "addInterceptor",
+       [
+        "org.springframework.web.servlet.HandlerInterceptor"
+       ],
+       "invokevirtual"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.system.WebConfiguration",
+      "org.springframework.web.servlet.HandlerInterceptor",
+      "org.springframework.web.servlet.config.annotation.InterceptorRegistration",
+      "org.springframework.web.servlet.config.annotation.InterceptorRegistry",
+      "org.springframework.web.servlet.i18n.LocaleChangeInterceptor"
+     ],
+     "id": "org.springframework.samples.petclinic.system.WebConfiguration::addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.system.WelcomeController",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.stereotype.Controller",
+     "values": ""
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.system.WelcomeController"
+     ],
+     "id": "org.springframework.samples.petclinic.system.WelcomeController::org.springframework.samples.petclinic.system.WelcomeController()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": "value=[\"/\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "welcome",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.system.WelcomeController"
+     ],
+     "id": "org.springframework.samples.petclinic.system.WelcomeController::welcome()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vet.Vet",
+   "service": "clinic-core",
+   "kind": "class",
+   "superclass": "org.springframework.samples.petclinic.model.Person",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.Entity",
+     "values": ""
+    },
+    {
+     "type": "org.hibernate.annotations.Immutable",
+     "values": ""
+    },
+    {
+     "type": "jakarta.persistence.Table",
+     "values": "name=\"vets\""
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.model.Person",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.vet.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vet.Vet::org.springframework.samples.petclinic.vet.Vet()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vets.VetsServiceApplication",
+   "service": "vets",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.cloud.client.discovery.EnableDiscoveryClient",
+     "values": ""
+    },
+    {
+     "type": "org.springframework.boot.autoconfigure.SpringBootApplication",
+     "values": ""
+    },
+    {
+     "type": "org.springframework.boot.context.properties.EnableConfigurationProperties",
+     "values": "value=[class Lorg/springframework/samples/petclinic/vets/system/VetsProperties;]"
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.vets.VetsServiceApplication"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.VetsServiceApplication::org.springframework.samples.petclinic.vets.VetsServiceApplication()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_STATIC"
+     ],
+     "name": "main",
+     "parameters": [
+      "java.lang.String[]"
+     ],
+     "calls": [
+      [
+       "org.springframework.boot.SpringApplication",
+       "run",
+       [
+        "java.lang.Class",
+        "java.lang.String[]"
+       ],
+       "invokestatic"
+      ]
+     ],
+     "types": [
+      "java.lang.Class",
+      "java.lang.String",
+      "org.springframework.context.ConfigurableApplicationContext",
+      "org.springframework.samples.petclinic.vets.VetsServiceApplication"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.VetsServiceApplication::main(java.lang.String[])"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vets.model.Specialty",
+   "service": "vets",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.Entity",
+     "values": ""
+    },
+    {
+     "type": "jakarta.persistence.Table",
+     "values": "name=\"specialties\""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Id",
+       "values": ""
+      },
+      {
+       "type": "jakarta.persistence.GeneratedValue",
+       "values": "strategy=Ljakarta/persistence/GenerationType;.IDENTITY"
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "id",
+     "type": "java.lang.Integer",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"name\""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "name",
+     "type": "java.lang.String",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.vets.model.Specialty"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Specialty::org.springframework.samples.petclinic.vets.model.Specialty()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getId",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.Integer",
+      "org.springframework.samples.petclinic.vets.model.Specialty"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Specialty::getId()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getName",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.vets.model.Specialty"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Specialty::getName()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setName",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.vets.model.Specialty"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Specialty::setName(java.lang.String)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vets.model.Vet",
+   "service": "vets",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "jakarta.persistence.Entity",
+     "values": ""
+    },
+    {
+     "type": "jakarta.persistence.Table",
+     "values": "name=\"vets\""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Id",
+       "values": ""
+      },
+      {
+       "type": "jakarta.persistence.GeneratedValue",
+       "values": "strategy=Ljakarta/persistence/GenerationType;.IDENTITY"
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "id",
+     "type": "java.lang.Integer",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"first_name\""
+      },
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "firstName",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.Column",
+       "values": "name=\"last_name\""
+      },
+      {
+       "type": "jakarta.validation.constraints.NotBlank",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "lastName",
+     "type": "java.lang.String",
+     "signature_types": []
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.persistence.ManyToMany",
+       "values": "fetch=Ljakarta/persistence/FetchType;.EAGER"
+      },
+      {
+       "type": "jakarta.persistence.JoinTable",
+       "values": "name=\"vet_specialties\"\njoinColumns=[@jakarta.persistence.JoinColumn(\nname=\"vet_id\"\n)]\ninverseJoinColumns=[@jakarta.persistence.JoinColumn(\nname=\"specialty_id\"\n)]"
+      }
+     ],
+     "flags": [
+      "ACC_PRIVATE"
+     ],
+     "name": "specialties",
+     "type": "java.util.Set",
+     "signature_types": [
+      "org.springframework.samples.petclinic.vets.model.Specialty"
+     ]
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::org.springframework.samples.petclinic.vets.model.Vet()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PROTECTED"
+     ],
+     "name": "getSpecialtiesInternal",
+     "parameters": [],
+     "calls": [
+      [
+       "java.util.HashSet",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "java.util.HashSet",
+      "java.util.Set",
+      "org.springframework.samples.petclinic.vets.model.Specialty",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::getSpecialtiesInternal()"
+    },
+    {
+     "annotations": [
+      {
+       "type": "jakarta.xml.bind.annotation.XmlElement",
+       "values": ""
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getSpecialties",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.vets.model.Vet",
+       "getSpecialtiesInternal",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.util.ArrayList",
+       "<init>",
+       [
+        "java.util.Collection"
+       ],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.beans.support.MutableSortDefinition",
+       "<init>",
+       [
+        "java.lang.String",
+        "boolean",
+        "boolean"
+       ],
+       "invokespecial"
+      ],
+      [
+       "org.springframework.beans.support.PropertyComparator",
+       "sort",
+       [
+        "java.util.List",
+        "org.springframework.beans.support.SortDefinition"
+       ],
+       "invokestatic"
+      ],
+      [
+       "java.util.Collections",
+       "unmodifiableList",
+       [
+        "java.util.List"
+       ],
+       "invokestatic"
+      ]
+     ],
+     "types": [
+      "java.lang.String",
+      "java.util.ArrayList",
+      "java.util.Collection",
+      "java.util.List",
+      "java.util.Set",
+      "org.springframework.beans.support.MutableSortDefinition",
+      "org.springframework.beans.support.SortDefinition",
+      "org.springframework.samples.petclinic.vets.model.Specialty",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::getSpecialties()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getNrOfSpecialties",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.vets.model.Vet",
+       "getSpecialtiesInternal",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.util.Set",
+       "size",
+       [],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.util.Set",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::getNrOfSpecialties()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "addSpecialty",
+     "parameters": [
+      "org.springframework.samples.petclinic.vets.model.Specialty"
+     ],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.vets.model.Vet",
+       "getSpecialtiesInternal",
+       [],
+       "invokevirtual"
+      ],
+      [
+       "java.util.Set",
+       "add",
+       [
+        "java.lang.Object"
+       ],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.util.Set",
+      "org.springframework.samples.petclinic.vets.model.Specialty",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::addSpecialty(org.springframework.samples.petclinic.vets.model.Specialty)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getId",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.Integer",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::getId()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getFirstName",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::getFirstName()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "getLastName",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::getLastName()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setId",
+     "parameters": [
+      "java.lang.Integer"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.Integer",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::setId(java.lang.Integer)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setFirstName",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::setFirstName(java.lang.String)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "setLastName",
+     "parameters": [
+      "java.lang.String"
+     ],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.vets.model.Vet"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.model.Vet::setLastName(java.lang.String)"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vets.model.VetRepository",
+   "service": "vets",
+   "kind": "interface",
+   "superclass": null,
+   "interfaces": [
+    "org.springframework.data.jpa.repository.JpaRepository"
+   ],
+   "signature_types": [
+    "java.lang.Integer",
+    "org.springframework.data.jpa.repository.JpaRepository",
+    "org.springframework.samples.petclinic.vets.model.Vet"
+   ],
+   "annotations": [],
+   "fields": [],
+   "methods": []
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vets.system.CacheConfig",
+   "service": "vets",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.context.annotation.Configuration",
+     "values": ""
+    },
+    {
+     "type": "org.springframework.cache.annotation.EnableCaching",
+     "values": ""
+    },
+    {
+     "type": "org.springframework.context.annotation.Profile",
+     "values": "value=[\"production\"]"
+    }
+   ],
+   "fields": [],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [],
+     "name": "<init>",
+     "parameters": [],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.CacheConfig"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.CacheConfig::org.springframework.samples.petclinic.vets.system.CacheConfig()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache",
+   "service": "vets",
+   "kind": "class",
+   "superclass": "java.lang.Record",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [],
+   "fields": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "ttl",
+     "type": "int",
+     "signature_types": []
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "heapSize",
+     "type": "int",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [
+      "int",
+      "int"
+     ],
+     "calls": [
+      [
+       "java.lang.Record",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache::org.springframework.samples.petclinic.vets.system.VetsProperties$Cache(int,int)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_FINAL"
+     ],
+     "name": "toString",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache::toString()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_FINAL"
+     ],
+     "name": "hashCode",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache::hashCode()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_FINAL"
+     ],
+     "name": "equals",
+     "parameters": [
+      "java.lang.Object"
+     ],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache::equals(java.lang.Object)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "ttl",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache::ttl()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "heapSize",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache::heapSize()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vets.system.VetsProperties",
+   "service": "vets",
+   "kind": "class",
+   "superclass": "java.lang.Record",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.boot.context.properties.ConfigurationProperties",
+     "values": "prefix=\"vets\""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "cache",
+     "type": "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "<init>",
+     "parameters": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "calls": [
+      [
+       "java.lang.Record",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties",
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties::org.springframework.samples.petclinic.vets.system.VetsProperties(org.springframework.samples.petclinic.vets.system.VetsProperties$Cache)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_FINAL"
+     ],
+     "name": "toString",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "java.lang.String",
+      "org.springframework.samples.petclinic.vets.system.VetsProperties"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties::toString()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_FINAL"
+     ],
+     "name": "hashCode",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties::hashCode()"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC",
+      "ACC_FINAL"
+     ],
+     "name": "equals",
+     "parameters": [
+      "java.lang.Object"
+     ],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties::equals(java.lang.Object)"
+    },
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "cache",
+     "parameters": [],
+     "calls": [],
+     "types": [
+      "org.springframework.samples.petclinic.vets.system.VetsProperties",
+      "org.springframework.samples.petclinic.vets.system.VetsProperties$Cache"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.system.VetsProperties::cache()"
+    }
+   ]
+  },
+  {
+   "name": "org.springframework.samples.petclinic.vets.web.VetResource",
+   "service": "vets",
+   "kind": "class",
+   "superclass": "java.lang.Object",
+   "interfaces": [],
+   "signature_types": [],
+   "annotations": [
+    {
+     "type": "org.springframework.web.bind.annotation.RequestMapping",
+     "values": "value=[\"/vets\"]"
+    },
+    {
+     "type": "org.springframework.web.bind.annotation.RestController",
+     "values": ""
+    }
+   ],
+   "fields": [
+    {
+     "annotations": [],
+     "flags": [
+      "ACC_PRIVATE",
+      "ACC_FINAL"
+     ],
+     "name": "vetRepository",
+     "type": "org.springframework.samples.petclinic.vets.model.VetRepository",
+     "signature_types": []
+    }
+   ],
+   "methods": [
+    {
+     "annotations": [],
+     "flags": [],
+     "name": "<init>",
+     "parameters": [
+      "org.springframework.samples.petclinic.vets.model.VetRepository"
+     ],
+     "calls": [
+      [
+       "java.lang.Object",
+       "<init>",
+       [],
+       "invokespecial"
+      ]
+     ],
+     "types": [
+      "org.springframework.samples.petclinic.vets.model.VetRepository",
+      "org.springframework.samples.petclinic.vets.web.VetResource"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.web.VetResource::org.springframework.samples.petclinic.vets.web.VetResource(org.springframework.samples.petclinic.vets.model.VetRepository)"
+    },
+    {
+     "annotations": [
+      {
+       "type": "org.springframework.web.bind.annotation.GetMapping",
+       "values": ""
+      },
+      {
+       "type": "org.springframework.cache.annotation.Cacheable",
+       "values": "value=[\"vets\"]"
+      }
+     ],
+     "flags": [
+      "ACC_PUBLIC"
+     ],
+     "name": "showResourcesVetList",
+     "parameters": [],
+     "calls": [
+      [
+       "org.springframework.samples.petclinic.vets.model.VetRepository",
+       "findAll",
+       [],
+       "invokeinterface"
+      ]
+     ],
+     "types": [
+      "java.util.List",
+      "org.springframework.samples.petclinic.vets.model.Vet",
+      "org.springframework.samples.petclinic.vets.model.VetRepository",
+      "org.springframework.samples.petclinic.vets.web.VetResource"
+     ],
+     "id": "org.springframework.samples.petclinic.vets.web.VetResource::showResourcesVetList()"
+    }
+   ]
+  }
+ ]
+}

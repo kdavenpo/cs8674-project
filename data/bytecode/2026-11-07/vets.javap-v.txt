@@ -1,0 +1,1236 @@
+﻿Classfile /C:/Users/katie/Projects/third-party/spring-petclinic-microservices/spring-petclinic-vets-service/target/classes/org/springframework/samples/petclinic/vets/VetsServiceApplication.class
+  Last modified Nov 7, 2026; size 1046 bytes
+  SHA-256 checksum 3b43330744216467ea67448e7010149acf325ef9b50a614c737b020e319f9975
+  Compiled from "VetsServiceApplication.java"
+public class org.springframework.samples.petclinic.vets.VetsServiceApplication
+  minor version: 0
+  major version: 61
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #7                          // org/springframework/samples/petclinic/vets/VetsServiceApplication
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 2, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // org/springframework/samples/petclinic/vets/VetsServiceApplication
+   #8 = Utf8               org/springframework/samples/petclinic/vets/VetsServiceApplication
+   #9 = Methodref          #10.#11        // org/springframework/boot/SpringApplication.run:(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;
+  #10 = Class              #12            // org/springframework/boot/SpringApplication
+  #11 = NameAndType        #13:#14        // run:(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;
+  #12 = Utf8               org/springframework/boot/SpringApplication
+  #13 = Utf8               run
+  #14 = Utf8               (Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;
+  #15 = Utf8               Code
+  #16 = Utf8               LineNumberTable
+  #17 = Utf8               LocalVariableTable
+  #18 = Utf8               this
+  #19 = Utf8               Lorg/springframework/samples/petclinic/vets/VetsServiceApplication;
+  #20 = Utf8               main
+  #21 = Utf8               ([Ljava/lang/String;)V
+  #22 = Utf8               args
+  #23 = Utf8               [Ljava/lang/String;
+  #24 = Utf8               MethodParameters
+  #25 = Utf8               SourceFile
+  #26 = Utf8               VetsServiceApplication.java
+  #27 = Utf8               RuntimeVisibleAnnotations
+  #28 = Utf8               Lorg/springframework/cloud/client/discovery/EnableDiscoveryClient;
+  #29 = Utf8               Lorg/springframework/boot/autoconfigure/SpringBootApplication;
+  #30 = Utf8               Lorg/springframework/boot/context/properties/EnableConfigurationProperties;
+  #31 = Utf8               value
+  #32 = Utf8               Lorg/springframework/samples/petclinic/vets/system/VetsProperties;
+{
+  public org.springframework.samples.petclinic.vets.VetsServiceApplication();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 30: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/VetsServiceApplication;
+
+  public static void main(java.lang.String[]);
+    descriptor: ([Ljava/lang/String;)V
+    flags: (0x0009) ACC_PUBLIC, ACC_STATIC
+    Code:
+      stack=2, locals=1, args_size=1
+         0: ldc           #7                  // class org/springframework/samples/petclinic/vets/VetsServiceApplication
+         2: aload_0
+         3: invokestatic  #9                  // Method org/springframework/boot/SpringApplication.run:(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;
+         6: pop
+         7: return
+      LineNumberTable:
+        line 33: 0
+        line 34: 7
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  args   [Ljava/lang/String;
+    MethodParameters:
+      Name                           Flags
+      args
+}
+SourceFile: "VetsServiceApplication.java"
+RuntimeVisibleAnnotations:
+  0: #28()
+    org.springframework.cloud.client.discovery.EnableDiscoveryClient
+  1: #29()
+    org.springframework.boot.autoconfigure.SpringBootApplication
+  2: #30(#31=[c#32])
+    org.springframework.boot.context.properties.EnableConfigurationProperties(
+      value=[class Lorg/springframework/samples/petclinic/vets/system/VetsProperties;]
+    )
+Classfile /C:/Users/katie/Projects/third-party/spring-petclinic-microservices/spring-petclinic-vets-service/target/classes/org/springframework/samples/petclinic/vets/model/Specialty.class
+  Last modified Nov 7, 2026; size 1090 bytes
+  SHA-256 checksum c29b928c5773cc7c1d1945de31f293d72320be0bdf7352ad99296ca2091f2d38
+  Compiled from "Specialty.java"
+public class org.springframework.samples.petclinic.vets.model.Specialty
+  minor version: 0
+  major version: 61
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // org/springframework/samples/petclinic/vets/model/Specialty
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 2, methods: 4, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // org/springframework/samples/petclinic/vets/model/Specialty.id:Ljava/lang/Integer;
+   #8 = Class              #10            // org/springframework/samples/petclinic/vets/model/Specialty
+   #9 = NameAndType        #11:#12        // id:Ljava/lang/Integer;
+  #10 = Utf8               org/springframework/samples/petclinic/vets/model/Specialty
+  #11 = Utf8               id
+  #12 = Utf8               Ljava/lang/Integer;
+  #13 = Fieldref           #8.#14         // org/springframework/samples/petclinic/vets/model/Specialty.name:Ljava/lang/String;
+  #14 = NameAndType        #15:#16        // name:Ljava/lang/String;
+  #15 = Utf8               name
+  #16 = Utf8               Ljava/lang/String;
+  #17 = Utf8               RuntimeVisibleAnnotations
+  #18 = Utf8               Ljakarta/persistence/Id;
+  #19 = Utf8               Ljakarta/persistence/GeneratedValue;
+  #20 = Utf8               strategy
+  #21 = Utf8               Ljakarta/persistence/GenerationType;
+  #22 = Utf8               IDENTITY
+  #23 = Utf8               Ljakarta/persistence/Column;
+  #24 = Utf8               Code
+  #25 = Utf8               LineNumberTable
+  #26 = Utf8               LocalVariableTable
+  #27 = Utf8               this
+  #28 = Utf8               Lorg/springframework/samples/petclinic/vets/model/Specialty;
+  #29 = Utf8               getId
+  #30 = Utf8               ()Ljava/lang/Integer;
+  #31 = Utf8               getName
+  #32 = Utf8               ()Ljava/lang/String;
+  #33 = Utf8               setName
+  #34 = Utf8               (Ljava/lang/String;)V
+  #35 = Utf8               MethodParameters
+  #36 = Utf8               SourceFile
+  #37 = Utf8               Specialty.java
+  #38 = Utf8               Ljakarta/persistence/Entity;
+  #39 = Utf8               Ljakarta/persistence/Table;
+  #40 = Utf8               specialties
+{
+  private java.lang.Integer id;
+    descriptor: Ljava/lang/Integer;
+    flags: (0x0002) ACC_PRIVATE
+    RuntimeVisibleAnnotations:
+      0: #18()
+        jakarta.persistence.Id
+      1: #19(#20=e#21.#22)
+        jakarta.persistence.GeneratedValue(
+          strategy=Ljakarta/persistence/GenerationType;.IDENTITY
+        )
+
+  private java.lang.String name;
+    descriptor: Ljava/lang/String;
+    flags: (0x0002) ACC_PRIVATE
+    RuntimeVisibleAnnotations:
+      0: #23(#15=s#15)
+        jakarta.persistence.Column(
+          name="name"
+        )
+
+  public org.springframework.samples.petclinic.vets.model.Specialty();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 29: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/model/Specialty;
+
+  public java.lang.Integer getId();
+    descriptor: ()Ljava/lang/Integer;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field id:Ljava/lang/Integer;
+         4: areturn
+      LineNumberTable:
+        line 38: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/model/Specialty;
+
+  public java.lang.String getName();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #13                 // Field name:Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 42: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/model/Specialty;
+
+  public void setName(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_1
+         2: putfield      #13                 // Field name:Ljava/lang/String;
+         5: return
+      LineNumberTable:
+        line 46: 0
+        line 47: 5
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       6     0  this   Lorg/springframework/samples/petclinic/vets/model/Specialty;
+            0       6     1  name   Ljava/lang/String;
+    MethodParameters:
+      Name                           Flags
+      name
+}
+SourceFile: "Specialty.java"
+RuntimeVisibleAnnotations:
+  0: #38()
+    jakarta.persistence.Entity
+  1: #39(#15=s#40)
+    jakarta.persistence.Table(
+      name="specialties"
+    )
+Classfile /C:/Users/katie/Projects/third-party/spring-petclinic-microservices/spring-petclinic-vets-service/target/classes/org/springframework/samples/petclinic/vets/model/Vet.class
+  Last modified Nov 7, 2026; size 3558 bytes
+  SHA-256 checksum ceb804fa2b1ec251773ee3a01e21c56c37d0e90bc7f9faf9c43dc93677a1b656
+  Compiled from "Vet.java"
+public class org.springframework.samples.petclinic.vets.model.Vet
+  minor version: 0
+  major version: 61
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // org/springframework/samples/petclinic/vets/model/Vet
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 4, methods: 11, attributes: 2
+Constant pool:
+    #1 = Methodref          #2.#3         // java/lang/Object."<init>":()V
+    #2 = Class              #4            // java/lang/Object
+    #3 = NameAndType        #5:#6         // "<init>":()V
+    #4 = Utf8               java/lang/Object
+    #5 = Utf8               <init>
+    #6 = Utf8               ()V
+    #7 = Fieldref           #8.#9         // org/springframework/samples/petclinic/vets/model/Vet.specialties:Ljava/util/Set;
+    #8 = Class              #10           // org/springframework/samples/petclinic/vets/model/Vet
+    #9 = NameAndType        #11:#12       // specialties:Ljava/util/Set;
+   #10 = Utf8               org/springframework/samples/petclinic/vets/model/Vet
+   #11 = Utf8               specialties
+   #12 = Utf8               Ljava/util/Set;
+   #13 = Class              #14           // java/util/HashSet
+   #14 = Utf8               java/util/HashSet
+   #15 = Methodref          #13.#3        // java/util/HashSet."<init>":()V
+   #16 = Class              #17           // java/util/ArrayList
+   #17 = Utf8               java/util/ArrayList
+   #18 = Methodref          #8.#19        // org/springframework/samples/petclinic/vets/model/Vet.getSpecialtiesInternal:()Ljava/util/Set;
+   #19 = NameAndType        #20:#21       // getSpecialtiesInternal:()Ljava/util/Set;
+   #20 = Utf8               getSpecialtiesInternal
+   #21 = Utf8               ()Ljava/util/Set;
+   #22 = Methodref          #16.#23       // java/util/ArrayList."<init>":(Ljava/util/Collection;)V
+   #23 = NameAndType        #5:#24        // "<init>":(Ljava/util/Collection;)V
+   #24 = Utf8               (Ljava/util/Collection;)V
+   #25 = Class              #26           // org/springframework/beans/support/MutableSortDefinition
+   #26 = Utf8               org/springframework/beans/support/MutableSortDefinition
+   #27 = String             #28           // name
+   #28 = Utf8               name
+   #29 = Methodref          #25.#30       // org/springframework/beans/support/MutableSortDefinition."<init>":(Ljava/lang/String;ZZ)V
+   #30 = NameAndType        #5:#31        // "<init>":(Ljava/lang/String;ZZ)V
+   #31 = Utf8               (Ljava/lang/String;ZZ)V
+   #32 = Methodref          #33.#34       // org/springframework/beans/support/PropertyComparator.sort:(Ljava/util/List;Lorg/springframework/beans/support/SortDefinition;)V
+   #33 = Class              #35           // org/springframework/beans/support/PropertyComparator
+   #34 = NameAndType        #36:#37       // sort:(Ljava/util/List;Lorg/springframework/beans/support/SortDefinition;)V
+   #35 = Utf8               org/springframework/beans/support/PropertyComparator
+   #36 = Utf8               sort
+   #37 = Utf8               (Ljava/util/List;Lorg/springframework/beans/support/SortDefinition;)V
+   #38 = Methodref          #39.#40       // java/util/Collections.unmodifiableList:(Ljava/util/List;)Ljava/util/List;
+   #39 = Class              #41           // java/util/Collections
+   #40 = NameAndType        #42:#43       // unmodifiableList:(Ljava/util/List;)Ljava/util/List;
+   #41 = Utf8               java/util/Collections
+   #42 = Utf8               unmodifiableList
+   #43 = Utf8               (Ljava/util/List;)Ljava/util/List;
+   #44 = InterfaceMethodref #45.#46       // java/util/Set.size:()I
+   #45 = Class              #47           // java/util/Set
+   #46 = NameAndType        #48:#49       // size:()I
+   #47 = Utf8               java/util/Set
+   #48 = Utf8               size
+   #49 = Utf8               ()I
+   #50 = InterfaceMethodref #45.#51       // java/util/Set.add:(Ljava/lang/Object;)Z
+   #51 = NameAndType        #52:#53       // add:(Ljava/lang/Object;)Z
+   #52 = Utf8               add
+   #53 = Utf8               (Ljava/lang/Object;)Z
+   #54 = Fieldref           #8.#55        // org/springframework/samples/petclinic/vets/model/Vet.id:Ljava/lang/Integer;
+   #55 = NameAndType        #56:#57       // id:Ljava/lang/Integer;
+   #56 = Utf8               id
+   #57 = Utf8               Ljava/lang/Integer;
+   #58 = Fieldref           #8.#59        // org/springframework/samples/petclinic/vets/model/Vet.firstName:Ljava/lang/String;
+   #59 = NameAndType        #60:#61       // firstName:Ljava/lang/String;
+   #60 = Utf8               firstName
+   #61 = Utf8               Ljava/lang/String;
+   #62 = Fieldref           #8.#63        // org/springframework/samples/petclinic/vets/model/Vet.lastName:Ljava/lang/String;
+   #63 = NameAndType        #64:#61       // lastName:Ljava/lang/String;
+   #64 = Utf8               lastName
+   #65 = Utf8               RuntimeVisibleAnnotations
+   #66 = Utf8               Ljakarta/persistence/Id;
+   #67 = Utf8               Ljakarta/persistence/GeneratedValue;
+   #68 = Utf8               strategy
+   #69 = Utf8               Ljakarta/persistence/GenerationType;
+   #70 = Utf8               IDENTITY
+   #71 = Utf8               Ljakarta/persistence/Column;
+   #72 = Utf8               first_name
+   #73 = Utf8               Ljakarta/validation/constraints/NotBlank;
+   #74 = Utf8               RuntimeVisibleTypeAnnotations
+   #75 = Utf8               last_name
+   #76 = Utf8               Signature
+   #77 = Utf8               Ljava/util/Set<Lorg/springframework/samples/petclinic/vets/model/Specialty;>;
+   #78 = Utf8               Ljakarta/persistence/ManyToMany;
+   #79 = Utf8               fetch
+   #80 = Utf8               Ljakarta/persistence/FetchType;
+   #81 = Utf8               EAGER
+   #82 = Utf8               Ljakarta/persistence/JoinTable;
+   #83 = Utf8               vet_specialties
+   #84 = Utf8               joinColumns
+   #85 = Utf8               Ljakarta/persistence/JoinColumn;
+   #86 = Utf8               vet_id
+   #87 = Utf8               inverseJoinColumns
+   #88 = Utf8               specialty_id
+   #89 = Utf8               Code
+   #90 = Utf8               LineNumberTable
+   #91 = Utf8               LocalVariableTable
+   #92 = Utf8               this
+   #93 = Utf8               Lorg/springframework/samples/petclinic/vets/model/Vet;
+   #94 = Utf8               StackMapTable
+   #95 = Utf8               ()Ljava/util/Set<Lorg/springframework/samples/petclinic/vets/model/Specialty;>;
+   #96 = Utf8               getSpecialties
+   #97 = Utf8               ()Ljava/util/List;
+   #98 = Utf8               sortedSpecs
+   #99 = Utf8               Ljava/util/List;
+  #100 = Utf8               LocalVariableTypeTable
+  #101 = Utf8               Ljava/util/List<Lorg/springframework/samples/petclinic/vets/model/Specialty;>;
+  #102 = Utf8               ()Ljava/util/List<Lorg/springframework/samples/petclinic/vets/model/Specialty;>;
+  #103 = Utf8               Ljakarta/xml/bind/annotation/XmlElement;
+  #104 = Utf8               getNrOfSpecialties
+  #105 = Utf8               addSpecialty
+  #106 = Utf8               (Lorg/springframework/samples/petclinic/vets/model/Specialty;)V
+  #107 = Utf8               specialty
+  #108 = Utf8               Lorg/springframework/samples/petclinic/vets/model/Specialty;
+  #109 = Utf8               MethodParameters
+  #110 = Utf8               getId
+  #111 = Utf8               ()Ljava/lang/Integer;
+  #112 = Utf8               getFirstName
+  #113 = Utf8               ()Ljava/lang/String;
+  #114 = Utf8               getLastName
+  #115 = Utf8               setId
+  #116 = Utf8               (Ljava/lang/Integer;)V
+  #117 = Utf8               setFirstName
+  #118 = Utf8               (Ljava/lang/String;)V
+  #119 = Utf8               setLastName
+  #120 = Utf8               SourceFile
+  #121 = Utf8               Vet.java
+  #122 = Utf8               Ljakarta/persistence/Entity;
+  #123 = Utf8               Ljakarta/persistence/Table;
+  #124 = Utf8               vets
+{
+  private java.lang.Integer id;
+    descriptor: Ljava/lang/Integer;
+    flags: (0x0002) ACC_PRIVATE
+    RuntimeVisibleAnnotations:
+      0: #66()
+        jakarta.persistence.Id
+      1: #67(#68=e#69.#70)
+        jakarta.persistence.GeneratedValue(
+          strategy=Ljakarta/persistence/GenerationType;.IDENTITY
+        )
+
+  private java.lang.String firstName;
+    descriptor: Ljava/lang/String;
+    flags: (0x0002) ACC_PRIVATE
+    RuntimeVisibleAnnotations:
+      0: #71(#28=s#72)
+        jakarta.persistence.Column(
+          name="first_name"
+        )
+      1: #73()
+        jakarta.validation.constraints.NotBlank
+    RuntimeVisibleTypeAnnotations:
+      0: #73(): FIELD
+        jakarta.validation.constraints.NotBlank
+
+  private java.lang.String lastName;
+    descriptor: Ljava/lang/String;
+    flags: (0x0002) ACC_PRIVATE
+    RuntimeVisibleAnnotations:
+      0: #71(#28=s#75)
+        jakarta.persistence.Column(
+          name="last_name"
+        )
+      1: #73()
+        jakarta.validation.constraints.NotBlank
+    RuntimeVisibleTypeAnnotations:
+      0: #73(): FIELD
+        jakarta.validation.constraints.NotBlank
+
+  private java.util.Set<org.springframework.samples.petclinic.vets.model.Specialty> specialties;
+    descriptor: Ljava/util/Set;
+    flags: (0x0002) ACC_PRIVATE
+    Signature: #77                          // Ljava/util/Set<Lorg/springframework/samples/petclinic/vets/model/Specialty;>;
+    RuntimeVisibleAnnotations:
+      0: #78(#79=e#80.#81)
+        jakarta.persistence.ManyToMany(
+          fetch=Ljakarta/persistence/FetchType;.EAGER
+        )
+      1: #82(#28=s#83,#84=[@#85(#28=s#86)],#87=[@#85(#28=s#88)])
+        jakarta.persistence.JoinTable(
+          name="vet_specialties"
+          joinColumns=[@jakarta.persistence.JoinColumn(
+            name="vet_id"
+          )]
+          inverseJoinColumns=[@jakarta.persistence.JoinColumn(
+            name="specialty_id"
+          )]
+        )
+
+  public org.springframework.samples.petclinic.vets.model.Vet();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 38: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+
+  protected java.util.Set<org.springframework.samples.petclinic.vets.model.Specialty> getSpecialtiesInternal();
+    descriptor: ()Ljava/util/Set;
+    flags: (0x0004) ACC_PROTECTED
+    Code:
+      stack=3, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field specialties:Ljava/util/Set;
+         4: ifnonnull     18
+         7: aload_0
+         8: new           #13                 // class java/util/HashSet
+        11: dup
+        12: invokespecial #15                 // Method java/util/HashSet."<init>":()V
+        15: putfield      #7                  // Field specialties:Ljava/util/Set;
+        18: aload_0
+        19: getfield      #7                  // Field specialties:Ljava/util/Set;
+        22: areturn
+      LineNumberTable:
+        line 58: 0
+        line 59: 7
+        line 61: 18
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      23     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+      StackMapTable: number_of_entries = 1
+        frame_type = 18 /* same */
+    Signature: #95                          // ()Ljava/util/Set<Lorg/springframework/samples/petclinic/vets/model/Specialty;>;
+
+  public java.util.List<org.springframework.samples.petclinic.vets.model.Specialty> getSpecialties();
+    descriptor: ()Ljava/util/List;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=6, locals=2, args_size=1
+         0: new           #16                 // class java/util/ArrayList
+         3: dup
+         4: aload_0
+         5: invokevirtual #18                 // Method getSpecialtiesInternal:()Ljava/util/Set;
+         8: invokespecial #22                 // Method java/util/ArrayList."<init>":(Ljava/util/Collection;)V
+        11: astore_1
+        12: aload_1
+        13: new           #25                 // class org/springframework/beans/support/MutableSortDefinition
+        16: dup
+        17: ldc           #27                 // String name
+        19: iconst_1
+        20: iconst_1
+        21: invokespecial #29                 // Method org/springframework/beans/support/MutableSortDefinition."<init>":(Ljava/lang/String;ZZ)V
+        24: invokestatic  #32                 // Method org/springframework/beans/support/PropertyComparator.sort:(Ljava/util/List;Lorg/springframework/beans/support/SortDefinition;)V
+        27: aload_1
+        28: invokestatic  #38                 // Method java/util/Collections.unmodifiableList:(Ljava/util/List;)Ljava/util/List;
+        31: areturn
+      LineNumberTable:
+        line 66: 0
+        line 67: 12
+        line 68: 27
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      32     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+           12      20     1 sortedSpecs   Ljava/util/List;
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+           12      20     1 sortedSpecs   Ljava/util/List<Lorg/springframework/samples/petclinic/vets/model/Specialty;>;
+    Signature: #102                         // ()Ljava/util/List<Lorg/springframework/samples/petclinic/vets/model/Specialty;>;
+    RuntimeVisibleAnnotations:
+      0: #103()
+        jakarta.xml.bind.annotation.XmlElement
+
+  public int getNrOfSpecialties();
+    descriptor: ()I
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokevirtual #18                 // Method getSpecialtiesInternal:()Ljava/util/Set;
+         4: invokeinterface #44,  1           // InterfaceMethod java/util/Set.size:()I
+         9: ireturn
+      LineNumberTable:
+        line 72: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+
+  public void addSpecialty(org.springframework.samples.petclinic.vets.model.Specialty);
+    descriptor: (Lorg/springframework/samples/petclinic/vets/model/Specialty;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: invokevirtual #18                 // Method getSpecialtiesInternal:()Ljava/util/Set;
+         4: aload_1
+         5: invokeinterface #50,  2           // InterfaceMethod java/util/Set.add:(Ljava/lang/Object;)Z
+        10: pop
+        11: return
+      LineNumberTable:
+        line 76: 0
+        line 77: 11
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+            0      12     1 specialty   Lorg/springframework/samples/petclinic/vets/model/Specialty;
+    MethodParameters:
+      Name                           Flags
+      specialty
+
+  public java.lang.Integer getId();
+    descriptor: ()Ljava/lang/Integer;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #54                 // Field id:Ljava/lang/Integer;
+         4: areturn
+      LineNumberTable:
+        line 80: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+
+  public java.lang.String getFirstName();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #58                 // Field firstName:Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 84: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+
+  public java.lang.String getLastName();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #62                 // Field lastName:Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 88: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+
+  public void setId(java.lang.Integer);
+    descriptor: (Ljava/lang/Integer;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_1
+         2: putfield      #54                 // Field id:Ljava/lang/Integer;
+         5: return
+      LineNumberTable:
+        line 92: 0
+        line 93: 5
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       6     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+            0       6     1    id   Ljava/lang/Integer;
+    MethodParameters:
+      Name                           Flags
+      id
+
+  public void setFirstName(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_1
+         2: putfield      #58                 // Field firstName:Ljava/lang/String;
+         5: return
+      LineNumberTable:
+        line 96: 0
+        line 97: 5
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       6     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+            0       6     1 firstName   Ljava/lang/String;
+    MethodParameters:
+      Name                           Flags
+      firstName
+
+  public void setLastName(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_1
+         2: putfield      #62                 // Field lastName:Ljava/lang/String;
+         5: return
+      LineNumberTable:
+        line 100: 0
+        line 101: 5
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       6     0  this   Lorg/springframework/samples/petclinic/vets/model/Vet;
+            0       6     1 lastName   Ljava/lang/String;
+    MethodParameters:
+      Name                           Flags
+      lastName
+}
+SourceFile: "Vet.java"
+RuntimeVisibleAnnotations:
+  0: #122()
+    jakarta.persistence.Entity
+  1: #123(#28=s#124)
+    jakarta.persistence.Table(
+      name="vets"
+    )
+Classfile /C:/Users/katie/Projects/third-party/spring-petclinic-microservices/spring-petclinic-vets-service/target/classes/org/springframework/samples/petclinic/vets/model/VetRepository.class
+  Last modified Nov 7, 2026; size 388 bytes
+  SHA-256 checksum 8ebcd5957f725954086542e983633b68dc53f0b225909a624ec13f27c4956e77
+  Compiled from "VetRepository.java"
+public interface org.springframework.samples.petclinic.vets.model.VetRepository extends org.springframework.data.jpa.repository.JpaRepository<org.springframework.samples.petclinic.vets.model.Vet, java.lang.Integer>
+  minor version: 0
+  major version: 61
+  flags: (0x0601) ACC_PUBLIC, ACC_INTERFACE, ACC_ABSTRACT
+  this_class: #1                          // org/springframework/samples/petclinic/vets/model/VetRepository
+  super_class: #3                         // java/lang/Object
+  interfaces: 1, fields: 0, methods: 0, attributes: 2
+Constant pool:
+   #1 = Class              #2             // org/springframework/samples/petclinic/vets/model/VetRepository
+   #2 = Utf8               org/springframework/samples/petclinic/vets/model/VetRepository
+   #3 = Class              #4             // java/lang/Object
+   #4 = Utf8               java/lang/Object
+   #5 = Class              #6             // org/springframework/data/jpa/repository/JpaRepository
+   #6 = Utf8               org/springframework/data/jpa/repository/JpaRepository
+   #7 = Utf8               Signature
+   #8 = Utf8               Ljava/lang/Object;Lorg/springframework/data/jpa/repository/JpaRepository<Lorg/springframework/samples/petclinic/vets/model/Vet;Ljava/lang/Integer;>;
+   #9 = Utf8               SourceFile
+  #10 = Utf8               VetRepository.java
+{
+}
+Signature: #8                           // Ljava/lang/Object;Lorg/springframework/data/jpa/repository/JpaRepository<Lorg/springframework/samples/petclinic/vets/model/Vet;Ljava/lang/Integer;>;
+SourceFile: "VetRepository.java"
+Classfile /C:/Users/katie/Projects/third-party/spring-petclinic-microservices/spring-petclinic-vets-service/target/classes/org/springframework/samples/petclinic/vets/system/CacheConfig.class
+  Last modified Nov 7, 2026; size 598 bytes
+  SHA-256 checksum d81d594c3fcba9b2a7a000ba03279e4032359639263c8c92ea04c0daff7b33f2
+  Compiled from "CacheConfig.java"
+class org.springframework.samples.petclinic.vets.system.CacheConfig
+  minor version: 0
+  major version: 61
+  flags: (0x0020) ACC_SUPER
+  this_class: #7                          // org/springframework/samples/petclinic/vets/system/CacheConfig
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 1, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // org/springframework/samples/petclinic/vets/system/CacheConfig
+   #8 = Utf8               org/springframework/samples/petclinic/vets/system/CacheConfig
+   #9 = Utf8               Code
+  #10 = Utf8               LineNumberTable
+  #11 = Utf8               LocalVariableTable
+  #12 = Utf8               this
+  #13 = Utf8               Lorg/springframework/samples/petclinic/vets/system/CacheConfig;
+  #14 = Utf8               SourceFile
+  #15 = Utf8               CacheConfig.java
+  #16 = Utf8               RuntimeVisibleAnnotations
+  #17 = Utf8               Lorg/springframework/context/annotation/Configuration;
+  #18 = Utf8               Lorg/springframework/cache/annotation/EnableCaching;
+  #19 = Utf8               Lorg/springframework/context/annotation/Profile;
+  #20 = Utf8               value
+  #21 = Utf8               production
+{
+  org.springframework.samples.petclinic.vets.system.CacheConfig();
+    descriptor: ()V
+    flags: (0x0000)
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 29: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/system/CacheConfig;
+}
+SourceFile: "CacheConfig.java"
+RuntimeVisibleAnnotations:
+  0: #17()
+    org.springframework.context.annotation.Configuration
+  1: #18()
+    org.springframework.cache.annotation.EnableCaching
+  2: #19(#20=[s#21])
+    org.springframework.context.annotation.Profile(
+      value=["production"]
+    )
+Classfile /C:/Users/katie/Projects/third-party/spring-petclinic-microservices/spring-petclinic-vets-service/target/classes/org/springframework/samples/petclinic/vets/system/VetsProperties$Cache.class
+  Last modified Nov 7, 2026; size 1810 bytes
+  SHA-256 checksum cb317d2d2c7c64dd6b0acbf3bbca2b8add98514314c9c34a51f5b8106fe6fdcf
+  Compiled from "VetsProperties.java"
+public final class org.springframework.samples.petclinic.vets.system.VetsProperties$Cache extends java.lang.Record
+  minor version: 0
+  major version: 61
+  flags: (0x0031) ACC_PUBLIC, ACC_FINAL, ACC_SUPER
+  this_class: #8                          // org/springframework/samples/petclinic/vets/system/VetsProperties$Cache
+  super_class: #2                         // java/lang/Record
+  interfaces: 0, fields: 2, methods: 6, attributes: 5
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Record."<init>":()V
+   #2 = Class              #4             // java/lang/Record
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Record
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // org/springframework/samples/petclinic/vets/system/VetsProperties$Cache.ttl:I
+   #8 = Class              #10            // org/springframework/samples/petclinic/vets/system/VetsProperties$Cache
+   #9 = NameAndType        #11:#12        // ttl:I
+  #10 = Utf8               org/springframework/samples/petclinic/vets/system/VetsProperties$Cache
+  #11 = Utf8               ttl
+  #12 = Utf8               I
+  #13 = Fieldref           #8.#14         // org/springframework/samples/petclinic/vets/system/VetsProperties$Cache.heapSize:I
+  #14 = NameAndType        #15:#12        // heapSize:I
+  #15 = Utf8               heapSize
+  #16 = InvokeDynamic      #0:#17         // #0:toString:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)Ljava/lang/String;
+  #17 = NameAndType        #18:#19        // toString:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)Ljava/lang/String;
+  #18 = Utf8               toString
+  #19 = Utf8               (Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)Ljava/lang/String;
+  #20 = InvokeDynamic      #0:#21         // #0:hashCode:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)I
+  #21 = NameAndType        #22:#23        // hashCode:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)I
+  #22 = Utf8               hashCode
+  #23 = Utf8               (Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)I
+  #24 = InvokeDynamic      #0:#25         // #0:equals:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;Ljava/lang/Object;)Z
+  #25 = NameAndType        #26:#27        // equals:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;Ljava/lang/Object;)Z
+  #26 = Utf8               equals
+  #27 = Utf8               (Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;Ljava/lang/Object;)Z
+  #28 = Utf8               (II)V
+  #29 = Utf8               Code
+  #30 = Utf8               LineNumberTable
+  #31 = Utf8               LocalVariableTable
+  #32 = Utf8               this
+  #33 = Utf8               Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+  #34 = Utf8               MethodParameters
+  #35 = Utf8               ()Ljava/lang/String;
+  #36 = Utf8               ()I
+  #37 = Utf8               (Ljava/lang/Object;)Z
+  #38 = Utf8               o
+  #39 = Utf8               Ljava/lang/Object;
+  #40 = Utf8               SourceFile
+  #41 = Utf8               VetsProperties.java
+  #42 = Utf8               NestHost
+  #43 = Class              #44            // org/springframework/samples/petclinic/vets/system/VetsProperties
+  #44 = Utf8               org/springframework/samples/petclinic/vets/system/VetsProperties
+  #45 = Utf8               Record
+  #46 = Utf8               BootstrapMethods
+  #47 = MethodHandle       6:#48          // REF_invokeStatic java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #48 = Methodref          #49.#50        // java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #49 = Class              #51            // java/lang/runtime/ObjectMethods
+  #50 = NameAndType        #52:#53        // bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #51 = Utf8               java/lang/runtime/ObjectMethods
+  #52 = Utf8               bootstrap
+  #53 = Utf8               (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #54 = String             #55            // ttl;heapSize
+  #55 = Utf8               ttl;heapSize
+  #56 = MethodHandle       1:#7           // REF_getField org/springframework/samples/petclinic/vets/system/VetsProperties$Cache.ttl:I
+  #57 = MethodHandle       1:#13          // REF_getField org/springframework/samples/petclinic/vets/system/VetsProperties$Cache.heapSize:I
+  #58 = Utf8               InnerClasses
+  #59 = Utf8               Cache
+  #60 = Class              #61            // java/lang/invoke/MethodHandles$Lookup
+  #61 = Utf8               java/lang/invoke/MethodHandles$Lookup
+  #62 = Class              #63            // java/lang/invoke/MethodHandles
+  #63 = Utf8               java/lang/invoke/MethodHandles
+  #64 = Utf8               Lookup
+{
+  private final int ttl;
+    descriptor: I
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final int heapSize;
+    descriptor: I
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public org.springframework.samples.petclinic.vets.system.VetsProperties$Cache(int, int);
+    descriptor: (II)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=3, args_size=3
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+         4: aload_0
+         5: iload_1
+         6: putfield      #7                  // Field ttl:I
+         9: aload_0
+        10: iload_2
+        11: putfield      #13                 // Field heapSize:I
+        14: return
+      LineNumberTable:
+        line 29: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      15     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+            0      15     1   ttl   I
+            0      15     2 heapSize   I
+    MethodParameters:
+      Name                           Flags
+      ttl
+      heapSize
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokedynamic #16,  0             // InvokeDynamic #0:toString:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)Ljava/lang/String;
+         6: areturn
+      LineNumberTable:
+        line 29: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+
+  public final int hashCode();
+    descriptor: ()I
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokedynamic #20,  0             // InvokeDynamic #0:hashCode:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)I
+         6: ireturn
+      LineNumberTable:
+        line 29: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_1
+         2: invokedynamic #24,  0             // InvokeDynamic #0:equals:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;Ljava/lang/Object;)Z
+         7: ireturn
+      LineNumberTable:
+        line 29: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+            0       8     1     o   Ljava/lang/Object;
+    MethodParameters:
+      Name                           Flags
+      o
+
+  public int ttl();
+    descriptor: ()I
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field ttl:I
+         4: ireturn
+      LineNumberTable:
+        line 29: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+
+  public int heapSize();
+    descriptor: ()I
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #13                 // Field heapSize:I
+         4: ireturn
+      LineNumberTable:
+        line 29: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+}
+SourceFile: "VetsProperties.java"
+NestHost: class org/springframework/samples/petclinic/vets/system/VetsProperties
+Record:
+  int ttl;
+    descriptor: I
+
+  int heapSize;
+    descriptor: I
+
+BootstrapMethods:
+  0: #47 REF_invokeStatic java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+    Method arguments:
+      #8 org/springframework/samples/petclinic/vets/system/VetsProperties$Cache
+      #54 ttl;heapSize
+      #56 REF_getField org/springframework/samples/petclinic/vets/system/VetsProperties$Cache.ttl:I
+      #57 REF_getField org/springframework/samples/petclinic/vets/system/VetsProperties$Cache.heapSize:I
+InnerClasses:
+  public static final #59= #8 of #43;     // Cache=class org/springframework/samples/petclinic/vets/system/VetsProperties$Cache of class org/springframework/samples/petclinic/vets/system/VetsProperties
+  public static final #64= #60 of #62;    // Lookup=class java/lang/invoke/MethodHandles$Lookup of class java/lang/invoke/MethodHandles
+Classfile /C:/Users/katie/Projects/third-party/spring-petclinic-microservices/spring-petclinic-vets-service/target/classes/org/springframework/samples/petclinic/vets/system/VetsProperties.class
+  Last modified Nov 7, 2026; size 2008 bytes
+  SHA-256 checksum 6fa86573f18308790ddb7f2d607ea76b8bb25330a1a45aeefa0ee61b7acfeca9
+  Compiled from "VetsProperties.java"
+public final class org.springframework.samples.petclinic.vets.system.VetsProperties extends java.lang.Record
+  minor version: 0
+  major version: 61
+  flags: (0x0031) ACC_PUBLIC, ACC_FINAL, ACC_SUPER
+  this_class: #8                          // org/springframework/samples/petclinic/vets/system/VetsProperties
+  super_class: #2                         // java/lang/Record
+  interfaces: 0, fields: 1, methods: 5, attributes: 6
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Record."<init>":()V
+   #2 = Class              #4             // java/lang/Record
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Record
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // org/springframework/samples/petclinic/vets/system/VetsProperties.cache:Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+   #8 = Class              #10            // org/springframework/samples/petclinic/vets/system/VetsProperties
+   #9 = NameAndType        #11:#12        // cache:Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+  #10 = Utf8               org/springframework/samples/petclinic/vets/system/VetsProperties
+  #11 = Utf8               cache
+  #12 = Utf8               Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+  #13 = InvokeDynamic      #0:#14         // #0:toString:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;)Ljava/lang/String;
+  #14 = NameAndType        #15:#16        // toString:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;)Ljava/lang/String;
+  #15 = Utf8               toString
+  #16 = Utf8               (Lorg/springframework/samples/petclinic/vets/system/VetsProperties;)Ljava/lang/String;
+  #17 = InvokeDynamic      #0:#18         // #0:hashCode:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;)I
+  #18 = NameAndType        #19:#20        // hashCode:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;)I
+  #19 = Utf8               hashCode
+  #20 = Utf8               (Lorg/springframework/samples/petclinic/vets/system/VetsProperties;)I
+  #21 = InvokeDynamic      #0:#22         // #0:equals:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;Ljava/lang/Object;)Z
+  #22 = NameAndType        #23:#24        // equals:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;Ljava/lang/Object;)Z
+  #23 = Utf8               equals
+  #24 = Utf8               (Lorg/springframework/samples/petclinic/vets/system/VetsProperties;Ljava/lang/Object;)Z
+  #25 = Utf8               (Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)V
+  #26 = Utf8               Code
+  #27 = Utf8               LineNumberTable
+  #28 = Utf8               LocalVariableTable
+  #29 = Utf8               this
+  #30 = Utf8               Lorg/springframework/samples/petclinic/vets/system/VetsProperties;
+  #31 = Utf8               MethodParameters
+  #32 = Utf8               ()Ljava/lang/String;
+  #33 = Utf8               ()I
+  #34 = Utf8               (Ljava/lang/Object;)Z
+  #35 = Utf8               o
+  #36 = Utf8               Ljava/lang/Object;
+  #37 = Utf8               ()Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+  #38 = Utf8               SourceFile
+  #39 = Utf8               VetsProperties.java
+  #40 = Utf8               RuntimeVisibleAnnotations
+  #41 = Utf8               Lorg/springframework/boot/context/properties/ConfigurationProperties;
+  #42 = Utf8               prefix
+  #43 = Utf8               vets
+  #44 = Utf8               NestMembers
+  #45 = Class              #46            // org/springframework/samples/petclinic/vets/system/VetsProperties$Cache
+  #46 = Utf8               org/springframework/samples/petclinic/vets/system/VetsProperties$Cache
+  #47 = Utf8               Record
+  #48 = Utf8               BootstrapMethods
+  #49 = MethodHandle       6:#50          // REF_invokeStatic java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #50 = Methodref          #51.#52        // java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #51 = Class              #53            // java/lang/runtime/ObjectMethods
+  #52 = NameAndType        #54:#55        // bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #53 = Utf8               java/lang/runtime/ObjectMethods
+  #54 = Utf8               bootstrap
+  #55 = Utf8               (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #56 = String             #11            // cache
+  #57 = MethodHandle       1:#7           // REF_getField org/springframework/samples/petclinic/vets/system/VetsProperties.cache:Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+  #58 = Utf8               InnerClasses
+  #59 = Utf8               Cache
+  #60 = Class              #61            // java/lang/invoke/MethodHandles$Lookup
+  #61 = Utf8               java/lang/invoke/MethodHandles$Lookup
+  #62 = Class              #63            // java/lang/invoke/MethodHandles
+  #63 = Utf8               java/lang/invoke/MethodHandles
+  #64 = Utf8               Lookup
+{
+  private final org.springframework.samples.petclinic.vets.system.VetsProperties$Cache cache;
+    descriptor: Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public org.springframework.samples.petclinic.vets.system.VetsProperties(org.springframework.samples.petclinic.vets.system.VetsProperties$Cache);
+    descriptor: (Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field cache:Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+         9: return
+      LineNumberTable:
+        line 26: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties;
+            0      10     1 cache   Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+    MethodParameters:
+      Name                           Flags
+      cache
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokedynamic #13,  0             // InvokeDynamic #0:toString:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;)Ljava/lang/String;
+         6: areturn
+      LineNumberTable:
+        line 25: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties;
+
+  public final int hashCode();
+    descriptor: ()I
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokedynamic #17,  0             // InvokeDynamic #0:hashCode:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;)I
+         6: ireturn
+      LineNumberTable:
+        line 25: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties;
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_1
+         2: invokedynamic #21,  0             // InvokeDynamic #0:equals:(Lorg/springframework/samples/petclinic/vets/system/VetsProperties;Ljava/lang/Object;)Z
+         7: ireturn
+      LineNumberTable:
+        line 25: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties;
+            0       8     1     o   Ljava/lang/Object;
+    MethodParameters:
+      Name                           Flags
+      o
+
+  public org.springframework.samples.petclinic.vets.system.VetsProperties$Cache cache();
+    descriptor: ()Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field cache:Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+         4: areturn
+      LineNumberTable:
+        line 25: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lorg/springframework/samples/petclinic/vets/system/VetsProperties;
+}
+SourceFile: "VetsProperties.java"
+RuntimeVisibleAnnotations:
+  0: #41(#42=s#43)
+    org.springframework.boot.context.properties.ConfigurationProperties(
+      prefix="vets"
+    )
+NestMembers:
+  org/springframework/samples/petclinic/vets/system/VetsProperties$Cache
+Record:
+  org.springframework.samples.petclinic.vets.system.VetsProperties$Cache cache;
+    descriptor: Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+
+BootstrapMethods:
+  0: #49 REF_invokeStatic java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+    Method arguments:
+      #8 org/springframework/samples/petclinic/vets/system/VetsProperties
+      #56 cache
+      #57 REF_getField org/springframework/samples/petclinic/vets/system/VetsProperties.cache:Lorg/springframework/samples/petclinic/vets/system/VetsProperties$Cache;
+InnerClasses:
+  public static final #59= #45 of #8;     // Cache=class org/springframework/samples/petclinic/vets/system/VetsProperties$Cache of class org/springframework/samples/petclinic/vets/system/VetsProperties
+  public static final #64= #60 of #62;    // Lookup=class java/lang/invoke/MethodHandles$Lookup of class java/lang/invoke/MethodHandles
+Classfile /C:/Users/katie/Projects/third-party/spring-petclinic-microservices/spring-petclinic-vets-service/target/classes/org/springframework/samples/petclinic/vets/web/VetResource.class
+  Last modified Nov 7, 2026; size 1194 bytes
+  SHA-256 checksum d44b5219b35a9e704fbed406eef75a8711ee910dc1f5fde62a17b10f91fe7d8f
+  Compiled from "VetResource.java"
+class org.springframework.samples.petclinic.vets.web.VetResource
+  minor version: 0
+  major version: 61
+  flags: (0x0020) ACC_SUPER
+  this_class: #8                          // org/springframework/samples/petclinic/vets/web/VetResource
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 1, methods: 2, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // org/springframework/samples/petclinic/vets/web/VetResource.vetRepository:Lorg/springframework/samples/petclinic/vets/model/VetRepository;
+   #8 = Class              #10            // org/springframework/samples/petclinic/vets/web/VetResource
+   #9 = NameAndType        #11:#12        // vetRepository:Lorg/springframework/samples/petclinic/vets/model/VetRepository;
+  #10 = Utf8               org/springframework/samples/petclinic/vets/web/VetResource
+  #11 = Utf8               vetRepository
+  #12 = Utf8               Lorg/springframework/samples/petclinic/vets/model/VetRepository;
+  #13 = InterfaceMethodref #14.#15        // org/springframework/samples/petclinic/vets/model/VetRepository.findAll:()Ljava/util/List;
+  #14 = Class              #16            // org/springframework/samples/petclinic/vets/model/VetRepository
+  #15 = NameAndType        #17:#18        // findAll:()Ljava/util/List;
+  #16 = Utf8               org/springframework/samples/petclinic/vets/model/VetRepository
+  #17 = Utf8               findAll
+  #18 = Utf8               ()Ljava/util/List;
+  #19 = Utf8               (Lorg/springframework/samples/petclinic/vets/model/VetRepository;)V
+  #20 = Utf8               Code
+  #21 = Utf8               LineNumberTable
+  #22 = Utf8               LocalVariableTable
+  #23 = Utf8               this
+  #24 = Utf8               Lorg/springframework/samples/petclinic/vets/web/VetResource;
+  #25 = Utf8               MethodParameters
+  #26 = Utf8               showResourcesVetList
+  #27 = Utf8               Signature
+  #28 = Utf8               ()Ljava/util/List<Lorg/springframework/samples/petclinic/vets/model/Vet;>;
+  #29 = Utf8               RuntimeVisibleAnnotations
+  #30 = Utf8               Lorg/springframework/web/bind/annotation/GetMapping;
+  #31 = Utf8               Lorg/springframework/cache/annotation/Cacheable;
+  #32 = Utf8               value
+  #33 = Utf8               vets
+  #34 = Utf8               SourceFile
+  #35 = Utf8               VetResource.java
+  #36 = Utf8               Lorg/springframework/web/bind/annotation/RequestMapping;
+  #37 = Utf8               /vets
+  #38 = Utf8               Lorg/springframework/web/bind/annotation/RestController;
+{
+  private final org.springframework.samples.petclinic.vets.model.VetRepository vetRepository;
+    descriptor: Lorg/springframework/samples/petclinic/vets/model/VetRepository;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  org.springframework.samples.petclinic.vets.web.VetResource(org.springframework.samples.petclinic.vets.model.VetRepository);
+    descriptor: (Lorg/springframework/samples/petclinic/vets/model/VetRepository;)V
+    flags: (0x0000)
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field vetRepository:Lorg/springframework/samples/petclinic/vets/model/VetRepository;
+         9: return
+      LineNumberTable:
+        line 40: 0
+        line 41: 4
+        line 42: 9
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Lorg/springframework/samples/petclinic/vets/web/VetResource;
+            0      10     1 vetRepository   Lorg/springframework/samples/petclinic/vets/model/VetRepository;
+    MethodParameters:
+      Name                           Flags
+      vetRepository
+
+  public java.util.List<org.springframework.samples.petclinic.vets.model.Vet> showResourcesVetList();
+    descriptor: ()Ljava/util/List;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field vetRepository:Lorg/springframework/samples/petclinic/vets/model/VetRepository;
+         4: invokeinterface #13,  1           // InterfaceMethod org/springframework/samples/petclinic/vets/model/VetRepository.findAll:()Ljava/util/List;
+         9: areturn
+      LineNumberTable:
+        line 47: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Lorg/springframework/samples/petclinic/vets/web/VetResource;
+    Signature: #28                          // ()Ljava/util/List<Lorg/springframework/samples/petclinic/vets/model/Vet;>;
+    RuntimeVisibleAnnotations:
+      0: #30()
+        org.springframework.web.bind.annotation.GetMapping
+      1: #31(#32=[s#33])
+        org.springframework.cache.annotation.Cacheable(
+          value=["vets"]
+        )
+}
+SourceFile: "VetResource.java"
+RuntimeVisibleAnnotations:
+  0: #36(#32=[s#37])
+    org.springframework.web.bind.annotation.RequestMapping(
+      value=["/vets"]
+    )
+  1: #38()
+    org.springframework.web.bind.annotation.RestController
