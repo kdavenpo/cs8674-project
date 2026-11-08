@@ -4,6 +4,8 @@
     C1  Leiden, static    memo §3
     C2  Leiden, dynamic   memo §3
 
+Clustering again deletes C3, which is built from C1 and C2 (analysis.reconcile).
+
 The nodes are endpoints and classes, with each controller replaced by its endpoints
 (DECISIONS 29). In C1 and C2, superclasses are then placed with most of their subclasses
 (DECISIONS 2). HDBSCAN was tried and dropped (DECISIONS 28).
@@ -85,13 +87,18 @@ def extends_pairs(con):
     return con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'extends'").fetchall()
 
 
-def save(con, decomp_id, name, algorithm, params, clusters, labels=None):
-    """Replace one decomposition with these clusters (cluster ids '0', '1', ... largest first)."""
-    # Children before parents, so the foreign keys allow each delete.
+def drop(con, decomp_id):
+    """Delete one decomposition and everything saved for it"""
+    # Children before parents, so the foreign keys allow each delete
     con.execute("DELETE FROM decomp_parent WHERE decomp_id = ? OR parent_decomp_id = ?",
                 (decomp_id, decomp_id))
     for table in ("metric_result", "assignment", "cluster", "decomposition"):
         con.execute(f"DELETE FROM {table} WHERE decomp_id = ?", (decomp_id,))
+
+
+def save(con, decomp_id, name, algorithm, params, clusters, labels=None):
+    """Replace one decomposition with these clusters (cluster ids '0', '1', ... largest first)."""
+    drop(con, decomp_id)
     con.execute(
         "INSERT INTO decomposition (decomp_id, name, algorithm, params_json, status) "
         "VALUES (?, ?, ?, ?, 'saved')",
@@ -106,7 +113,13 @@ def save(con, decomp_id, name, algorithm, params, clusters, labels=None):
 
 
 def cluster_all(con, run_id):
-    """Build both graphs, run Leiden on each, save C0, C1 and C2; return their clusters."""
+    """Build both graphs, run Leiden on each, save C0, C1 and C2; return their clusters.
+    
+    C3 is built from C1 and C2, so it is deleted here; analysis.reconcile builds it again
+    from its moves file. 
+    """
+    drop(con, "C3")
+    con.execute("DELETE FROM annotation WHERE kind = 'c3_move'")
     static = static_graph(con)
     dynamic = dynamic_graph(con, run_id)
     extends = extends_pairs(con)

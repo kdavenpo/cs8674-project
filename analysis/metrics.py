@@ -1,11 +1,14 @@
 """Score the decompositions (step 1c, DECISIONS 30).
 
-Each decomposition (C0, C1, C2) is scored on both graphs, static and dynamic:
+Each decomposition (C0, C1, C2, and C3 once analysis.reconcile has built it) is scored on 
+both graphs, static and dynamic:
     SM   structural modularity (Jin et al.): cohesion minus coupling; higher is better
         (SM's two terms, cohesion and coupling, are also saved: SM_cohesion, SM_coupling)
     ICP  share of the graph's weight that crosses services; lower is better
-Also: Jaccard between C1 and C2, and the controllers each decomposition splits. Results are
-saved to metric_result. The resolution sweep is scratch/resolution_sweep.py.
+
+Also: Jaccard between C1 and C2 and between C3 and each parent, and the controllers each 
+decomposition splits. Results are saved to metric_result. The resolution sweep is 
+scratch/resolution_sweep.py.
 
 Usage: python -m analysis.metrics data/project.db 2026-10-25-run1
 """
@@ -16,9 +19,13 @@ from itertools import combinations
 from analysis.graphs import controllers, dynamic_graph, static_graph
 from loader.db import connect
 
-DECOMPOSITIONS = ("C0", "C1", "C2")
+DECOMPOSITIONS = ("C0", "C1", "C2", "C3")
 DELTA = 0.35                      # Jaccard below this: the two decompositions differ (Ren et al.)
 
+def present(con): 
+    """The decompositions saved so far, in order: C0, C1, C2, and C3 once it exists."""
+    found = {d for d, in con.execute("SELECT decomp_id FROM decomposition")}
+    return [d for d in DECOMPOSITIONS if d in found]
 
 def saved(con, decomp_id):
     """{node: cluster id} for a saved decomposition."""
@@ -85,9 +92,9 @@ def split_controllers(con, membership):
 
 
 def score_all(con, run_id):
-    """Score C0, C1 and C2, save the results, and return them with the memberships."""
+    """Score C0, C1 and C2 (and C3 if built), save the results, and return them with the memberships."""
     graphs = {"static": static_graph(con)[1], "dynamic": dynamic_graph(con, run_id)[1]}
-    decomps = {d: saved(con, d) for d in DECOMPOSITIONS}
+    decomps = {d: saved(con, d) for d in present(con)}
     rows = []                     # (decomp_id, metric, scope, value)
     for d, membership in decomps.items():
         for scope, edges in graphs.items():
@@ -99,10 +106,14 @@ def score_all(con, run_id):
         rows.append((d, "controllers_split", "decomposition",
                      len(split_controllers(con, membership))))
     rows.append(("C2", "jaccard_C1", "decomposition", jaccard(decomps["C1"], decomps["C2"])))
-
+    if "C3" in decomps:             # how far C3 moved from each parent (RQ3)
+        rows.append(("C3", "jaccard_C1", "decomposition", jaccard(decomps["C1"], decomps["C3"])))
+        rows.append(("C3", "jaccard_C2", "decomposition", jaccard(decomps["C2"], decomps["C3"])))
+    
     # Replace only this step's rows; step 1d's stay.
     con.execute("DELETE FROM metric_result WHERE metric IN "
-                "('SM', 'SM_cohesion', 'SM_coupling', 'ICP', 'controllers_split', 'jaccard_C1')")
+                "('SM', 'SM_cohesion', 'SM_coupling', 'ICP', 'controllers_split', 'jaccard_C1', "
+                "'jaccard_C2')")
     con.executemany(
         "INSERT INTO metric_result (decomp_id, metric, scope, cluster_id, value) "
         "VALUES (?, ?, ?, NULL, ?)", rows)
@@ -117,7 +128,7 @@ def main(db_path, run_id):
     names = dict(con.execute("SELECT node_id, name FROM node"))
 
     print("\n           cohesion static  coupling static  cohesion dynamic  coupling dynamic")
-    for d in DECOMPOSITIONS:
+    for d in decomps:
         print(f"  {d}       {value[d, 'SM_cohesion', 'static']:>15.3f}"
               f"  {value[d, 'SM_coupling', 'static']:>15.3f}"
               f"  {value[d, 'SM_cohesion', 'dynamic']:>16.3f}"
@@ -125,7 +136,9 @@ def main(db_path, run_id):
 
     j = value["C2", "jaccard_C1", "decomposition"]
     print(f"\nJaccard C1-C2: {j:.3f} ({'different' if j < DELTA else 'similar'}; cut-off {DELTA})")
-
+    if "C3" in decomps: 
+        print(f"Jaccard C3-C1: {value['C3', 'jaccard_C1', 'decomposition']:.3f}; "
+              f"C3-C2: {value['C3', 'jaccard_C2', 'decomposition']:.3f}")        
 
 if __name__ == "__main__":
     main(*sys.argv[1:3])

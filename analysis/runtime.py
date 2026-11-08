@@ -1,6 +1,6 @@
 """Estimate the runtime cost of each decomposition (step 1d, DECISIONS 16, 32).
 
-For each endpoint and each decomposition (C0, C1, C2), count the calls a request to that
+For each endpoint and each decomposition (C0, C1, C2, C3), count the calls a request to that
 endpoint can make that cross a service boundary: each would become a remote call if the
 decomposition were deployed. Weighted by the measured traffic, this gives the expected
 remote calls per request. Results are saved to metric_result.
@@ -15,7 +15,7 @@ import sys
 from collections import defaultdict
 
 from analysis.graphs import controllers, methods
-from analysis.metrics import DECOMPOSITIONS, saved
+from analysis.metrics import present, saved
 from loader.db import connect
 
 
@@ -48,7 +48,9 @@ def remote_calls(membership, calls):
 
 
 def estimate_all(con, run_id):
-    """Remote calls per endpoint and per request for C0, C1 and C2; saved and returned."""
+    """Remote calls per endpoint and per request for C0, C1 and C2 (and C3 if built); 
+    saved and returned.
+    """
     load = dict(con.execute(
         "SELECT endpoint, SUM(num_requests) FROM endpoint_load WHERE run_id = ? GROUP BY endpoint",
         (run_id,)))
@@ -57,7 +59,7 @@ def estimate_all(con, run_id):
     calls = calls_by_endpoint(con)
     per_endpoint = {}
     per_request = {}
-    for d in DECOMPOSITIONS:
+    for d in present(con):
         membership = saved(con, d)
         per_endpoint[d] = {e: remote_calls(membership, calls.get(e, [])) for e in sorted(load)}
         # A busy endpoint counts for more: the average over all requests in the run.
@@ -66,7 +68,7 @@ def estimate_all(con, run_id):
     # Replace only this step's rows; step 1c's stay.
     con.execute("DELETE FROM metric_result WHERE metric IN ('remote_calls', 'remote_calls_per_request')")
     rows = [(d, "remote_calls_per_request", "dynamic", v) for d, v in per_request.items()]
-    rows += [(d, "remote_calls", e, n) for d in DECOMPOSITIONS for e, n in per_endpoint[d].items()]
+    rows += [(d, "remote_calls", e, n) for d in per_endpoint for e, n in per_endpoint[d].items()]
     con.executemany(
         "INSERT INTO metric_result (decomp_id, metric, scope, cluster_id, value) "
         "VALUES (?, ?, ?, NULL, ?)", rows)
@@ -82,13 +84,14 @@ def main(db_path, run_id):
         "WHERE run_id = ? GROUP BY endpoint", (run_id,))}
     names = dict(con.execute("SELECT node_id, name FROM node WHERE node_type = 'endpoint'"))
 
-    print(f"\n{'endpoint':<52}{'requests':>9}{'p50 ms':>8}{'p95 ms':>8}   remote calls: C0  C1  C2")
+    heads = "".join(f"{d:>4}" for d in per_endpoint)
+    print(f"\n{'endpoint':<52}{'requests':>9}{'p50 ms':>8}{'p95 ms':>8}   remote calls: {heads}")
     for e in sorted(stats, key=lambda e: names[e]):
         n, p50, p95 = stats[e]
-        counts = "".join(f"{per_endpoint[d][e]:>4}" for d in DECOMPOSITIONS)
+        counts = "".join(f"{per_endpoint[d][e]:>4}" for d in per_endpoint)
         print(f"{names[e]:<52}{n:>9}{p50:>8.1f}{p95:>8.1f}                {counts}")
     print("\nExpected remote calls per request (traffic-weighted): "
-          + ", ".join(f"{d} {per_request[d]:.2f}" for d in DECOMPOSITIONS))
+          + ", ".join(f"{d} {per_request[d]:.2f}" for d in per_request))
 
 
 if __name__ == "__main__":
