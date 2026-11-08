@@ -1,0 +1,28 @@
+{
+  "measured_at": "2026-11-08T18:42:11",
+  "machine": "Windows-11-10.0.26200-SP0",
+  "url": "http://localhost:8083",
+  "warmup": 200,
+  "call": "/actuator/info",
+  "results": {
+    "/actuator/info": {
+      "n": 2000,
+      "median_ms": 0.47304999999999997,
+      "mean_ms": 0.7273022499999999,
+      "p95_ms": 1.4309,
+      "p99_ms": 2.4278,
+      "min_ms": 0.1998,
+      "max_ms": 23.8376
+    },
+    "/vets": {
+      "n": 2000,
+      "median_ms": 0.3236,
+      "mean_ms": 0.5029021,
+      "p95_ms": 0.5879,
+      "p99_ms": 1.8601,
+      "min_ms": 0.1636,
+      "max_ms": 26.3182
+    }
+  },
+  "call_ms": 0.47304999999999997
+}

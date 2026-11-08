@@ -4,7 +4,7 @@ import pytest
 
 from analysis.cluster import cluster_all
 from analysis.metrics import score_all
-from analysis.runtime import calls_by_endpoint, estimate_all, remote_calls
+from analysis.runtime import calls_by_endpoint, estimate_all, estimate_latency, estimated_p95, remote_calls
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
@@ -52,3 +52,15 @@ def test_results_saved_and_kept_when_metrics_rerun(db, estimated):
     assert db.execute(count).fetchone()[0] == 51
     assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 51 + 28
 
+def test_estimated_p95_by_hand():
+    # two endpoints: 3 requests at 10 ms with no remote calls, 1 request at 20 ms with 2
+    load, p95, remote = {"a": 3, "b": 1}, {"a": 10.0, "b": 20.0}, {"a": 0, "b": 2}
+    assert estimated_p95(load, p95, remote, 0.5) == pytest.approx((3 * 10 + 1 * (20 + 2 * 0.5)) / 4)
+
+def test_latency_estimates_saved(db, estimated):
+    estimate = estimate_latency(db, RUN.name, 1.0)
+    # C0 makes no remote calls, so its estimate is the measured baseline (about 61 ms)
+    assert estimate["C0"] == pytest.approx(60.9, abs=0.1)
+    assert estimate["C2"] > estimate["C1"] > estimate["C0"]
+    count = "SELECT COUNT(*) FROM metric_result WHERE metric = 'estimated_p95_ms'"
+    assert db.execute(count).fetchone()[0] == 3

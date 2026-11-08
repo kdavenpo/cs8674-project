@@ -5,12 +5,17 @@ endpoint can make that cross a service boundary: each would become a remote call
 decomposition were deployed. Weighted by the measured traffic, this gives the expected
 remote calls per request. Results are saved to metric_result.
 
+With the cost of one remote call (measured by load/remote_call_cost.py; DECISIONS 40), the
+eestimated p95 latency of each decomposition is the traffic-weighted average over endpoints of 
+the endpoint's measured p95 plus its remote calls times that cost. 
+
 Limits: a call counts once however often it runs (a loop is one call); every call the
 request can reach is counted, whichever branch it takes (threats 12a, 13a); and calls are
 assumed to run one after another, as they do in PetClinic (threat 19a).
 
-Usage: python -m analysis.runtime data/project.db 2026-10-25-run1
+Usage: python -m analysis.runtime data/project.db 2026-10-25-run1 [data/dynamic/<date>-remote-call/summary.json]
 """
+import json
 import sys
 from collections import defaultdict
 
@@ -76,7 +81,34 @@ def estimate_all(con, run_id):
     return per_endpoint, per_request
 
 
-def main(db_path, run_id):
+def estimated_p95(load, p95, remote, call_ms):
+    """Traffic-weighted average of each endpoint's p95 plus its remote calls times call_ms.
+
+    load, p95 and remote are keyed by endpoint: requests, measured p95 (ms), remote calls.
+    """
+    return sum(load[e] * (p95[e] + remote[e] * call_ms) for e in load) / sum(load.values())
+
+
+def estimate_latency(con, run_id, call_ms):
+    """Estimated p95 latency (ms) for each decomposition scored by estimate_all; saved and returned."""
+    load, p95 = {}, {}
+    for e, n, q in con.execute("SELECT endpoint, SUM(num_requests), MAX(p95_ms) FROM endpoint_load "
+                               "WHERE run_id = ? GROUP BY endpoint", (run_id,)):
+        load[e], p95[e] = n, q
+    remote = {}
+    for d, e, n in con.execute("SELECT decomp_id, scope, value FROM metric_result WHERE metric = 'remote_calls'"):
+        remote.setdefault(d, {})[e] = n
+    if not remote:
+        raise ValueError("count the remote calls first (estimate_all)")
+    estimate = {d: estimated_p95(load, p95, remote[d], call_ms) for d in remote}
+    con.execute("DELETE FROM metric_result WHERE metric = 'estimated_p95_ms'")
+    con.executemany("INSERT INTO metric_result (decomp_id, metric, scope, cluster_id, value) "
+                    "VALUES (?, 'estimated_p95_ms', 'dynamic', NULL, ?)", estimate.items())
+    con.commit()
+    return estimate
+
+
+def main(db_path, run_id, cost_file=None):
     con = connect(db_path)
     per_endpoint, per_request = estimate_all(con, run_id)
     stats = {e: (n, p50, p95) for e, n, p50, p95 in con.execute(
@@ -92,7 +124,12 @@ def main(db_path, run_id):
         print(f"{names[e]:<52}{n:>9}{p50:>8.1f}{p95:>8.1f}                {counts}")
     print("\nExpected remote calls per request (traffic-weighted): "
           + ", ".join(f"{d} {per_request[d]:.2f}" for d in per_request))
-
+    if cost_file:
+        call_ms = json.loads(open(cost_file, encoding="utf-8").read())["call_ms"]
+        estimate = estimate_latency(con, run_id, call_ms)
+        print(f"Estimated p95, traffic-weighted, with one remote call = {call_ms:.3f} ms: "
+              + ", ".join(f"{d} {v:.1f} ms" for d, v in estimate.items()))
+        
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

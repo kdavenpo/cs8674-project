@@ -106,13 +106,13 @@ For each endpoint, the calls a request can make that would cross a service bound
 
 | Decomposition | Remote calls per request | Endpoints with remote calls | Estimated p95, traffic-weighted average (ms) | Largest contributors (remote calls; contribution to the per-request total) |
 |---|---|---|---|---|
-| C0 | 0.00 | 0 of 16 | 61 | — |
-| C1 | 2.59 | 6 of 16 | TBD | `POST …/visits/new` (9; 0.83), `POST …/pets/new` (12; 0.78), `POST …/pets/:petId/edit` (13; 0.61) |
-| C2 | 3.37 | 5 of 16 | TBD | `GET /owners` (8; 1.56), `POST …/pets/:petId/edit` (19; 0.89), `POST …/pets/new` (11; 0.71) |
+| C0 | 0.00 | 0 of 16 | 60.9 | — |
+| C1 | 2.59 | 6 of 16 | 62.2 | `POST …/visits/new` (9; 0.83), `POST …/pets/new` (12; 0.78), `POST …/pets/:petId/edit` (13; 0.61) |
+| C2 | 3.37 | 5 of 16 | 62.5 | `GET /owners` (8; 1.56), `POST …/pets/:petId/edit` (19; 0.89), `POST …/pets/new` (11; 0.71) |
 
 Although the structural metrics show C2 with lower coupling than C1, C2 makes about 30% more remote calls per request. The difference comes mainly from one endpoint: C2 places `GET /owners` in a service of its own, and because it is the second-busiest endpoint (572 requests), its eight remote calls make up 46% (1.56 of 3.37) of C2's total. It is also the slowest endpoint (p95 156 ms, modification B's N + 1 read).
 
-The 61 ms for C0 is the average of the endpoints' p95 latencies, each weighted by its number of requests; C0 adds no remote calls, so its estimate is this measured baseline. **TO DO (Nov 12):** add C1's and C2's estimates once the cost of one remote call is measured (estimated p95 = baseline p95 + remote calls × that cost).
+The estimated p95 is the traffic-weighted average over endpoints of each endpoint's measured p95 plus its remote calls times the cost of one remote call (DECISIONS 40). C0 adds no remote calls, so its estimate is the measured baseline, 60.9 ms. One remote call, measured as the median of 2,000 calls over localhost to an endpoint that does no work, costs 0.473 ms (`data/dynamic/2026-11-08-remote-call`), so C1's 2.59 remote calls per request add 1.2 ms (62.2 ms) and C2's 3.37 add 1.6 ms (62.5 ms). On one machine, a remote call costs little next to the endpoints' own latency; the deployed C3 of Cargo Tracking, with its services in separate containers, tests whether that holds.
 
 The count of remote calls has three limits: a call inside a loop counts once (modification B's N + 1 read adds no remote calls); every call a request can reach is counted, whether or not its branch runs; and calls are assumed to run one after another.
 
