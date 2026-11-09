@@ -5,9 +5,9 @@ endpoint can make that cross a service boundary: each would become a remote call
 decomposition were deployed. Weighted by the measured traffic, this gives the expected
 remote calls per request. Results are saved to metric_result.
 
-With the cost of one remote call (measured by load/remote_call_cost.py; DECISIONS 40), the
-eestimated p95 latency of each decomposition is the traffic-weighted average over endpoints of 
-the endpoint's measured p95 plus its remote calls times that cost. 
+For each endpoint, the estimate adds its remote calls times the cost of one remote call to its 
+measured p95; the figure for a decomposition is the average of these per-endpoint estimates, 
+weighted by each endpoint’s share of the traffic.
 
 Limits: a call counts once however often it runs (a loop is one call); every call the
 request can reach is counted, whichever branch it takes (threats 12a, 13a); and calls are
