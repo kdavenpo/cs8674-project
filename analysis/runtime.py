@@ -5,8 +5,8 @@ endpoint can make that cross a service boundary: each would become a remote call
 decomposition were deployed. Weighted by the measured traffic, this gives the expected
 remote calls per request. Results are saved to metric_result.
 
-For each endpoint, the estimate adds its remote calls times the cost of one remote call to its 
-measured p95; the figure for a decomposition is the average of these per-endpoint estimates, 
+For each endpoint, the estimate adds its remote calls times the cost of one remote call to its
+measured p95; the figure for a decomposition is the average of these per-endpoint estimates,
 weighted by each endpoint’s share of the traffic.
 
 Limits: a call counts once however often it runs (a loop is one call); every call the
@@ -20,7 +20,7 @@ import sys
 from collections import defaultdict
 
 from analysis.graphs import controllers, methods
-from analysis.metrics import present, saved
+from analysis.metrics import present, save_results, saved
 from loader.db import connect
 
 
@@ -52,32 +52,34 @@ def remote_calls(membership, calls):
     return sum(1 for a, b in calls if membership[a] != membership[b])
 
 
-def estimate_all(con, run_id):
-    """Remote calls per endpoint and per request for C0, C1 and C2 (and C3 if built); 
-    saved and returned.
-    """
-    load = dict(con.execute(
-        "SELECT endpoint, SUM(num_requests) FROM endpoint_load WHERE run_id = ? GROUP BY endpoint",
-        (run_id,)))
-    if not load:
+def run_stats(con, run_id):
+    """{endpoint: (requests, p50 ms, p95 ms)} for one load-test run."""
+    stats = {e: (n, p50, p95) for e, n, p50, p95 in con.execute(
+        "SELECT endpoint, SUM(num_requests), MAX(p50_ms), MAX(p95_ms) FROM endpoint_load "
+        "WHERE run_id = ? GROUP BY endpoint", (run_id,))}
+    if not stats:
         raise ValueError(f"no endpoint_load rows for run {run_id!r}")
+    return stats
+
+
+def weighted(load, value):
+    """The average of value over the endpoints, each weighted by its requests in load."""
+    return sum(load[e] * value[e] for e in load) / sum(load.values())
+
+
+def estimate_all(con, run_id):
+    """Remote calls per endpoint and per request for each saved decomposition; saved and returned."""
+    load = {e: s[0] for e, s in run_stats(con, run_id).items()}
     calls = calls_by_endpoint(con)
     per_endpoint = {}
-    per_request = {}
     for d in present(con):
         membership = saved(con, d)
         per_endpoint[d] = {e: remote_calls(membership, calls.get(e, [])) for e in sorted(load)}
-        # A busy endpoint counts for more: the average over all requests in the run.
-        per_request[d] = sum(load[e] * n for e, n in per_endpoint[d].items()) / sum(load.values())
-
-    # Replace only this step's rows; step 1c's stay.
-    con.execute("DELETE FROM metric_result WHERE metric IN ('remote_calls', 'remote_calls_per_request')")
+    # A busy endpoint counts for more: the average over all requests in the run.
+    per_request = {d: weighted(load, counts) for d, counts in per_endpoint.items()}
     rows = [(d, "remote_calls_per_request", "dynamic", v) for d, v in per_request.items()]
     rows += [(d, "remote_calls", e, n) for d in per_endpoint for e, n in per_endpoint[d].items()]
-    con.executemany(
-        "INSERT INTO metric_result (decomp_id, metric, scope, cluster_id, value) "
-        "VALUES (?, ?, ?, NULL, ?)", rows)
-    con.commit()
+    save_results(con, ("remote_calls", "remote_calls_per_request"), rows)
     return per_endpoint, per_request
 
 
@@ -86,34 +88,27 @@ def estimated_p95(load, p95, remote, call_ms):
 
     load, p95 and remote are keyed by endpoint: requests, measured p95 (ms), remote calls.
     """
-    return sum(load[e] * (p95[e] + remote[e] * call_ms) for e in load) / sum(load.values())
+    return weighted(load, {e: p95[e] + remote[e] * call_ms for e in load})
 
 
 def estimate_latency(con, run_id, call_ms):
-    """Estimated p95 latency (ms) for each decomposition scored by estimate_all; saved and returned."""
-    load, p95 = {}, {}
-    for e, n, q in con.execute("SELECT endpoint, SUM(num_requests), MAX(p95_ms) FROM endpoint_load "
-                               "WHERE run_id = ? GROUP BY endpoint", (run_id,)):
-        load[e], p95[e] = n, q
-    remote = {}
+    """Estimated p95 latency (ms) for each decomposition counted by estimate_all; saved and returned."""
+    stats = run_stats(con, run_id)
+    load, p95 = {e: s[0] for e, s in stats.items()}, {e: s[2] for e, s in stats.items()}
+    remote = defaultdict(dict)
     for d, e, n in con.execute("SELECT decomp_id, scope, value FROM metric_result WHERE metric = 'remote_calls'"):
-        remote.setdefault(d, {})[e] = n
+        remote[d][e] = n
     if not remote:
         raise ValueError("count the remote calls first (estimate_all)")
     estimate = {d: estimated_p95(load, p95, remote[d], call_ms) for d in remote}
-    con.execute("DELETE FROM metric_result WHERE metric = 'estimated_p95_ms'")
-    con.executemany("INSERT INTO metric_result (decomp_id, metric, scope, cluster_id, value) "
-                    "VALUES (?, 'estimated_p95_ms', 'dynamic', NULL, ?)", estimate.items())
-    con.commit()
+    save_results(con, ("estimated_p95_ms",), [(d, "estimated_p95_ms", "dynamic", v) for d, v in estimate.items()])
     return estimate
 
 
 def main(db_path, run_id, cost_file=None):
     con = connect(db_path)
     per_endpoint, per_request = estimate_all(con, run_id)
-    stats = {e: (n, p50, p95) for e, n, p50, p95 in con.execute(
-        "SELECT endpoint, SUM(num_requests), MAX(p50_ms), MAX(p95_ms) FROM endpoint_load "
-        "WHERE run_id = ? GROUP BY endpoint", (run_id,))}
+    stats = run_stats(con, run_id)
     names = dict(con.execute("SELECT node_id, name FROM node WHERE node_type = 'endpoint'"))
 
     heads = "".join(f"{d:>4}" for d in per_endpoint)
@@ -123,13 +118,13 @@ def main(db_path, run_id, cost_file=None):
         counts = "".join(f"{per_endpoint[d][e]:>4}" for d in per_endpoint)
         print(f"{names[e]:<52}{n:>9}{p50:>8.1f}{p95:>8.1f}                {counts}")
     print("\nExpected remote calls per request (traffic-weighted): "
-          + ", ".join(f"{d} {per_request[d]:.2f}" for d in per_request))
+          + ", ".join(f"{d} {v:.2f}" for d, v in per_request.items()))
     if cost_file:
         call_ms = json.loads(open(cost_file, encoding="utf-8").read())["call_ms"]
         estimate = estimate_latency(con, run_id, call_ms)
         print(f"Estimated p95, traffic-weighted, with one remote call = {call_ms:.3f} ms: "
               + ", ".join(f"{d} {v:.1f} ms" for d, v in estimate.items()))
-        
+
 
 if __name__ == "__main__":
     main(*sys.argv[1:4])

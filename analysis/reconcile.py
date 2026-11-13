@@ -29,30 +29,18 @@ import sys
 from collections import Counter, defaultdict
 
 from analysis.cluster import groups, save
+from analysis.graphs import labels
 from analysis.metrics import saved
-from loader.db import connect 
+from loader.db import connect
 
 PARENTS = ("C1", "C2")
 GUIDANCE = ("followed", "departed")
+
 
 def starting_parent(sm):
     """The parent C3 starts from, and each parent's average SM. sm {(decomp_id, scope): SM}."""
     average = {d: (sm[d, "static"] + sm[d, "dynamic"]) / 2 for d in PARENTS}
     return ("C2" if average["C2"] > average["C1"] else "C1"), average
-
-
-def labels(con):
-    """{label: node_id} for the graph's nodes: endpoint names and class names, with the 
-    service added when two classes share a name, as analysis.cluster prints them."""
-    rows = con.execute("SELECT node_id, node_type, name, parent_service FROM node "
-                       "WHERE node_type IN ('endpoint', 'class', 'entity')").fetchall()
-    shared = {n for n, k in Counter(name for _, t, name, _ in rows if t != "endpoint").items() if k > 1}
-    found = {}
-    for node_id, node_type, name, service in rows: 
-        if node_type != "endpoint" and name in shared:
-            name = f"{name} ({service.removeprefix('service:')})"
-        found[name] = node_id
-    return found
 
 
 def read_moves(path):
@@ -68,25 +56,22 @@ def read_moves(path):
 
 def apply_moves(membership, moves, node_of):
     """Apply the moves in order to a copy of membership ({node: service}); return it and a log
-    of (node, from service, to service, move)"""
+    of (node, from service, to service, move)."""
     membership = dict(membership)
     log = []
     for m in moves:
         for key in ("node", "to"):
-            if m[key] != "new" and m[key] not in node_of: 
+            if m[key] != "new" and m[key] not in node_of:
                 raise ValueError(f"unknown node {m[key]!r}")
         node = node_of[m["node"]]
         if node not in membership:
             raise ValueError(f"{m['node']!r} is not a graph node (controllers are split into endpoints)")
         before = membership[node]
-        if m["to"] == "new":
-            after = f"new-{len(log) + 1}"
-        else:
-            after = membership[node_of[m["to"]]]
+        after = f"new-{len(log) + 1}" if m["to"] == "new" else membership[node_of[m["to"]]]
         if after == before:
             raise ValueError(f"{m['node']!r} is already in the service of {m['to']!r}")
         membership[node] = after
-        log.append((node, before, after, m))        
+        log.append((node, before, after, m))
     return membership, log
 
 
@@ -99,13 +84,13 @@ def clean_up(membership, endpoints, persists, node_type):
     """
     membership = dict(membership)
     merged, flagged = [], []
-    for service, members in sorted(defaultdict_of(membership).items()):
+    for service, members in sorted(by_service(membership).items()):
         if any(n in endpoints for n in members):
             continue
         weight = Counter()
         for src, entity, value in persists:
             if entity in members and src in membership and membership[src] != service:
-                weight[membership[src]] += value 
+                weight[membership[src]] += value
         if weight:
             into = max(sorted(weight), key=weight.get)
             for n in members:
@@ -113,13 +98,14 @@ def clean_up(membership, endpoints, persists, node_type):
             merged.append((service, into))
         else:
             flagged.append((service, "no endpoint, and no other service persists its classes"))
-    for service, members in sorted(defaultdict_of(membership).items()):
+    for service, members in sorted(by_service(membership).items()):
         if len(members) == 1 and node_type[members[0]] in ("class", "entity"):
             flagged.append((service, "a service of one class (outlier)"))
-    return membership, merged, flagged 
+    return membership, merged, flagged
 
 
-def defaultdict_of(membership):
+def by_service(membership):
+    """{service: [its nodes]}."""
     found = defaultdict(list)
     for n, s in membership.items():
         found[s].append(n)
@@ -129,9 +115,9 @@ def defaultdict_of(membership):
 def agrees_with(node, c3, parents):
     """Which parent the node's C3 placement agrees with: the parent sharing more of its
     service-mates, 'both' on a tie with any shared, 'neither' if none are shared."""
-    mates = {n for n, s in c3.items() if s==c3[node]} - {node}
-    shared = {d: len(mates & ({n for n, s in m.items() if s == m[node]} - {node}))
-              for d, m in parents.items()}
+    def mates(m):
+        return {n for n, s in m.items() if s == m[node]} - {node}
+    shared = {d: len(mates(c3) & mates(m)) for d, m in parents.items()}
     if not any(shared.values()):
         return "neither"
     best = max(shared.values())
@@ -139,13 +125,13 @@ def agrees_with(node, c3, parents):
     return winners[0] if len(winners) == 1 else "both"
 
 
-def graph_persists(con, known): 
+def graph_persists(con, known):
     """Persist rows as (graph node, entity, value): a method's row counts for its class."""
     parent = dict(con.execute("SELECT node_id, parent_class FROM node"))
     return [(parent.get(src, src), dst, value) for src, dst, value in con.execute(
         "SELECT src_node, dst_node, value FROM edge_fact "
         "WHERE edge_type = 'persists' AND measure IN ('persist_read', 'persist_write')")
-            if parent.get(src, src) in known  ]
+            if parent.get(src, src) in known]
 
 
 def reconcile(con, moves_path):
@@ -160,18 +146,18 @@ def reconcile(con, moves_path):
     endpoints = {n for n in parents[start] if node_type[n] == "endpoint"}
 
     moves = read_moves(moves_path)
-    c3, log = apply_moves(parents[start], moves, labels(con))
+    c3, log = apply_moves(parents[start], moves, {k: n for n, k in labels(con).items()})
     c3, merged, flagged = clean_up(c3, endpoints, graph_persists(con, set(c3)), node_type)
 
     clusters = groups(c3)
     params = {"starting_parent": start, "average_SM": average, "moves_file": str(moves_path),
               "moves": len(log), "merged": merged, "flagged": flagged}
     # Rebuild C3 from scratch: its parents, clusters, assignment and move records.
-    con.execute("DELETE FROM annotation WHERE kind IN ('c3_move')")
+    con.execute("DELETE FROM annotation WHERE kind = 'c3_move'")
     save(con, "C3", "Reconciled", "reconcile", params, clusters)
     con.executemany("INSERT INTO decomp_parent (decomp_id, parent_decomp_id) VALUES ('C3', ?)",
                     [(d,) for d in PARENTS])
-    new_id = {n: cid for n, cid in con.execute("SELECT node_id, cluster_id FROM assignment WHERE decomp_id = 'C3'")}
+    new_id = saved(con, "C3")
     report = []
     for node, before, after, m in log:
         agree = agrees_with(node, c3, parents)
@@ -182,7 +168,7 @@ def reconcile(con, moves_path):
              m["reason"], 1 if m["guidance"] == "followed" else 0))
         report.append((m["node"], m["to"], m["guidance"], agree))
     con.commit()
-    return start, average, report, merged, flagged, clusters 
+    return start, average, report, merged, flagged, clusters
 
 
 def main(db_path, moves_path):
@@ -198,13 +184,12 @@ def main(db_path, moves_path):
         print(f"Merged: service {service} (no endpoint) into {into}")
     for service, why in flagged:
         print(f"Flagged: service {service}: {why}")
-    names = {n: k for k, n in labels(con).items()}
+    name_of = labels(con)
     print(f"\nC3  Reconciled: {len(clusters)} clusters")
     for i, members in enumerate(clusters):
-        print(f"  {i:>2}  " + ", ".join(names[n] for n in members))
+        print(f"  {i:>2}  " + ", ".join(name_of[n] for n in members))
     print("\nNow run analysis.metrics and analysis.runtime again to score C3.")
+
 
 if __name__ == "__main__":
     main(*sys.argv[1:3])
-
-

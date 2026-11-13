@@ -28,7 +28,7 @@ import json
 import re
 import sys
 from collections import defaultdict
-from pathlib import Path 
+from pathlib import Path
 
 # A class header: "public class a.b.Owner extends a.b.Person implements x.Y<a.b.Z>"
 CLASS = re.compile(r"^(?:[\w ]+ )?(class|interface|enum) ([\w.$]+)")
@@ -113,15 +113,13 @@ def split_classes(text):
 def read_class(lines, service):
     header = next(l for l in lines if CLASS.match(l))
     kind, name = CLASS.match(header).groups()
-    cls = {"name": name, "service": service, "kind": kind, "superclass": None, 
-           "interfaces": [], "signature_types": [], "annotations": [],
-           "fields": [], "methods": []}
     # An interface "extends" its interfaces; a class "implements" them.
     listed = re.search(r" extends (.*)$" if kind == "interface" else r" implements (.*)$", erase(header))
-    cls["interfaces"] = [t.strip() for t in listed.group(1).split(",")] if listed else []
-
-    i = 0 
-    members, bootstraps, handles = [], {}, defaultdict(list)
+    cls = {"name": name, "service": service, "kind": kind, "superclass": None,
+           "interfaces": [t.strip() for t in listed.group(1).split(",")] if listed else [],
+           "signature_types": [], "annotations": []}
+    i = 0
+    members, bootstraps, handles = defaultdict(list), {}, defaultdict(list)
     while i < len(lines):
         line = lines[i]
         if SUPER.match(line) and kind != "interface":
@@ -131,8 +129,8 @@ def read_class(lines, service):
             while lines[i] != "}":
                 m = MEMBER.match(lines[i])
                 if m and i + 1 < len(lines) and DESCRIPTOR.match(lines[i + 1]):
-                    member, i = read_member(lines, i, m.group(1))
-                    members.append(member)
+                    kind_of, member, i = read_member(lines, i, m.group(1))
+                    members[kind_of].append(member)
                 else:
                     i += 1
         elif line.startswith("Signature: "):
@@ -155,27 +153,24 @@ def read_class(lines, service):
             continue
         i += 1
 
-    fields = [m for m in members if m["member"] == "field"]
-    methods = [m for m in members if m["member"] == "method"]
-    for f in fields:
-        del f["member"]
-    cls["fields"] = fields
-    cls["methods"] = fold_lambdas(name, methods, bootstraps, handles)
+    cls["fields"] = members["field"]
+    cls["methods"] = fold_lambdas(name, members["method"], bootstraps, handles)
     return cls
 
 
-def read_member(lines, i, header): 
-    """A field or a method, from its header line to the next blank line at member level."""
+def read_member(lines, i, header):
+    """A field or a method, from its header line to the next blank line at member level.
+    Returns ("field" or "method", the member, the line after it)."""
     descriptor = DESCRIPTOR.match(lines[i + 1]).group(1)
     flags = FLAGS.match(lines[i + 2]).group(1) if FLAGS.match(lines[i + 2]) else ""
     member = {"annotations": [], "flags": [f.strip() for f in flags.split(",") if f.strip()]}
     types = named_types(descriptor)
-    if "(" not in header:
-        member.update(member="field", name=header.split()[-1], type=java_type(descriptor))
+    kind_of = "method" if "(" in header else "field"
+    if kind_of == "field":
+        member.update(name=header.split()[-1], type=java_type(descriptor))
     else:
         name = header[:header.index("(")].split()[-1]     # a constructor is named after its class
-        member.update(member="method", name=name, parameters=parameters(descriptor),
-                      calls=[], dynamic=[])
+        member.update(name=name, parameters=parameters(descriptor), calls=[], dynamic=[])
     i += 2
     while i < len(lines) and lines[i].strip() and lines[i] != "}":
         line = lines[i]
@@ -184,7 +179,7 @@ def read_member(lines, i, header):
         elif line == "    RuntimeVisibleAnnotations:":
             member["annotations"], i = annotations(lines, i)
             continue
-        elif member["member"] == "method":
+        elif kind_of == "method":
             ins = INSTRUCTION.match(line)
             local = LOCAL.match(line)
             if ins:
@@ -206,19 +201,23 @@ def read_member(lines, i, header):
             elif local:
                 types |= named_types(local.group(1))
         i += 1
-    if member["member"] == "field":     # the types inside the field's generics: List<Pet> -> Pet
+    if kind_of == "field":     # the types inside the field's generics: List<Pet> -> Pet
         member["signature_types"] = sorted(types - named_types(descriptor))
     else:
         member["types"] = types
-    return member, i
+    return kind_of, member, i
 
 
-def fold_lambdas(cls, methods, bootstraps, handles): 
+def key(m):
+    return m["name"], tuple(m["parameters"])
+
+
+def fold_lambdas(cls, methods, bootstraps, handles):
     """Fold each lambda body into the method that creates it; record method references as calls.
 
     A method's id is written as the analyzer wrote it, Class::name(param,types), with a
     constructor's name the class's full name, so the node ids do not change; its name is <init>.
-    """   
+    """
     for m in methods:
         m["id"] = f"{cls}::{m['name']}({','.join(m['parameters'])})"
         if m["name"] == cls:
@@ -238,20 +237,19 @@ def fold_lambdas(cls, methods, bootstraps, handles):
                     m["calls"].append([dotted(owner), name.strip('"'), list(target[1]), ref_kind.lower()])
     kept = []
     for m in methods:
-        key = (m["name"], tuple(m["parameters"]))
-        if key in creator:
-            outer = creator[key]
-            while (outer["name"], tuple(outer["parameters"])) in creator:
-                outer = creator[outer["name"], tuple(outer["parameters"])]
+        if key(m) in creator:
+            outer = m
+            while key(outer) in creator:        # nested lambdas: out to the real method
+                outer = creator[key(outer)]
             outer["calls"] += m["calls"]
             outer["types"] |= m["types"]
-        elif "ACC_SYNTHETIC" not in m["flags"] and "ACC_BRIDGE" not in m["flags"]:
+        elif not {"ACC_SYNTHETIC", "ACC_BRIDGE"} & set(m["flags"]):
             kept.append(m)
     for m in kept:
         for call in m["calls"]:
             call[0] = call[0] or cls            # javap leaves out the class being printed
         m["types"] = sorted(m["types"] - {"java.lang.Object"})
-        del m["dynamic"], m["member"]
+        del m["dynamic"]
     return kept
 
 
@@ -260,7 +258,7 @@ def extract(bytecode):
     for path in sorted(Path(bytecode).glob("*.javap-v.txt")):
         service = path.name.removesuffix(".javap-v.txt")
         for lines in split_classes(path.read_text(encoding="utf-8-sig")):
-            if not lines[0].endswith("package-info.class"):         # package annotations only
+            if not lines[0].endswith("package-info.class"):     # package annotations only
                 classes.append(read_class(lines, service))
     return {"source": str(bytecode), "classes": classes}
 

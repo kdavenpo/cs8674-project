@@ -19,7 +19,7 @@ from collections import Counter, defaultdict
 
 import igraph
 
-from analysis.graphs import dynamic_graph, static_graph
+from analysis.graphs import dynamic_graph, labels, static_graph
 from loader.db import connect
 
 SEED = 42
@@ -45,6 +45,11 @@ def groups(membership):
     return sorted((sorted(m) for m in found.values()), key=lambda m: (-len(m), m[0]))
 
 
+def membership(clusters):
+    """{node: cluster number} from a list of clusters."""
+    return {n: i for i, members in enumerate(clusters) for n in members}
+
+
 def place_superclasses(clusters, extends):
     """DECISIONS 2: move each superclass to the cluster holding most of its direct subclasses.
 
@@ -52,7 +57,7 @@ def place_superclasses(clusters, extends):
     so they follow where their subclasses were placed. A tie goes to the first cluster in
     the list (the larger). Returns the new clusters and the classes moved.
     """
-    where = {n: i for i, members in enumerate(clusters) for n in members}
+    where = membership(clusters)
     below = defaultdict(set)      # superclass -> its direct subclasses
     for sub, sup in extends:
         if sub in where and sup in where:
@@ -64,8 +69,7 @@ def place_superclasses(clusters, extends):
     moved = []
     for sup in sorted(below, key=lambda c: (depth(c), c)):
         votes = Counter(where[s] for s in below[sup])
-        most = max(votes.values())
-        target = min(i for i, v in votes.items() if v == most)
+        target = min(votes, key=lambda i: (-votes[i], i))       # most subclasses; a tie to the larger
         if where[sup] != target:
             where[sup] = target
             moved.append(sup)
@@ -77,19 +81,14 @@ def cluster(nodes, edges, extends, seed=SEED, resolution=RESOLUTION):
     return place_superclasses(groups(leiden(nodes, edges, seed, resolution)), extends)
 
 
-def membership(clusters):
-    """{node: cluster number} from a list of clusters."""
-    return {n: i for i, members in enumerate(clusters) for n in members}
-
-
 def extends_pairs(con):
     """The (subclass, superclass) pairs."""
     return con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'extends'").fetchall()
 
 
 def drop(con, decomp_id):
-    """Delete one decomposition and everything saved for it"""
-    # Children before parents, so the foreign keys allow each delete
+    """Delete one decomposition and everything saved for it."""
+    # Children before parents, so the foreign keys allow each delete.
     con.execute("DELETE FROM decomp_parent WHERE decomp_id = ? OR parent_decomp_id = ?",
                 (decomp_id, decomp_id))
     for table in ("metric_result", "assignment", "cluster", "decomposition"):
@@ -99,24 +98,20 @@ def drop(con, decomp_id):
 def save(con, decomp_id, name, algorithm, params, clusters, labels=None):
     """Replace one decomposition with these clusters (cluster ids '0', '1', ... largest first)."""
     drop(con, decomp_id)
-    con.execute(
-        "INSERT INTO decomposition (decomp_id, name, algorithm, params_json, status) "
-        "VALUES (?, ?, ?, ?, 'saved')",
-        (decomp_id, name, algorithm, json.dumps(params)),
-    )
+    con.execute("INSERT INTO decomposition (decomp_id, name, algorithm, params_json, status) "
+                "VALUES (?, ?, ?, ?, 'saved')", (decomp_id, name, algorithm, json.dumps(params)))
     for i, members in enumerate(clusters):
-        label = labels[i] if labels else None
         con.execute("INSERT INTO cluster (decomp_id, cluster_id, label) VALUES (?, ?, ?)",
-                    (decomp_id, str(i), label))
+                    (decomp_id, str(i), labels[i] if labels else None))
         con.executemany("INSERT INTO assignment (decomp_id, node_id, cluster_id) VALUES (?, ?, ?)",
                         [(decomp_id, n, str(i)) for n in members])
 
 
 def cluster_all(con, run_id):
     """Build both graphs, run Leiden on each, save C0, C1 and C2; return their clusters.
-    
+
     C3 is built from C1 and C2, so it is deleted here; analysis.reconcile builds it again
-    from its moves file. 
+    from its moves file.
     """
     drop(con, "C3")
     con.execute("DELETE FROM annotation WHERE kind = 'c3_move'")
@@ -151,17 +146,7 @@ def cluster_all(con, run_id):
 def main(db_path, run_id):
     con = connect(db_path)
     clusters = cluster_all(con, run_id)
-    rows = con.execute(
-        "SELECT node_id, name, parent_service FROM node WHERE node_type IN ('class', 'entity', 'endpoint')"
-    ).fetchall()
-    names = {n: name for n, name, _ in rows}
-    service = {n: s for n, _, s in rows}
-    repeated = {name for name, k in Counter(names.values()).items() if k > 1}
-
-    def show(n):                  # the short name, with the service when two nodes share it (Vet)
-        name = names[n]
-        return f"{name} ({service[n].removeprefix('service:')})" if name in repeated else name
-
+    name_of = labels(con)
     for decomp_id in clusters:
         name, params = con.execute("SELECT name, params_json FROM decomposition WHERE decomp_id = ?",
                                    (decomp_id,)).fetchone()
@@ -170,10 +155,10 @@ def main(db_path, run_id):
         if "seeds_matching" in params:
             notes.append(f"same as seed {SEED} under {params['seeds_matching']} other seeds")
         if params.get("superclasses_moved"):
-            notes.append("moved: " + ", ".join(show(n) for n in params["superclasses_moved"]))
+            notes.append("moved: " + ", ".join(name_of[n] for n in params["superclasses_moved"]))
         print(f"\n{decomp_id}  {name}: {len(clusters[decomp_id])} clusters. " + "; ".join(notes))
         for i, members in enumerate(clusters[decomp_id]):
-            print(f"  {i:>2}  " + ", ".join(show(n) for n in members))
+            print(f"  {i:>2}  " + ", ".join(name_of[n] for n in members))
 
 
 if __name__ == "__main__":

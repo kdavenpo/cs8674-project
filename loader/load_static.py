@@ -45,6 +45,10 @@ HOOKS = {"ModelAttribute", "InitBinder"}
 FORMATTER = "org.springframework.format.Formatter"
 
 
+EDGE = ("INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
+        "VALUES (?, ?, ?, 'static', ?, ?, ?, ?)")
+
+
 def read_facts(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)["classes"]
@@ -59,6 +63,11 @@ def has(item, names):
     return any(simple(a) in names for a in item["annotations"])
 
 
+def key(m):
+    """A method's name and parameters, which identify it within its class."""
+    return m["name"], tuple(m["parameters"])
+
+
 def is_infrastructure(c):
     """True for an application, configuration or native-hint class (memo 5.2)."""
     return has(c, INFRASTRUCTURE) or NATIVE_HINTS in c["interfaces"]
@@ -70,6 +79,10 @@ def analyzed(facts):
     left_out = {c["name"] for c in facts if is_infrastructure(c)}
     return {c["name"]: c for c in facts
             if c["name"] not in left_out and c["name"].split("$")[0] not in left_out}
+
+
+def entities(classes):
+    return {n for n, c in classes.items() if has(c, {"Entity"})}
 
 
 def load_nodes(con, facts):
@@ -102,50 +115,44 @@ def supertypes(c, classes):
     return [classes[t] for t in direct if t in classes]
 
 
+def ancestors(c, classes):
+    """Every analyzed supertype of c, nearest first, each once."""
+    found, todo = {}, supertypes(c, classes)
+    while todo:
+        s = todo.pop(0)
+        if s["name"] not in found:
+            found[s["name"]] = s
+            todo += supertypes(s, classes)
+    return list(found.values())
+
+
 def inherited(c, classes):
     """The methods c inherits from its analyzed supertypes: {c::name(params): the declaring
     method}. Constructors are not inherited; a method c or a nearer supertype declares hides it."""
-    found, seen = {}, {(m["name"], tuple(m["parameters"])) for m in c["methods"]}
-    todo = supertypes(c, classes)
-    while todo:
-        s = todo.pop(0)
+    found, seen = {}, {key(m) for m in c["methods"]}
+    for s in ancestors(c, classes):
         for m in s["methods"]:
-            key = (m["name"], tuple(m["parameters"]))
-            if m["name"] != "<init>" and key not in seen:
-                seen.add(key)
+            if m["name"] != "<init>" and key(m) not in seen:
+                seen.add(key(m))
                 found[f"{c['name']}::{m['name']}({','.join(m['parameters'])})"] = m
-        todo += supertypes(s, classes)
     return found
 
 
 def declared(cls, name, params, classes):
     """The method a call reaches when it names cls: declared in cls or the nearest analyzed
     supertype that declares it. None when only an unanalyzed type declares it (Spring Data's save)."""
-    todo, seen = [classes[cls]], set()
-    while todo:
-        c = todo.pop(0)
-        if c["name"] in seen:
-            continue
-        seen.add(c["name"])
-        for m in c["methods"]:
-            if m["name"] == name and m["parameters"] == params:
-                return m
-        todo += supertypes(c, classes)
-    return None
+    c = classes[cls]
+    return next((m for s in [c] + ancestors(c, classes) for m in s["methods"]
+                 if key(m) == (name, tuple(params))), None)
 
 
 def implementers(classes):
     """Each analyzed interface mapped to the analyzed classes and interfaces below it."""
     below = defaultdict(set)
     for c in classes.values():
-        todo = list(supertypes(c, classes))
-        while todo:
-            s = todo.pop()
-            if s["kind"] == "interface" and c["name"] not in below[s["name"]]:
+        for s in ancestors(c, classes):
+            if s["kind"] == "interface":
                 below[s["name"]].add(c["name"])
-                todo += supertypes(s, classes)
-            elif s["kind"] != "interface":
-                todo += supertypes(s, classes)
     return below
 
 
@@ -171,7 +178,7 @@ def targets(call, classes, below):
     if classes[receiver]["kind"] == "interface":
         for sub in sorted(below[receiver]):
             for sm in classes[sub]["methods"]:
-                if sm["name"] == name and sm["parameters"] == params and "ACC_ABSTRACT" not in sm["flags"]:
+                if key(sm) == (name, tuple(params)) and "ACC_ABSTRACT" not in sm["flags"]:
                     found.append((sm["id"], "DECISIONS 25: implementation of an interface call"))
     return found
 
@@ -201,10 +208,8 @@ def load_calls(con, facts):
                     for target, rule in targets(call, classes, below):
                         counts[m["id"], target] += 1
                         provenance[m["id"], target] = "bytecode" if rule == "declared" else rule
-    con.executemany(
-        "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
-        "VALUES (?, ?, 'calls', 'static', 'method', 'num_calls', ?, ?)",
-        [(a, b, n, provenance[a, b]) for (a, b), n in counts.items()])
+    con.executemany(EDGE, [(a, b, "calls", "method", "num_calls", n, provenance[a, b])
+                           for (a, b), n in counts.items()])
     return dropped
 
 
@@ -216,31 +221,19 @@ def field_types(f):
 def load_types(con, facts):
     """Add uses (method -> entity), references (entity -> entity) and extends edges."""
     classes = analyzed(facts)
-    entities = {n for n, c in classes.items() if has(c, {"Entity"})}
+    others = {name: entities(classes) - {name} for name in classes}
     rows = []
     for name, c in classes.items():
         # uses: an entity named in a method's code, other than the method's own class.
         for m in c["methods"]:
-            for t in sorted(set(m["types"]) & (entities - {name})):
-                rows.append((m["id"], t, "uses", "method", "present", 1))
-
+            rows += [(m["id"], t, "uses", "method", "present", 1) for t in sorted(set(m["types"]) & others[name])]
         # references: an entity's fields whose type, generics included, names another entity.
-        if name in entities:
-            fields = Counter()
-            for f in c["fields"]:
-                for t in field_types(f) & (entities - {name}):
-                    fields[t] += 1
-            for t, n in sorted(fields.items()):
-                rows.append((name, t, "references", "class", "num_fields", n))
-
+        if has(c, {"Entity"}):
+            fields = Counter(t for f in c["fields"] for t in field_types(f) & others[name])
+            rows += [(name, t, "references", "class", "num_fields", n) for t, n in sorted(fields.items())]
         # extends: a direct superclass or interface that is itself a node.
-        for s in sorted(t["name"] for t in supertypes(c, classes)):
-            rows.append((name, s, "extends", "class", "present", 1))
-
-    con.executemany(
-        "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
-        "VALUES (?, ?, ?, 'static', ?, ?, ?, 'bytecode')",
-        rows)
+        rows += [(name, s, "extends", "class", "present", 1) for s in sorted(t["name"] for t in supertypes(c, classes))]
+    con.executemany(EDGE, [(*row, "bytecode") for row in rows])
 
 
 def top_level_name(values):
@@ -269,10 +262,7 @@ def load_tables(con, facts):
     for table_id in sorted({table_id for _, table_id in rows}):
         con.execute("INSERT INTO node (node_id, node_type, name) VALUES (?, 'table', ?)",
                     (table_id, table_id.removeprefix("table:")))
-    con.executemany(
-        "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
-        "VALUES (?, ?, 'persists', 'static', 'class', 'maps_table', 1, 'bytecode')",
-        rows)
+    con.executemany(EDGE, [(name, table, "persists", "class", "maps_table", 1, "bytecode") for name, table in rows])
 
 
 def cascades(classes, entities):
@@ -284,13 +274,7 @@ def cascades(classes, entities):
 
 def reached(entity, targets):
     """Every entity a write to 'entity' reaches through cascades, not counting itself."""
-    seen, todo = set(), [entity]
-    while todo:
-        for t in targets.get(todo.pop(), ()):
-            if t not in seen:
-                seen.add(t)
-                todo.append(t)
-    return seen - {entity}
+    return set(closure([entity], defaultdict(set, targets))) - {entity}
 
 
 def repositories(classes, entities):
@@ -307,14 +291,13 @@ def repositories(classes, entities):
 def load_persists(con, facts):
     """Add persist_read and persist_write rows from the repositories to the entities."""
     classes = analyzed(facts)
-    entities = {n for n, c in classes.items() if has(c, {"Entity"})}
-    domain = repositories(classes, entities)
+    domain = repositories(classes, entities(classes))
     rows = Counter()        # (source, entity, measure, provenance) -> number of methods or call sites
 
     # Methods declared in a repository read the entities they name.
     for repo in domain:
         for m in classes[repo]["methods"]:
-            for t in sorted(set(m["types"]) & entities):
+            for t in sorted(set(m["types"]) & entities(classes)):
                 rows[m["id"], t, "persist_read", "bytecode"] += 1
 
     # Calls to Spring Data's own methods (memo 5.3): the repository and the entity it serves.
@@ -327,18 +310,14 @@ def load_persists(con, facts):
                     rows[receiver, domain[receiver], measure, "Spring Data call"] += 1
 
     # A write also writes every entity it cascades to (design: Database tables).
-    targets = cascades(classes, entities)
+    targets = cascades(classes, entities(classes))
     for (src, entity, measure, _), n in list(rows.items()):
         if measure == "persist_write":
             for t in sorted(reached(entity, targets)):
                 rows[src, t, "persist_write", "cascade closure"] += n
 
-    for (src, entity, measure, provenance), n in rows.items():
-        unit_level = "class" if src in classes else "method"
-        con.execute(
-            "INSERT INTO edge_fact (src_node, dst_node, edge_type, signal, unit_level, measure, value, provenance) "
-            "VALUES (?, ?, 'persists', 'static', ?, ?, ?, ?)",
-            (src, entity, unit_level, measure, n, provenance))
+    con.executemany(EDGE, [(src, entity, "persists", "class" if src in classes else "method", measure, n, provenance)
+                           for (src, entity, measure, provenance), n in rows.items()])
 
 
 def paths(annotation):

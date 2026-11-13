@@ -7,18 +7,12 @@ pairs with a weight; weights are computed here, never stored (schema note on edg
     static_graph(con)           Filippone et al.'s edge-type weights (memo §3)
     dynamic_graph(con, run_id)  traffic-weighted co-reach (design §7)
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import combinations
 
 # Filippone et al.: the weight of a pair is the sum of the weights of the edge types
 # present between them; how many of each is ignored.
-FILIPPONE = {
-    "persists": 1.0,
-    "calls": 0.8,
-    "uses": 0.6,
-    "references": 0.2,
-    "extends": 0.0,
-}
+FILIPPONE = {"persists": 1.0, "calls": 0.8, "uses": 0.6, "references": 0.2, "extends": 0.0}
 
 
 def controllers(con):
@@ -64,6 +58,16 @@ def owners(con):
     return found
 
 
+def labels(con):
+    """{node: its name as printed}: endpoint and class names, with the service added when two
+    classes share a name: Vet (clinic-core), Vet (vets)."""
+    rows = con.execute("SELECT node_id, node_type, name, parent_service FROM node "
+                       "WHERE node_type IN ('endpoint', 'class', 'entity')").fetchall()
+    shared = {n for n, k in Counter(name for _, t, name, _ in rows if t != "endpoint").items() if k > 1}
+    return {n: f"{name} ({service.removeprefix('service:')})" if t != "endpoint" and name in shared else name
+            for n, t, name, service in rows}
+
+
 def pair(a, b):
     """An undirected pair as a sorted tuple."""
     return (a, b) if a < b else (b, a)
@@ -101,7 +105,8 @@ def static_graph(con, weights=FILIPPONE):
         for a, b in combinations(sorted(classes), 2):
             types[pair(a, b)].add("persists")
 
-    edges = {p: sum(weights[t] for t in present) for p, present in types.items()}
+    # summed in a fixed order, so the weights are the same to the last bit on every run
+    edges = {p: sum(weights[t] for t in sorted(present)) for p, present in types.items()}
     return nodes, {p: w for p, w in edges.items() if w > 0}
 
 

@@ -8,9 +8,9 @@ Prints only; nothing is saved.
 import sys
 
 from analysis.cluster import cluster, extends_pairs, membership
-from analysis.graphs import dynamic_graph, static_graph
-from analysis.metrics import icp, jaccard, sm, sm_parts, split_controllers
-from analysis.runtime import calls_by_endpoint, remote_calls
+from analysis.graphs import dynamic_graph, labels, static_graph
+from analysis.metrics import icp, jaccard, sm_parts, split_controllers
+from analysis.runtime import calls_by_endpoint, remote_calls, weighted
 from loader.db import connect
 
 RESOLUTION = 0.5
@@ -23,26 +23,22 @@ extends = extends_pairs(con)
 load = dict(con.execute("SELECT endpoint, SUM(num_requests) FROM endpoint_load "
                         "WHERE run_id = ? GROUP BY endpoint", (RUN,)))
 calls = calls_by_endpoint(con)
-names = dict(con.execute("SELECT node_id, name FROM node"))
+name_of = labels(con)
 
 found = {}
 for label, graph in (("C1 (built from code structure)", static), ("C2 (built from traffic)", dynamic)):
-    m = membership(cluster(*graph, extends, resolution=resolution)[0])
-    found[label] = m
+    m = found[label] = membership(cluster(*graph, extends, resolution=resolution)[0])
     remote = {e: remote_calls(m, calls.get(e, [])) for e in load}
-    per_request = sum(load[e] * remote[e] for e in load) / sum(load.values())
-    split = [names[c] for c in split_controllers(con, m)] or ["none"]
     print(f"\n{label} at resolution {resolution}: {len(set(m.values()))} services")
-    print(f"  measured against code:     SM {sm(m, static[1]):.3f}   ICP {icp(m, static[1]):.3f}")
-    print(f"  measured against traffic:  SM {sm(m, dynamic[1]):.3f}   ICP {icp(m, dynamic[1]):.3f}")
-    for label2, edges in (("code", static[1]), ("traffic", dynamic[1])):
-        coh, cop = sm_parts(m, edges)
-        print(f"  SM parts, {label2 + ':':<9} cohesion {coh:.3f}   coupling {cop:.3f}")
-    print(f"  remote calls per request {per_request:.2f}   "
+    for scope, edges in (("code", static[1]), ("traffic", dynamic[1])):
+        cohesion, coupling = sm_parts(m, edges)
+        print(f"  measured against {scope + ':':<9} SM {cohesion - coupling:.3f}   ICP {icp(m, edges):.3f}"
+              f"   (cohesion {cohesion:.3f}, coupling {coupling:.3f})")
+    print(f"  remote calls per request {weighted(load, remote):.2f}   "
           f"endpoints with remote calls {sum(1 for n in remote.values() if n)} of {len(load)}   "
-          f"controllers split: {', '.join(split)}")
+          f"controllers split: {', '.join(c.rsplit('.', 1)[-1] for c in split_controllers(con, m)) or 'none'}")
     for k in sorted(set(m.values())):
-        print("   ", ", ".join(names[n] for n in sorted(m) if m[n] == k))
+        print("   ", ", ".join(name_of[n] for n in sorted(m) if m[n] == k))
 
 c1, c2 = found.values()
 print(f"\nJaccard C1-C2 at resolution {resolution}: {jaccard(c1, c2):.3f}")
