@@ -20,7 +20,7 @@ from analysis import service_view as sv
 from analysis.explore import BETTER, Study, goals_served
 from analysis.guidance import suggestions
 from analysis.metrics import jaccard, score_all
-from analysis.reconcile import GUIDANCE, build, read_moves, reconcile, write_moves
+from analysis.reconcile import build, read_moves, reconcile, write_moves
 from analysis.runtime import estimate_all, estimate_latency
 
 DB = "data/project.db"
@@ -138,10 +138,10 @@ def graph(where, key, figure):
     """Show a chart with a Zoom button at its top right. Zoomed in, it fills the page, and the
     button reads Back."""
     zoomed = st.session_state.get("zoom") == key
-    if where.columns([6, 1])[1].button("← Back" if zoomed else "Zoom", key=f"zoom-{key}", use_container_width=True):
+    if where.columns([6, 1])[1].button("← Back" if zoomed else "Zoom", key=f"zoom-{key}", width="stretch"):
         st.session_state.zoom = None if zoomed else key
         st.rerun()
-    where.altair_chart(figure.properties(height=700 if zoomed else 380), use_container_width=True)
+    where.altair_chart(figure.properties(height=700 if zoomed else 380), width="stretch")
 
 
 def scores(study, decomps, start=None):
@@ -359,16 +359,17 @@ if view == "C3":
 
     with own_move:
         st.subheader("Your own move")
-        st.caption("Any node into any service. If it departs from the guidance, say why.")
+        st.caption("Any node into any service, with your reason. It is recorded as departing from the "
+                   "guidance; following a suggestion is what Apply records.")
         with st.form("move", clear_on_submit=True):
             a, b = st.columns(2)
             node = a.selectbox("Move", sorted(study.name_of[n] for n in c3))
             to = b.selectbox("Into service", sorted(service_name, key=lambda s: (len(s), s)) + ["new"],
                              format_func=lambda s: "a new service" if s == "new" else service_name[s])
             reason = st.text_input("Reason")
-            guidance = st.radio("Did it follow the memo's guidance?", GUIDANCE, horizontal=True)
             if st.form_submit_button("Add move"):
-                move = {"node": node, "to": to, "reason": reason.strip(), "guidance": guidance}
+                # a move of your own departs from the guidance: following it is what Apply records
+                move = {"node": node, "to": to, "reason": reason.strip(), "guidance": "departed"}
                 try:
                     build(study.con, moves + [move], start)
                     moves.append(move)
@@ -377,12 +378,12 @@ if view == "C3":
                     st.error(str(e))
         st.subheader(f"Moves ({len(moves)})")
         if moves:
-            st.dataframe(pd.DataFrame(moves), use_container_width=True)
+            st.dataframe(pd.DataFrame(moves), width="stretch")
         undo, save = st.columns(2)
-        if moves and undo.button("Undo last move", use_container_width=True):
+        if moves and undo.button("Undo last move", width="stretch"):
             moves.pop()
             st.rerun()
-        if save.button("Save C3", type="primary", use_container_width=True):
+        if save.button("Save C3", type="primary", width="stretch"):
             MOVES.parent.mkdir(exist_ok=True)
             write_moves(MOVES, moves)
             reconcile(study.con, MOVES, start)
@@ -414,7 +415,7 @@ if view == "Service view":
     service = pick.selectbox("Service", sorted(name, key=lambda s: (len(str(s)), str(s))), format_func=name.get)
     download.download_button("Download build spec", sv.build_spec(study.con, decomp_id, m,
                                                                   " (current moves, not saved)" if d == "C3, current moves" else ""),
-                             file_name=f"build_spec_{decomp_id}.md", mime="text/markdown", use_container_width=True,
+                             file_name=f"build_spec_{decomp_id}.md", mime="text/markdown", width="stretch",
                              help="Every service of this decomposition, with fixed conventions for splitting the "
                                   "code (DECISIONS 46): instructions a developer, or Claude, can follow.")
     short = lambda n: sv.short(n, study.name_of)
@@ -434,7 +435,7 @@ if view == "Service view":
 
     def table(rows, empty):
         if rows:
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
         else:
             st.caption(empty)
 

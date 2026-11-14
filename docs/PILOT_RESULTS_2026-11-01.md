@@ -153,7 +153,28 @@ C0 for comparison: SM 0.089 and ICP 0.015 measured against code; SM 0.219 and IC
 
 ![Resolution sweep](figures/resolution_sweep.jpg)
 
-## 6. Summary of pilot findings (report §15.5)
+## 6. The expert's reconciliation, C3 (RQ3; report §15.5, Table 11)
+
+Made in the app on 2026-11-14 by the author, 11:21–11:35, starting from C1 (the rule's pick). Goals: containing failures and fast responses. Moves: `moves/petclinic_c3.csv`; decisions and reasons, including the declined suggestions: `moves/petclinic_c3_notes.md`.
+
+- **Suggestions:** 8 (21 nodes placed differently by C1 and C2; 13 already placed as the guidance says). Followed 1: the new-visit POST into the owners service (−0.28 remote calls per request). Declined 7: `GET /owners` alone (+0.58) and `OwnerRepository` into the pets service (+0.73) add remote calls; the other five change neither remote calls nor latency.
+- **Own moves (departed), 2:** `GET /` and `GET /oups` into the owners service ("a single endpoint shouldn't be alone"). Both parents leave them alone, so the guidance does not cover them.
+
+| Metric | C0 | C1 | C2 | C3 |
+|---|---|---|---|---|
+| Services | 2 | 6 | 6 | 4 |
+| SM, against code | 0.089 | 0.081 | 0.040 | 0.098 |
+| SM, against traffic | 0.219 | 0.082 | 0.079 | 0.108 |
+| ICP, against code | 0.015 | 0.396 | 0.318 | 0.405 |
+| ICP, against traffic | 0.000 | 0.572 | 0.160 | 0.569 |
+| Remote calls per request | 0.00 | 0.87 | 1.14 | 0.59 |
+| Estimated p95 (ms) | 60.9 | 61.4 | 61.5 | 61.2 |
+| Controllers split | 0 | 0 | 1 (OwnerController) | 1 (VisitController) |
+| Jaccard with C1 / C2 | | | 0.367 / — | 0.719 / 0.356 |
+
+C3's SM gain comes from the two merges: SM averages over services, and a one-endpoint service with no internal links pulls it down. With the followed suggestion alone, SM against code is 0.075 (C1 0.081) and against traffic 0.085; the merges alone give 0.107 and 0.107 and change neither ICP nor remote calls.
+
+## 7. Summary of pilot findings (report §15.6)
 
 The pilot study does not give a clear answer to RQ1. At the resolution fixed in advance (1.0), the Jaccard coefficient between the decompositions built from the code (C1) and from the traffic (C2) is 0.367, just above the 0.35 cut-off, so by the pre-set criterion they are similar. The result is close to the cut-off, it moved with how the static data was extracted (0.315 before constructor calls were counted), and C1 and C2 differ clearly only at finer resolutions, where C2 fragments. The starting system outperforms both C1 and C2 on the evaluation metrics; however, comparing its two services with the six of C1 and C2 is not like-for-like. Further, the metrics measure the costs of a split rather than its benefits, such as scaling, deploying or owning each service independently, which this study does not measure. Comparing C1 with C2, C1 is more cohesive whereas the coupling results are mixed: C2 cuts fewer links but makes more remote calls per request, because it isolates a busy endpoint.
 

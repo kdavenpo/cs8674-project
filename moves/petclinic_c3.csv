@@ -1,0 +1,4 @@
+node,to,reason,guidance
+POST /owners/{ownerId}/pets/{petId}/visits/new,0,Guidance 1. keep writes local (C2 keeps its write path in one service),followed
+GET /,0,Single endpoint shouldn't be alone,departed
+GET /oups,0,Single endpoint shouldn't be alone,departed
