@@ -3,9 +3,9 @@ from pathlib import Path
 import pytest
 
 from analysis.cluster import cluster_all
-from analysis.graphs import graph_nodes
+from analysis.graphs import data_objects, graph_nodes, methods, stays_local
 from analysis.metrics import saved
-from analysis.service_view import api, clients, crossing_calls, data, members, short
+from analysis.service_view import api, build_spec, clients, crossing_calls, data, members, needed_classes, short
 from loader.db import connect 
 from loader.load_dynamic import load_run
 from loader.load_static import (
@@ -75,3 +75,19 @@ def test_the_runtime_estimates_remote_calls_appear_in_the_service_view(db):
         assert counted and counted <= {(a, b) for a, b, *_ in crossing_calls(db, m)}   
 
         
+
+def test_calls_to_data_objects_stay_local(db):
+    # an entity's method (Pet.isNew) never crosses services, whatever the boundaries (DECISIONS 45)
+    parent, data = methods(db), data_objects(db)
+    assert P + "owner.Pet" in data and P + "model.BaseEntity" in data
+    assert stays_local(P + "owner.Pet::isNew()", parent, data)
+    assert not stays_local(P + "owner.OwnerRepository::findPetTypes()", parent, data)
+
+
+def test_build_spec_lists_every_service_and_the_shared_library(db):
+    membership = saved(db, "C1")
+    spec = build_spec(db, "C1", membership)
+    assert spec.count("\n## service ") == len(set(membership.values()))
+    shared = needed_classes(db, membership)
+    assert P + "owner.Pet" in shared and P + "model.NamedEntity" in shared    # a shared class's superclass too
+    assert "Pet.isNew()" not in spec

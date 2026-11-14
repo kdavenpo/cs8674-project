@@ -410,7 +410,13 @@ if view == "Service view":
         m = study.saved(d)
     decomp_id = "C3" if d.startswith("C3") else d
     name = {s: sv.service_name(study.con, decomp_id, s, m, study.name_of) for s in set(m.values())}
-    service = st.selectbox("Service", sorted(name, key=lambda s: (len(str(s)), str(s))), format_func=name.get)
+    pick, download = st.columns([3, 1])
+    service = pick.selectbox("Service", sorted(name, key=lambda s: (len(str(s)), str(s))), format_func=name.get)
+    download.download_button("Download build spec", sv.build_spec(study.con, decomp_id, m,
+                                                                  " (current moves, not saved)" if d == "C3, current moves" else ""),
+                             file_name=f"build_spec_{decomp_id}.md", mime="text/markdown", use_container_width=True,
+                             help="Every service of this decomposition, with fixed conventions for splitting the "
+                                  "code (DECISIONS 46): instructions a developer, or Claude, can follow.")
     short = lambda n: sv.short(n, study.name_of)
 
     endpoints, classes = sv.members(study.con, m, service)

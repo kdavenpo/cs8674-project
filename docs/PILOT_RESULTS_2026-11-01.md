@@ -102,40 +102,40 @@ Cohesion minus coupling gives SM in every cell, to rounding.
 
 ## 4. Runtime estimate (step 1d; report §15.4, Table 10)
 
-For each endpoint, the calls a request can make that would cross a service boundary (DECISIONS 32), weighted by each endpoint's share of the traffic: remote calls per request = Σ n_e · r_e / Σ n_e, where n_e is the number of requests to endpoint e and r_e its remote calls.
+For each endpoint, the calls a request can make that would cross a service boundary (DECISIONS 32), weighted by each endpoint's share of the traffic: remote calls per request = Σ n_e · r_e / Σ n_e, where n_e is the number of requests to endpoint e and r_e its remote calls. Calls to a data object's method (an entity or a class it extends) and constructor calls are not counted (DECISIONS 45; re-run 2026-11-14).
 
 | Decomposition | Remote calls per request | Endpoints with remote calls | Estimated p95, traffic-weighted average (ms) | Largest contributors (remote calls; contribution to the per-request total) |
 |---|---|---|---|---|
 | C0 | 0.00 | 0 of 16 | 60.9 | — |
-| C1 | 2.59 | 6 of 16 | 62.2 | `POST …/visits/new` (9; 0.83), `POST …/pets/new` (12; 0.78), `POST …/pets/:petId/edit` (13; 0.61) |
-| C2 | 3.37 | 5 of 16 | 62.5 | `GET /owners` (8; 1.56), `POST …/pets/:petId/edit` (19; 0.89), `POST …/pets/new` (11; 0.71) |
+| C1 | 0.87 | 6 of 16 | 61.4 | `POST …/visits/new` (3; 0.28), `POST …/pets/new` (4; 0.26), `POST …/pets/:petId/edit` (4; 0.19) |
+| C2 | 1.14 | 5 of 16 | 61.5 | `GET /owners` (3; 0.58), `POST …/pets/new` (4; 0.26), `POST …/pets/:petId/edit` (4; 0.19) |
 
-Although the structural metrics show C2 with lower coupling than C1, C2 makes about 30% more remote calls per request. The difference comes mainly from one endpoint: C2 places `GET /owners` in a service of its own, and because it is the second-busiest endpoint (572 requests), its eight remote calls make up 46% (1.56 of 3.37) of C2's total. It is also the slowest endpoint (p95 156 ms, modification B's N + 1 read).
+Although the structural metrics show C2 with lower coupling than C1, C2 makes about 30% more remote calls per request. The difference comes mainly from one endpoint: C2 places `GET /owners` in a service of its own, and because it is the second-busiest endpoint (572 requests), its three remote calls make up half (0.58 of 1.14) of C2's total. Every remaining remote call, in both decompositions, is a call to `OwnerRepository`. (Before DECISIONS 45, C1 2.59 and C2 3.37: about two-thirds of the calls counted were calls to entity methods.) It is also the slowest endpoint (p95 156 ms, modification B's N + 1 read).
 
-For each endpoint, the estimate adds its remote calls times the cost of one remote call to its measured p95; the figure for a decomposition is the average of these per-endpoint estimates, weighted by each endpoint's share of the traffic (DECISIONS 40). C0 adds no remote calls, so its estimate is the measured baseline, 60.9 ms. One remote call, measured as the median of 2,000 calls over localhost to an endpoint that does no work, costs 0.473 ms (`data/dynamic/2026-11-08-remote-call`), so C1's 2.59 remote calls per request add 1.2 ms (62.2 ms) and C2's 3.37 add 1.6 ms (62.5 ms). On one machine, a remote call costs little next to the endpoints' own latency; the deployed C3 of Cargo Tracking, with its services in separate containers, tests whether that holds.
+For each endpoint, the estimate adds its remote calls times the cost of one remote call to its measured p95; the figure for a decomposition is the average of these per-endpoint estimates, weighted by each endpoint's share of the traffic (DECISIONS 40). C0 adds no remote calls, so its estimate is the measured baseline, 60.9 ms. One remote call, measured as the median of 2,000 calls over localhost to an endpoint that does no work, costs 0.473 ms (`data/dynamic/2026-11-08-remote-call`), so C1's 0.87 remote calls per request add about 0.4 ms (61.4 ms) and C2's 1.14 add about 0.5 ms (61.5 ms). On one machine, a remote call costs little next to the endpoints' own latency; the deployed C3 of Cargo Tracking, with its services in separate containers, tests whether that holds.
 
 The count of remote calls has three limits: a call inside a loop counts once (modification B's N + 1 read adds no remote calls); every call a request can reach is counted, whether or not its branch runs; and calls are assumed to run one after another.
 
-Per endpoint (run `2026-10-25-run1`; not in the report):
+Per endpoint (run `2026-10-25-run1`, re-run 2026-11-14 with DECISIONS 45; not in the report):
 
 | Endpoint | Requests | p50 ms | p95 ms | Remote calls C0 | C1 | C2 |
 |---|---|---|---|---|---|---|
 | `GET /` | 118 | 3.5 | 7.4 | 0 | 0 | 0 |
 | `GET /oups` | 36 | 5.7 | 14.2 | 0 | 0 | 0 |
-| `GET /owners` | 572 | 69.4 | 156.3 | 0 | 0 | 8 |
+| `GET /owners` | 572 | 69.4 | 156.3 | 0 | 0 | 3 |
 | `GET /owners/find` | 114 | 6.1 | 11.8 | 0 | 0 | 0 |
 | `GET /owners/new` | 65 | 4.8 | 9.3 | 0 | 0 | 0 |
 | `GET /owners/{ownerId}` | 575 | 25.3 | 51.4 | 0 | 0 | 0 |
 | `GET /owners/{ownerId}/edit` | 66 | 18.2 | 31.3 | 0 | 0 | 0 |
-| `GET /owners/{ownerId}/pets/new` | 49 | 22.7 | 40.1 | 0 | 8 | 7 |
-| `GET /owners/{ownerId}/pets/{petId}/edit` | 55 | 28.5 | 49.7 | 0 | 6 | 5 |
-| `GET /owners/{ownerId}/pets/{petId}/visits/new` | 63 | 17.1 | 27.2 | 0 | 6 | 0 |
+| `GET /owners/{ownerId}/pets/new` | 49 | 22.7 | 40.1 | 0 | 3 | 3 |
+| `GET /owners/{ownerId}/pets/{petId}/edit` | 55 | 28.5 | 49.7 | 0 | 3 | 3 |
+| `GET /owners/{ownerId}/pets/{petId}/visits/new` | 63 | 17.1 | 27.2 | 0 | 2 | 0 |
 | `GET /vets` | 298 | 3.5 | 6.7 | 0 | 0 | 0 |
 | `POST /owners/new` | 204 | 16.9 | 26.2 | 0 | 0 | 0 |
 | `POST /owners/{ownerId}/edit` | 122 | 22.5 | 41.8 | 0 | 0 | 0 |
-| `POST /owners/{ownerId}/pets/new` | 190 | 34.7 | 63.7 | 0 | 12 | 11 |
-| `POST /owners/{ownerId}/pets/{petId}/edit` | 137 | 33.1 | 61.0 | 0 | 13 | 19 |
-| `POST /owners/{ownerId}/pets/{petId}/visits/new` | 272 | 34.9 | 55.9 | 0 | 9 | 0 |
+| `POST /owners/{ownerId}/pets/new` | 190 | 34.7 | 63.7 | 0 | 4 | 4 |
+| `POST /owners/{ownerId}/pets/{petId}/edit` | 137 | 33.1 | 61.0 | 0 | 4 | 4 |
+| `POST /owners/{ownerId}/pets/{petId}/visits/new` | 272 | 34.9 | 55.9 | 0 | 3 | 0 |
 
 ## 5. Resolution sweep (report §15.2 and Figure A1)
 
@@ -143,13 +143,13 @@ Leiden at each resolution on both graphs, scored the same way (`python -m scratc
 
 | Resolution | C1 services | C2 services | Jaccard C1–C2 | SM vs code, C1 / C2 | SM vs traffic, C1 / C2 | ICP vs code, C1 / C2 | ICP vs traffic, C1 / C2 | Remote calls per request, C1 / C2 |
 |---|---|---|---|---|---|---|---|---|
-| 0.5 | 4 | 4 | 0.678 | 0.038 / 0.048 | 0.037 / 0.112 | 0.176 / 0.015 | 0.313 / 0.000 | 0.64 / 0.00 |
-| 0.75 | 5 | 5 | 0.372 | 0.051 / 0.049 | 0.035 / 0.101 | 0.381 / 0.286 | 0.572 / 0.098 | 2.59 / 1.81 |
-| **1.0** | 6 | 6 | **0.367** | 0.081 / 0.040 | 0.082 / 0.079 | 0.396 / 0.318 | 0.572 / 0.160 | 2.59 / 3.37 |
-| 1.5 | 7 | 13 | 0.242 | 0.094 / −0.033 | 0.096 / −0.037 | 0.515 / 0.884 | 0.646 / 0.826 | 3.87 / 6.49 |
-| 2.0 | 8 | 18 | 0.210 | 0.075 / −0.040 | 0.081 / −0.037 | 0.548 / 0.905 | 0.669 / 0.825 | 4.20 / 6.51 |
+| 0.5 | 4 | 4 | 0.678 | 0.038 / 0.048 | 0.037 / 0.112 | 0.176 / 0.015 | 0.313 / 0.000 | 0.32 / 0.00 |
+| 0.75 | 5 | 5 | 0.372 | 0.051 / 0.049 | 0.035 / 0.101 | 0.381 / 0.286 | 0.572 / 0.098 | 0.87 / 0.55 |
+| **1.0** | 6 | 6 | **0.367** | 0.081 / 0.040 | 0.082 / 0.079 | 0.396 / 0.318 | 0.572 / 0.160 | 0.87 / 1.14 |
+| 1.5 | 7 | 13 | 0.242 | 0.094 / −0.033 | 0.096 / −0.037 | 0.515 / 0.884 | 0.646 / 0.826 | 2.15 / 2.15 |
+| 2.0 | 8 | 18 | 0.210 | 0.075 / −0.040 | 0.081 / −0.037 | 0.548 / 0.905 | 0.669 / 0.825 | 2.15 / 2.15 |
 
-C0 for comparison: SM 0.089 and ICP 0.015 measured against code; SM 0.219 and ICP 0.000 measured against traffic; no remote calls. At 0.5, C2 is C0's two services with `GET /` and `GET /oups` each on its own, while C1 joins the visit endpoints, Visit and clinic-core's Vet to the vets service, which shares the vets table with clinic-core's Vet. At 1.5 and above, C2 fragments (13–18 services) and its SM turns negative: its coupling rises and its cohesion falls (at 1.5, coupling 0.056 against code and 0.081 against traffic; cohesion 0.023 against code). C1 splits PetController only at 2.0. The SM terms at every resolution are printed by the sweep script.
+C0 for comparison: SM 0.089 and ICP 0.015 measured against code; SM 0.219 and ICP 0.000 measured against traffic; no remote calls. At 0.5, C2 is C0's two services with `GET /` and `GET /oups` each on its own, while C1 joins the visit endpoints, Visit and clinic-core's Vet to the vets service, which shares the vets table with clinic-core's Vet. At 1.5 and above, C2 fragments (13–18 services) and its SM turns negative: its coupling rises and its cohesion falls (at 1.5, coupling 0.056 against code and 0.081 against traffic; cohesion 0.023 against code). C1 splits PetController only at 2.0. Remote calls level off at 2.15 for both from 1.5: once `OwnerRepository` is in a service of its own, every call to it is remote, and those are the only remote calls left (DECISIONS 45). The SM terms at every resolution are printed by the sweep script.
 
 ![Resolution sweep](figures/resolution_sweep.jpg)
 

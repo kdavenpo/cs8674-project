@@ -9,6 +9,9 @@ For each endpoint, the estimate adds its remote calls times the cost of one remo
 measured p95; the figure for a decomposition is the average of these per-endpoint estimates,
 weighted by each endpoint’s share of the traffic.
 
+Calls to a data object's method (an entity or a class it extends) and constructor calls stay
+in-process whatever the boundaries, so they are never remote (DECISIONS 45).
+
 Limits: a call counts once however often it runs (a loop is one call); every call the
 request can reach is counted, whichever branch it takes (threats 12a, 13a); and calls are
 assumed to run one after another, as they do in PetClinic (threat 19a).
@@ -19,7 +22,7 @@ import json
 import sys
 from collections import defaultdict
 
-from analysis.graphs import controllers, methods
+from analysis.graphs import controllers, data_objects, methods, stays_local
 from analysis.metrics import present, save_results, saved
 from loader.db import connect
 
@@ -29,15 +32,18 @@ def calls_by_endpoint(con):
 
     A call counts for an endpoint when its calling method is in the endpoint's reach
     (DECISIONS 11). Each end is turned into a graph node: a controller's method stands for
-    the endpoint itself, any other method for its class.
+    the endpoint itself, any other method for its class. A call that stays in-process whatever
+    the boundaries (a data object's method, a constructor) is left out (DECISIONS 45).
     """
     parent = methods(con)
     split = controllers(con)
+    data = data_objects(con)
     reach = defaultdict(set)      # endpoint -> the methods its request can run
     for endpoint, method in con.execute(
             "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method'"):
         reach[endpoint].add(method)
-    calls = con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'calls'").fetchall()
+    calls = [(a, b) for a, b in con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'calls'")
+             if not stays_local(b, parent, data)]
 
     def node(x, endpoint):
         c = parent.get(x, x)

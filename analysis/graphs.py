@@ -29,6 +29,26 @@ def methods(con):
     return dict(con.execute("SELECT node_id, parent_class FROM node WHERE node_type = 'method'"))
 
 
+def data_objects(con):
+    """The entities and the classes they extend. They are data that travels with a request
+    (in a deployed split, a shared library), so a call to one of their methods stays in-process
+    whatever the boundaries (DECISIONS 45)."""
+    found = {n for n, in con.execute("SELECT node_id FROM node WHERE node_type = 'entity'")}
+    extends = con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'extends'").fetchall()
+    while new := {dst for src, dst in extends if src in found} - found:
+        found |= new
+    return found
+
+
+def stays_local(callee, parent, data):
+    """True for a call that never crosses services: to a data object's method, or to a
+    constructor (creating an object needs its class, not a call; DECISIONS 45). parent is
+    methods(con), data is data_objects(con); a callee recorded as a class (an inherited method,
+    DECISIONS 3) is judged by that class."""
+    cls = parent.get(callee, callee)
+    return cls in data or callee.partition("::")[2].split("(")[0] == cls
+
+
 def graph_nodes(con):
     """Every endpoint and every analyzed class except the controllers, sorted."""
     split = controllers(con)
