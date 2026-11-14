@@ -371,6 +371,8 @@ if view == "C3":
                 # a move of your own departs from the guidance: following it is what Apply records
                 move = {"node": node, "to": to, "reason": reason.strip(), "guidance": "departed"}
                 try:
+                    if not move["reason"]:
+                        raise ValueError("give a reason for the move (memo §1 rule 4)")
                     build(study.con, moves + [move], start)
                     moves.append(move)
                     st.rerun()
