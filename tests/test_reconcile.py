@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import pytest
 
@@ -105,6 +106,13 @@ def test_c3_is_scored_and_estimated(db, built):
     assert "C3" in decomps and {m for d, m, _, _ in rows if d == "C3"} >= {"SM", "ICP", "jaccard_C1", "jaccard_C2"}
     per_endpoint, per_request = estimate_all(db, RUN.name)
     assert set(per_request) == {"C0", "C1", "C2", "C3"}
+
+def test_c3_can_start_from_the_other_parent(db, built, tmp_path):
+    path = tmp_path / "moves.csv"
+    path.write_text("node,to,reason,guidance\n", encoding="utf-8")
+    assert reconcile(db, path, "C2")[0] == "C2"
+    params = json.loads(db.execute("SELECT params_json FROM decomposition WHERE decomp_id = 'C3'").fetchone()[0])
+    assert (params["starting_parent"], params["rule_picks"]) == ("C2", "C1")
 
 def test_clustering_again_drops_c3(db, built):
     cluster_all(db, RUN.name)

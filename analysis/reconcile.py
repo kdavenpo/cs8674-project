@@ -2,7 +2,8 @@
 
 C3 starts as a copy of the starting parent: the one of C1 and C2 with the higher SM, averaged
 over its two scores, measured against the code and against the traffic; a tie goes to C1
-(DECISIONS 39). Each move then puts one node, an endpoint or a class, into another service
+(DECISIONS 39). The expert may start from the other parent instead (DECISIONS 43); the
+parameters record which was used and which the rule picks. Each move then puts one node, an endpoint or a class, into another service
 (DECISIONS 17); nothing is re-clustered. After the moves, a service with no endpoint merges into
 the service that persists its classes most, and a service of one class is flagged as an outlier
 (memo §1 rule 5). C3 is saved as a child of both parents, and every move is recorded.
@@ -14,14 +15,15 @@ The moves file is a CSV with one row per move, applied in order:
 
   node      the node to move: an endpoint ("GET /owners"), a class ("PetValidator"), or a class
             whose name two services share, with its service ("Vet (vets)")
-  to        a node already in the destination service, or "new" for a service of its own
+  to        the destination: a service id of the starting parent ("2", or "new-1" for one an
+            earlier move made), a node already in that service, or "new" for a service of its own
   reason    why (memo §1 rule 4)
   guidance  "followed" or "departed": whether the move follows the memo's guidance
 
 Run after analysis.metrics, which scores the parents; run metrics and runtime again afterwards
 to score C3.
 
-Usage: python -m analysis.reconcile data/project.db moves/petclinic_c3.csv
+Usage: python -m analysis.reconcile data/project.db moves/petclinic_c3.csv [C1|C2]
 """
 import csv
 import json
@@ -40,18 +42,34 @@ GUIDANCE = ("followed", "departed")
 def starting_parent(sm):
     """The parent C3 starts from, and each parent's average SM. sm {(decomp_id, scope): SM}."""
     average = {d: (sm[d, "static"] + sm[d, "dynamic"]) / 2 for d in PARENTS}
-    return ("C2" if average["C2"] > average["C1"] else "C1"), average
+    return starting_parent_of(average), average
+
+
+def starting_parent_of(average):
+    """The parent the rule picks from each parent's average SM."""
+    return "C2" if average["C2"] > average["C1"] else "C1"
 
 
 def read_moves(path):
     with open(path, encoding="utf-8", newline="") as f:
-        moves = [{k: (v or "").strip() for k, v in row.items()} for row in csv.DictReader(f)]
-    for i, m in enumerate(moves, start=2):      # line 1 is the header
+        return check_moves([{k: (v or "").strip() for k, v in row.items()} for row in csv.DictReader(f)])
+
+
+def write_moves(path, moves):
+    with open(path, "w", encoding="utf-8", newline="") as f: 
+        w = csv.DictWriter(f, fieldnames=["node", "to", "reason", "guidance"])
+        w.writeheader()
+        w.writerows(moves)
+
+
+def check_moves(moves):
+    """Every move needs a reason, and says whether it followed the guidance (memo §1 rule 4).""" 
+    for i, m in enumerate(moves, start=2):      # line 1 of the file is the header 
         if m["guidance"] not in GUIDANCE:
             raise ValueError(f"line {i}: guidance must be 'followed' or 'departed', not {m['guidance']!r}")
         if not m["reason"]:
-            raise ValueError(f"line {i}: every move needs a reason (memo §1 rule 4)")
-    return moves
+            raise ValueError(f"line {i}: every move needs a reason (memo §1 rule 4)")   
+    return moves 
 
 
 def apply_moves(membership, moves, node_of):
@@ -60,16 +78,20 @@ def apply_moves(membership, moves, node_of):
     membership = dict(membership)
     log = []
     for m in moves:
-        for key in ("node", "to"):
-            if m[key] != "new" and m[key] not in node_of:
-                raise ValueError(f"unknown node {m[key]!r}")
-        node = node_of[m["node"]]
-        if node not in membership:
+        if m["node"] not in node_of or node_of[m["node"]] not in membership:
             raise ValueError(f"{m['node']!r} is not a graph node (controllers are split into endpoints)")
+        node = node_of[m["node"]]
         before = membership[node]
-        after = f"new-{len(log) + 1}" if m["to"] == "new" else membership[node_of[m["to"]]]
+        if m["to"] == "new":
+            after = f"new-{len(log) + 1}"
+        elif m["to"] in set(membership.values()):
+            after = m["to"]
+        elif m["to"] in node_of:
+            after = membership[node_of[m["to"]]]
+        else:
+            raise ValueError(f"unknown service or node {m['to']!r}")
         if after == before:
-            raise ValueError(f"{m['node']!r} is already in the service of {m['to']!r}")
+            raise ValueError(f"{m['node']!r} is already in service {after}")
         membership[node] = after
         log.append((node, before, after, m))
     return membership, log
@@ -134,23 +156,32 @@ def graph_persists(con, known):
             if parent.get(src, src) in known]
 
 
-def reconcile(con, moves_path):
-    """Build and save C3; return a report of what was done."""
+def build(con, moves, start=None):
+    """C3 from the moves, without saving it: (starting parent, average SM, C3 {node: service},
+    log, merged, flagged). start overrides the starting parent the rule picks. The app uses
+    this to show C3 after each move."""
     sm = {(d, s): v for d, s, v in con.execute(
         "SELECT decomp_id, scope, value FROM metric_result WHERE metric = 'SM' AND decomp_id IN ('C1', 'C2')")}
     if len(sm) != 4:
         raise ValueError("score C1 and C2 first: python -m analysis.metrics <db> <run_id>")
-    start, average = starting_parent(sm)
+    rule, average = starting_parent(sm)
+    start = start or rule
+    if start not in PARENTS:
+        raise ValueError(f"the starting parent is C1 or C2, not {start}")
     parents = {d: saved(con, d) for d in PARENTS}
     node_type = dict(con.execute("SELECT node_id, node_type FROM node"))
     endpoints = {n for n in parents[start] if node_type[n] == "endpoint"}
-
-    moves = read_moves(moves_path)
-    c3, log = apply_moves(parents[start], moves, {k: n for n, k in labels(con).items()})
+    c3, log = apply_moves(parents[start], check_moves(moves), {k: n for n, k in labels(con).items()})
     c3, merged, flagged = clean_up(c3, endpoints, graph_persists(con, set(c3)), node_type)
+    return start, average, c3, log, merged, flagged
 
+
+def reconcile(con, moves_path, start=None):
+    """Build and save C3 (from start, if given, else the parent the rule picks); return a report."""
+    start, average, c3, log, merged, flagged = build(con, read_moves(moves_path), start)
+    parents = {d: saved(con, d) for d in PARENTS}
     clusters = groups(c3)
-    params = {"starting_parent": start, "average_SM": average, "moves_file": str(moves_path),
+    params = {"starting_parent": start, "rule_picks": starting_parent_of(average), "average_SM": average, "moves_file": str(moves_path),
               "moves": len(log), "merged": merged, "flagged": flagged}
     # Rebuild C3 from scratch: its parents, clusters, assignment and move records.
     con.execute("DELETE FROM annotation WHERE kind = 'c3_move'")
@@ -171,10 +202,11 @@ def reconcile(con, moves_path):
     return start, average, report, merged, flagged, clusters
 
 
-def main(db_path, moves_path):
+def main(db_path, moves_path, start=None):
     con = connect(db_path)
-    start, average, report, merged, flagged, clusters = reconcile(con, moves_path)
-    print(f"\nStarting parent: {start} (average SM: C1 {average['C1']:.3f}, C2 {average['C2']:.3f})")
+    start, average, report, merged, flagged, clusters = reconcile(con, moves_path, start)
+    print(f"\nStarting parent: {start} (average SM: C1 {average['C1']:.3f}, C2 {average['C2']:.3f}; "
+          f"the rule picks {starting_parent_of(average)})")
     print(f"Moves: {len(report)} ({sum(g == 'followed' for _, _, g, _ in report)} followed the guidance, "
           f"{sum(g == 'departed' for _, _, g, _ in report)} departed from it)")
     for node, to, guidance, agree in report:
@@ -192,4 +224,4 @@ def main(db_path, moves_path):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])
