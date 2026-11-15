@@ -28,8 +28,8 @@ Clones live in `C:\Users\katie\Projects\third-party\`, outside this repo.
 |---|---|
 | `kdavenpo/spring-petclinic` (fork) | branch `subject-system`, Spring Boot 3.4.2, based on `4a021e4ccf7a48c8d1b5a68485418a49e1fed606`; modifications A and B committed here; frozen at tag `freeze-2026-10-18` (`6291cdc`) |
 | `kdavenpo/spring-petclinic-microservices` (fork) | based on `v3.4.1` = `f9fd559361f11b79e622ee0c0c660f42980a36ac`; source of the `vets` service only; frozen at tag `freeze-2026-10-18` (`eef2dd4`) |
-| `khaledsellami/decomp-java-analysis-service` | `main` at `8a433f13e509fb9fdd52f30d5ec459b34c414979` (2025-05-20), unmodified |
-| `kdavenpo/decomp-parsing-service` (fork) | branch `fix-output-path` at `559570f9cee662264bab51470e49a54a1a7f8ae4`: one-line fix on upstream `main` at `84318d712dcafa96fe40cc29bb025441fc5da2d5` (see below) |
+| `khaledsellami/decomp-java-analysis-service` | `main` at `8a433f13e509fb9fdd52f30d5ec459b34c414979` (2025-05-20), unmodified; first pilot run only, replaced 2026-11-07 (local clone removed) |
+| `kdavenpo/decomp-parsing-service` (fork) | branch `fix-output-path` at `559570f9cee662264bab51470e49a54a1a7f8ae4`: one-line fix on upstream `main` at `84318d712dcafa96fe40cc29bb025441fc5da2d5` (see below); first pilot run only, replaced 2026-11-07 (local clone removed; the fork stays on GitHub as the cited source) |
 
 **Why the monolith is pinned to Boot 3.4.2, not HEAD.** Monolith HEAD is on Spring Boot 4.1.0, while the microservices repo's latest release is 3.4.1. Different Boot majors bring different Hibernate majors, and two services on two Hibernate generations writing one shared schema can disagree about naming and type mapping, which is exactly where modification A (`Visit → Vet`) would surface. 3.4.2 is the closest the monolith offers. `vets` is not upgraded, because the published microservices split is the reference.
 
@@ -45,6 +45,8 @@ GitHub forks do not carry tags: `git remote add upstream <url>` then `git fetch 
 - **Line endings.** `.gitattributes` (`* text=auto`) stores text files with LF whatever the editor saves.
 
 ## How the frozen static data was produced (2026-10-18)
+
+*Superseded 2026-11-07:* the bytecode extractor (`loader/extract_bytecode.py`) replaced the analyzer and the parsing service for both systems (DECISIONS 25, 38); it reproduced this data exactly before constructor calls were counted. The steps below are kept as the record of the first pilot run; the output stays in `data/static/2026-10-18`, and the two local clones and their output folders (`analysis-out`, `parsing-out`) were removed on 2026-11-15.
 
 `data/static/2026-10-18` is the analyzer's output on the frozen code. To reproduce it:
 
