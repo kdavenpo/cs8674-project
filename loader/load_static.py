@@ -304,7 +304,7 @@ def load_persists(con, facts):
     # A save... or delete... writes; anything else reads.
     for c in classes.values():
         for m in c["methods"]:
-            for receiver, name, params, _ in m["calls"]:
+            for receiver, name, params, *_ in m["calls"]:
                 if receiver in domain and declared(receiver, name, params, classes) is None:
                     measure = "persist_write" if WRITE_CALL.match(name) else "persist_read"
                     rows[receiver, domain[receiver], measure, "Spring Data call"] += 1

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from loader.extract_bytecode import extract, parameters, read_class
 
 # A small javap -v -p listing in the shape javac 17 and javap print it: an annotated field with a
@@ -120,12 +122,62 @@ def test_methods_bridge_and_lambdas_left_out():
 def test_lambda_body_and_method_reference_count_for_the_handler():
     m = shop()["methods"][1]
     assert m["annotations"][0]["values"] == 'value=["/items"]'
-    assert m["calls"] == [["a.b.Shop", "count", [], "invokevirtual"],
-                          ["a.b.Item", "getName", [], "invokevirtual"],
-                          ["a.b.Item", "<init>", [], "invokespecial"]]
+    assert [c[:4] for c in m["calls"]] == [["a.b.Shop", "count", [], "invokevirtual"],
+                                           ["a.b.Item", "getName", [], "invokevirtual"],
+                                           ["a.b.Item", "<init>", [], "invokespecial"]]
     assert "a.b.Item" in m["types"] and "java.math.BigDecimal" in m["types"]
 
 def test_extract_reads_one_file_per_service(tmp_path):
     (tmp_path / "shop-service.javap-v.txt").write_text("\ufeff" + LISTING, encoding="utf-8")
     facts = extract(tmp_path)
     assert [(c["name"], c["service"]) for c in facts["classes"]] == [("a.b.Shop", "shop-service")]
+
+
+# The spring-patterns fixture: two small services compiled with javac 21 (tests/fixtures/spring-patterns).
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "spring-patterns"
+
+
+def fixture_method(cls, name):
+    facts = extract(FIXTURE)
+    c = next(c for c in facts["classes"] if c["name"] == cls)
+    return next(m for m in c["methods"] if m["name"] == name)
+
+
+def calls_to(m, name):
+    return [c[4] for c in m["calls"] if c[1] == name]
+
+
+def test_call_arguments_name_their_sources():
+    # a constant, a parameter, a field read through a local variable, a string built at runtime
+    assert calls_to(fixture_method("demo.orders.OrderEvents", "audited"), "convertAndSend") == \
+        [[["const", "AuditQueue"], ["param", 0]]]
+    assert calls_to(fixture_method("demo.orders.OrderEvents", "placed"), "send") == \
+        [[["field", "demo.orders.OrderEvents", "ordersQueue"], ["dynamic", "apply"]]]
+    assert calls_to(fixture_method("demo.orders.OrderEvents", "regional"), "convertAndSend") == \
+        [[["dynamic", "makeConcatWithConstants"], ["param", 1]]]
+
+
+def test_new_objects_and_constants_inside_a_lambda_count_for_the_method():
+    m = fixture_method("demo.orders.MessagingConfig", "ordersConsumer")
+    assert calls_to(m, "createConsumer") == [[["param", 1]]]
+    assert calls_to(m, "setMessageListener") == [[["new", "demo.orders.OrdersListener"]]]
+    status = fixture_method("demo.orders.PaymentsClient", "status")
+    assert calls_to(status, "path") == [[["const", "/payments/status"]]]
+    assert calls_to(status, "queryParam") == [[["const", "id"], None]]   # the lambda's own parameter
+
+
+def test_a_constructor_records_the_fields_it_sets():
+    m = fixture_method("demo.orders.OrderEvents", "<init>")
+    assert ["demo.orders.OrderEvents", "ordersQueue", ["param", 2]] in m["stores"]
+
+
+def test_parameter_annotations():
+    m = fixture_method("demo.orders.MessagingConfig", "orderEvents")
+    qualifiers = [[a["values"] for a in p] for p in m["parameter_annotations"]]
+    assert qualifiers == [[], [], ['value="ordersQueue"'], ['value="unusedQueue"']]
+
+
+def test_enums_and_records_are_read():
+    # an enum's static initializer and its values() call on an array type
+    assert fixture_method("demo.orders.Status", "<clinit>")["id"] == "demo.orders.Status::<clinit>()"
+    assert fixture_method("demo.orders.OrderView", "id")

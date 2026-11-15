@@ -9,12 +9,17 @@ One javap file per service, named <service>.javap-v.txt. Per class it records:
   name, service, kind (class or interface), superclass, interfaces, the types named in its
   generic signature (Formatter<PetType>, JpaRepository<Owner, Integer>), its annotations,
   its fields (type, the types in the field's generic signature, annotations),
-  and its methods: id, name, parameter types, flags, annotations, the calls it makes
-  (receiver class, method, parameter types, invoke opcode), and the types it names: its own
+  and its methods: id, name, parameter types, flags, annotations, parameter annotations
+  (@Qualifier), the calls it makes (receiver class, method, parameter types, invoke opcode, and
+  where each argument comes from: a string constant, a parameter, a field, a new object; see
+  Frame), the fields it sets and from what, and the types it names: its own
   parameter, return and local-variable types, the classes it creates, casts to or checks, and
   the classes and types of the fields it reads or writes. A called method's parameter and
   return types are not among them, because the source need not name them
   (pet.getType() == null names no PetType).
+
+Argument sources are what lets the loader follow a queue or a URL from where it is named to where
+it is used (DECISIONS 48), in any project; nothing here knows about messaging or HTTP.
 
 Methods javac writes for us are handled as follows: a lambda body (lambda$m$0) is folded into the
 method that creates it, so its calls count for that method, as in the source; a method reference
@@ -40,11 +45,16 @@ SIGNATURE = re.compile(r"^\s*Signature: #\d+\s+// (\S+)")
 SUPER = re.compile(r"^  super_class: #\d+\s+// (\S+)")
 # An instruction with a constant-pool comment: "  12: invokevirtual #7  // Method a/B.c:(I)V"
 INSTRUCTION = re.compile(r"^\s+\d+: (\w+)\s+#\d+(?:,\s*\d+)?\s+// (\w+) (.*)$")
-MEMBER_REF = re.compile(r'^(?:([\w/$]+)\.)?("?[\w$<>]+"?):(\S+)$')
+# A member reference; an array's methods are written with the array type quoted: "[La/B;".clone
+MEMBER_REF = re.compile(r'^(?:("\[[^"]+"|[\w/$]+)\.)?("?[\w$<>]+"?):(\S+)$')
 INVOKE_DYNAMIC = re.compile(r"^#(\d+):")
 BOOTSTRAP = re.compile(r"^  (\d+): #\d+ REF_\w+ ([\w/$]+)\.(\w+):")
 HANDLE = re.compile(r"^      #\d+ REF_(\w+) ([\w/$]+)\.(\"?[\w$<>]+\"?):(\S+)$")
 LOCAL = re.compile(r"^\s+\d+\s+\d+\s+\d+\s+\S+\s+(\S+)$")
+# Any instruction: "   4: aload_1", "  22: aload  4", "  10: ldc  #27  // String audit"
+OPCODE = re.compile(r"^\s+\d+: ([a-z]\w*)\s*(.*)$")
+LOAD = re.compile(r"^[ailfd]load(?:_(\d))?$")
+STORE = re.compile(r"^[ailfd]store(?:_(\d))?$")
 # A type in a descriptor or a generic signature: Lorg/x/Owner; or Lorg/x/Owner<...
 OBJECT_TYPE = re.compile(r"L([\w/$]+)[;<]")
 PARAMS = re.compile(r"\[*(?:L[\w/$]+;|[BCDFIJSZ])")
@@ -60,6 +70,14 @@ def erase(text):
 
 def dotted(name):
     return name.replace("/", ".")
+
+
+def owner_of(ref_owner, cls):
+    """The class a member reference names: javap leaves out the class being printed, and an
+    array's methods (clone, as an enum's values() uses) are Object's."""
+    if not ref_owner:
+        return cls
+    return "java.lang.Object" if ref_owner.startswith('"[') else dotted(ref_owner)
 
 
 def java_type(descriptor):
@@ -82,6 +100,123 @@ def named_types(text):
 
 def indent(line):
     return len(line) - len(line.lstrip())
+
+
+# Where a value on the operand stack came from, as far as one method's straight-line code shows:
+#   ["const", "audit"]          a string constant        ["param", 1]      the method's 2nd parameter
+#   ["this"]                    the object itself         ["field", "a.B", "orders"]   a field read
+#   ["new", "a.B"]              an object created here    ["call", "a.B", "find"]      a call's result
+#   ["class", "a.B"]            a class literal           ["dynamic", "apply"]         a lambda etc.
+#   None                        anything else, or not known
+BINARY = {f"{t}{op}" for t in "ilfd" for op in ("add", "sub", "mul", "div", "rem")} | \
+         {f"{t}{op}" for t in "il" for op in ("and", "or", "xor", "shl", "shr", "ushr")} | \
+         {"lcmp", "fcmpl", "fcmpg", "dcmpl", "dcmpg"}
+UNARY = {"ineg", "lneg", "fneg", "dneg", "arraylength", "instanceof", "newarray", "anewarray"} | \
+        {f"{a}2{b}" for a in "ilfd" for b in "ilfdbcs" if a != b}
+PUSH_VALUE = {"aconst_null", "bipush", "sipush"}
+PUSH_VALUE_PREFIX = ("iconst_", "lconst_", "fconst_", "dconst_")
+POP = {"pop": 1, "pop2": 1, "monitorenter": 1, "monitorexit": 1, "ifeq": 1, "ifne": 1, "iflt": 1,
+       "ifge": 1, "ifgt": 1, "ifle": 1, "ifnull": 1, "ifnonnull": 1, "if_icmpeq": 2, "if_icmpne": 2,
+       "if_icmplt": 2, "if_icmpge": 2, "if_icmpgt": 2, "if_icmple": 2, "if_acmpeq": 2, "if_acmpne": 2,
+       "iastore": 3, "lastore": 3, "fastore": 3, "dastore": 3, "aastore": 3, "bastore": 3,
+       "castore": 3, "sastore": 3}
+ARRAY_LOAD = {"iaload", "laload", "faload", "daload", "aaload", "baload", "caload", "saload"}
+END = {"goto", "goto_w", "return", "ireturn", "lreturn", "freturn", "dreturn", "areturn", "athrow",
+       "tableswitch", "lookupswitch"}
+
+
+class Frame:
+    """The operand stack and local variables of one method, followed instruction by instruction
+    to know where each call's arguments come from. Straight-line only: after a jump or a return
+    the stack is not known, and an instruction it does not model empties it, so it errs toward
+    "not known" rather than a wrong source."""
+
+    def __init__(self, params, static):
+        self.local, slot = {}, 0
+        if not static:
+            self.local[0], slot = ["this"], 1
+        for i, p in enumerate(params):
+            self.local[slot] = ["param", i]
+            slot += 2 if p in ("long", "double") else 1
+        self.stack, self.stores = [], []
+
+    def pop(self, n=1):
+        out = [self.stack.pop() if self.stack else None for _ in range(n)]
+        return out[::-1]
+
+    def push(self, value):
+        self.stack.append(value)
+
+    def step(self, cls, opcode, rest, kind, ref):
+        """Apply one instruction; for a call, return the sources of its arguments."""
+        load, store = LOAD.match(opcode), STORE.match(opcode)
+        if load:
+            self.push(self.local.get(int(load.group(1) or rest.split()[0])))
+        elif store:
+            self.local[int(store.group(1) or rest.split()[0])] = self.pop()[0]
+        elif opcode in PUSH_VALUE or opcode.startswith(PUSH_VALUE_PREFIX):
+            self.push(None)
+        elif opcode.startswith("ldc"):
+            self.push(["const", ref] if kind == "String" else
+                      ["class", dotted(ref.strip('"'))] if kind == "class" else None)
+        elif opcode in ("getfield", "getstatic"):
+            if opcode == "getfield":
+                self.pop()
+            m = MEMBER_REF.match(ref)
+            self.push(["field", owner_of(m.group(1), cls), m.group(2)])
+        elif opcode in ("putfield", "putstatic"):
+            value = self.pop()[0]
+            if opcode == "putfield":
+                self.pop()
+            m = MEMBER_REF.match(ref)
+            self.stores.append([owner_of(m.group(1), cls), m.group(2), value])
+        elif opcode == "new":
+            self.push(["new", dotted(ref)])
+        elif opcode == "dup":
+            self.push(self.stack[-1] if self.stack else None)
+        elif opcode == "dup_x1":
+            a, b = self.pop(2)
+            self.stack += [b, a, b]
+        elif opcode == "swap":
+            a, b = self.pop(2)
+            self.stack += [b, a]
+        elif opcode.startswith("invoke") and opcode != "invokedynamic":
+            m = MEMBER_REF.match(ref)
+            args = self.pop(len(parameters(m.group(3))))
+            if opcode != "invokestatic":
+                self.pop()
+            if not m.group(3).endswith(")V"):
+                self.push(["call", owner_of(m.group(1), cls), m.group(2).strip('"')])
+            return args
+        elif opcode == "invokedynamic":
+            _, name, descriptor = ref.split(":", 2)
+            self.pop(len(parameters(descriptor)))
+            self.push(["dynamic", name])
+        elif opcode == "checkcast" or opcode in ("iinc", "nop"):
+            pass
+        elif opcode in UNARY:
+            self.pop()
+            self.push(None)
+        elif opcode in BINARY or opcode in ARRAY_LOAD:
+            self.pop(2)
+            self.push(None)
+        elif opcode in POP:
+            self.pop(POP[opcode])
+        elif opcode in END:
+            self.stack = []
+        else:                                     # not modelled (dup2, multianewarray, ...)
+            self.stack = []
+        return None
+
+
+def parameter_annotations(lines, i):
+    """The annotations under RuntimeVisibleParameterAnnotations on line i, one list per parameter.
+    Returns ([[{"type", "values"}], ...], the line after the attribute)."""
+    found, depth, i = [], indent(lines[i]), i + 1
+    while i < len(lines) and indent(lines[i]) > depth and lines[i].strip().startswith("parameter "):
+        listed, i = annotations(lines, i)
+        found.append(listed)
+    return found, i
 
 
 def annotations(lines, i):
@@ -129,7 +264,7 @@ def read_class(lines, service):
             while lines[i] != "}":
                 m = MEMBER.match(lines[i])
                 if m and i + 1 < len(lines) and DESCRIPTOR.match(lines[i + 1]):
-                    kind_of, member, i = read_member(lines, i, m.group(1))
+                    kind_of, member, i = read_member(lines, i, m.group(1), name)
                     members[kind_of].append(member)
                 else:
                     i += 1
@@ -158,19 +293,21 @@ def read_class(lines, service):
     return cls
 
 
-def read_member(lines, i, header):
-    """A field or a method, from its header line to the next blank line at member level.
-    Returns ("field" or "method", the member, the line after it)."""
+def read_member(lines, i, header, cls):
+    """A field or a method of class cls, from its header line to the next blank line at member
+    level. Returns ("field" or "method", the member, the line after it)."""
     descriptor = DESCRIPTOR.match(lines[i + 1]).group(1)
     flags = FLAGS.match(lines[i + 2]).group(1) if FLAGS.match(lines[i + 2]) else ""
     member = {"annotations": [], "flags": [f.strip() for f in flags.split(",") if f.strip()]}
     types = named_types(descriptor)
-    kind_of = "method" if "(" in header else "field"
+    kind_of = "method" if descriptor.startswith("(") else "field"     # "static {}" is a method too
     if kind_of == "field":
         member.update(name=header.split()[-1], type=java_type(descriptor))
     else:
-        name = header[:header.index("(")].split()[-1]     # a constructor is named after its class
+        # a constructor is named after its class; a static initializer ("static {}") is <clinit>
+        name = header[:header.index("(")].split()[-1] if "(" in header else "<clinit>"
         member.update(name=name, parameters=parameters(descriptor), calls=[], dynamic=[])
+        frame = Frame(member["parameters"], "ACC_STATIC" in flags)
     i += 2
     while i < len(lines) and lines[i].strip() and lines[i] != "}":
         line = lines[i]
@@ -179,19 +316,25 @@ def read_member(lines, i, header):
         elif line == "    RuntimeVisibleAnnotations:":
             member["annotations"], i = annotations(lines, i)
             continue
+        elif line == "    RuntimeVisibleParameterAnnotations:":
+            member["parameter_annotations"], i = parameter_annotations(lines, i)
+            continue
         elif kind_of == "method":
             ins = INSTRUCTION.match(line)
             local = LOCAL.match(line)
+            op = OPCODE.match(line)
+            args = frame.step(cls, op.group(1), op.group(2), *(ins.groups()[1:] if ins else (None, None))) \
+                if op else None
             if ins:
                 opcode, kind, ref = ins.groups()
                 if kind in ("Method", "InterfaceMethod"):
                     m = MEMBER_REF.match(ref)
-                    owner = dotted(m.group(1)) if m.group(1) else None
-                    member["calls"].append([owner, m.group(2).strip('"'), parameters(m.group(3)), opcode])
+                    owner = owner_of(m.group(1), None) if m.group(1) else None
+                    member["calls"].append([owner, m.group(2).strip('"'), parameters(m.group(3)), opcode, args])
                 elif kind == "Field":
                     m = MEMBER_REF.match(ref)
                     if m.group(1):
-                        types.add(dotted(m.group(1)))
+                        types.add(owner_of(m.group(1), cls))
                     types |= named_types(m.group(3))
                 elif kind == "class":
                     ref = ref.strip('"')
@@ -205,6 +348,7 @@ def read_member(lines, i, header):
         member["signature_types"] = sorted(types - named_types(descriptor))
     else:
         member["types"] = types
+        member["stores"] = frame.stores        # the fields it sets, and where each value comes from
     return kind_of, member, i
 
 
@@ -234,14 +378,17 @@ def fold_lambdas(cls, methods, bootstraps, handles):
                 if dotted(owner) == cls and name.startswith("lambda$"):
                     creator[target] = m
                 else:                           # a method reference: a call from m
-                    m["calls"].append([dotted(owner), name.strip('"'), list(target[1]), ref_kind.lower()])
+                    m["calls"].append([dotted(owner), name.strip('"'), list(target[1]), ref_kind.lower(), None])
     kept = []
     for m in methods:
         if key(m) in creator:
             outer = m
             while key(outer) in creator:        # nested lambdas: out to the real method
                 outer = creator[key(outer)]
-            outer["calls"] += m["calls"]
+            # A lambda's parameters and "this" are its own (captured values), not the outer method's.
+            outer["calls"] += [call[:4] + [None if call[4] is None else
+                                           [None if a and a[0] in ("param", "this") else a for a in call[4]]]
+                               for call in m["calls"]]
             outer["types"] |= m["types"]
         elif not {"ACC_SYNTHETIC", "ACC_BRIDGE"} & set(m["flags"]):
             kept.append(m)

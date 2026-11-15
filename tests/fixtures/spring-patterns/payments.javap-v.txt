@@ -1,0 +1,170 @@
+Classfile /tmp/fix/out/payments/demo/payments/PaymentController.class
+  Last modified Nov 15, 2026; size 782 bytes
+  SHA-256 checksum e6a6734d50864a42ef7d952ed580baa06235f3579bc5294511e76cf3728fd3b7
+  Compiled from "PaymentController.java"
+public class demo.payments.PaymentController
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #11                         // demo/payments/PaymentController
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 3, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = String             #8             // ok
+   #8 = Utf8               ok
+   #9 = String             #10            // 1
+  #10 = Utf8               1
+  #11 = Class              #12            // demo/payments/PaymentController
+  #12 = Utf8               demo/payments/PaymentController
+  #13 = Utf8               Code
+  #14 = Utf8               LineNumberTable
+  #15 = Utf8               LocalVariableTable
+  #16 = Utf8               this
+  #17 = Utf8               Ldemo/payments/PaymentController;
+  #18 = Utf8               status
+  #19 = Utf8               ()Ljava/lang/String;
+  #20 = Utf8               RuntimeVisibleAnnotations
+  #21 = Utf8               Lorg/springframework/web/bind/annotation/GetMapping;
+  #22 = Utf8               value
+  #23 = Utf8               /status
+  #24 = Utf8               fee
+  #25 = Utf8               /fee/{id}
+  #26 = Utf8               SourceFile
+  #27 = Utf8               PaymentController.java
+  #28 = Utf8               Lorg/springframework/web/bind/annotation/RestController;
+  #29 = Utf8               Lorg/springframework/web/bind/annotation/RequestMapping;
+  #30 = Utf8               /payments
+{
+  public demo.payments.PaymentController();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 5: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/payments/PaymentController;
+
+  public java.lang.String status();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: ldc           #7                  // String ok
+         2: areturn
+      LineNumberTable:
+        line 6: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       3     0  this   Ldemo/payments/PaymentController;
+    RuntimeVisibleAnnotations:
+      0: #21(#22=[s#23])
+        org.springframework.web.bind.annotation.GetMapping(
+          value=["/status"]
+        )
+
+  public java.lang.String fee();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: ldc           #9                  // String 1
+         2: areturn
+      LineNumberTable:
+        line 7: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       3     0  this   Ldemo/payments/PaymentController;
+    RuntimeVisibleAnnotations:
+      0: #21(#22=[s#25])
+        org.springframework.web.bind.annotation.GetMapping(
+          value=["/fee/{id}"]
+        )
+}
+SourceFile: "PaymentController.java"
+RuntimeVisibleAnnotations:
+  0: #28()
+    org.springframework.web.bind.annotation.RestController
+  1: #29(#22=[s#30])
+    org.springframework.web.bind.annotation.RequestMapping(
+      value=["/payments"]
+    )
+Classfile /tmp/fix/out/payments/demo/payments/PaymentListener.class
+  Last modified Nov 15, 2026; size 543 bytes
+  SHA-256 checksum c92130f6e391ffe31114bf2c54ba8c169e11f83016002413e784294d1b676df2
+  Compiled from "PaymentListener.java"
+public class demo.payments.PaymentListener
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #7                          // demo/payments/PaymentListener
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 2, attributes: 1
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // demo/payments/PaymentListener
+   #8 = Utf8               demo/payments/PaymentListener
+   #9 = Utf8               Code
+  #10 = Utf8               LineNumberTable
+  #11 = Utf8               LocalVariableTable
+  #12 = Utf8               this
+  #13 = Utf8               Ldemo/payments/PaymentListener;
+  #14 = Utf8               on
+  #15 = Utf8               (Ljava/lang/String;)V
+  #16 = Utf8               id
+  #17 = Utf8               Ljava/lang/String;
+  #18 = Utf8               RuntimeVisibleAnnotations
+  #19 = Utf8               Lorg/springframework/kafka/annotation/KafkaListener;
+  #20 = Utf8               topics
+  #21 = Utf8               payments
+  #22 = Utf8               SourceFile
+  #23 = Utf8               PaymentListener.java
+{
+  public demo.payments.PaymentListener();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 3: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/payments/PaymentListener;
+
+  public void on(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=0, locals=2, args_size=2
+         0: return
+      LineNumberTable:
+        line 3: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       1     0  this   Ldemo/payments/PaymentListener;
+            0       1     1    id   Ljava/lang/String;
+    RuntimeVisibleAnnotations:
+      0: #19(#20=[s#21])
+        org.springframework.kafka.annotation.KafkaListener(
+          topics=["payments"]
+        )
+}
+SourceFile: "PaymentListener.java"

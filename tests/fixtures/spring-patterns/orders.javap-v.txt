@@ -1,0 +1,1789 @@
+Classfile /tmp/fix/out/orders/demo/orders/AuditListener.class
+  Last modified Nov 15, 2026; size 533 bytes
+  SHA-256 checksum 2cf10c2a781a8113a4b95585658e078a8e308bdc437953c1f18ce47c019b30d7
+  Compiled from "AuditListener.java"
+public class demo.orders.AuditListener
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #7                          // demo/orders/AuditListener
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 2, attributes: 1
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // demo/orders/AuditListener
+   #8 = Utf8               demo/orders/AuditListener
+   #9 = Utf8               Code
+  #10 = Utf8               LineNumberTable
+  #11 = Utf8               LocalVariableTable
+  #12 = Utf8               this
+  #13 = Utf8               Ldemo/orders/AuditListener;
+  #14 = Utf8               on
+  #15 = Utf8               (Ljava/lang/String;)V
+  #16 = Utf8               id
+  #17 = Utf8               Ljava/lang/String;
+  #18 = Utf8               RuntimeVisibleAnnotations
+  #19 = Utf8               Lorg/springframework/jms/annotation/JmsListener;
+  #20 = Utf8               destination
+  #21 = Utf8               AuditQueue
+  #22 = Utf8               SourceFile
+  #23 = Utf8               AuditListener.java
+{
+  public demo.orders.AuditListener();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 3: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/orders/AuditListener;
+
+  public void on(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=0, locals=2, args_size=2
+         0: return
+      LineNumberTable:
+        line 4: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       1     0  this   Ldemo/orders/AuditListener;
+            0       1     1    id   Ljava/lang/String;
+    RuntimeVisibleAnnotations:
+      0: #19(#20=s#21)
+        org.springframework.jms.annotation.JmsListener(
+          destination="AuditQueue"
+        )
+}
+SourceFile: "AuditListener.java"
+Classfile /tmp/fix/out/orders/demo/orders/BaseEntity.class
+  Last modified Nov 15, 2026; size 432 bytes
+  SHA-256 checksum f93e0ffe4eedf199eee091b37b80191f1362c8af69327fb0400af68978b5eea3
+  Compiled from "BaseEntity.java"
+public abstract class demo.orders.BaseEntity
+  minor version: 0
+  major version: 65
+  flags: (0x0421) ACC_PUBLIC, ACC_SUPER, ACC_ABSTRACT
+  this_class: #7                          // demo/orders/BaseEntity
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 2, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // demo/orders/BaseEntity
+   #8 = Utf8               demo/orders/BaseEntity
+   #9 = Utf8               Code
+  #10 = Utf8               LineNumberTable
+  #11 = Utf8               LocalVariableTable
+  #12 = Utf8               this
+  #13 = Utf8               Ldemo/orders/BaseEntity;
+  #14 = Utf8               isNew
+  #15 = Utf8               ()Z
+  #16 = Utf8               SourceFile
+  #17 = Utf8               BaseEntity.java
+  #18 = Utf8               RuntimeVisibleAnnotations
+  #19 = Utf8               Ljakarta/persistence/MappedSuperclass;
+{
+  public demo.orders.BaseEntity();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 2: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/orders/BaseEntity;
+
+  public boolean isNew();
+    descriptor: ()Z
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: iconst_1
+         1: ireturn
+      LineNumberTable:
+        line 2: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       2     0  this   Ldemo/orders/BaseEntity;
+}
+SourceFile: "BaseEntity.java"
+RuntimeVisibleAnnotations:
+  0: #19()
+    jakarta.persistence.MappedSuperclass
+Classfile /tmp/fix/out/orders/demo/orders/Inventory.class
+  Last modified Nov 15, 2026; size 343 bytes
+  SHA-256 checksum 25ee5a9688e054d7d30233403da63cc7d941a66288c674daf698ad0d8ee0db4a
+  Compiled from "Inventory.java"
+public class demo.orders.Inventory
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #7                          // demo/orders/Inventory
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 2, attributes: 1
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // demo/orders/Inventory
+   #8 = Utf8               demo/orders/Inventory
+   #9 = Utf8               Code
+  #10 = Utf8               LineNumberTable
+  #11 = Utf8               LocalVariableTable
+  #12 = Utf8               this
+  #13 = Utf8               Ldemo/orders/Inventory;
+  #14 = Utf8               reserve
+  #15 = Utf8               SourceFile
+  #16 = Utf8               Inventory.java
+{
+  public demo.orders.Inventory();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/orders/Inventory;
+
+  public void reserve();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=0, locals=1, args_size=1
+         0: return
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       1     0  this   Ldemo/orders/Inventory;
+}
+SourceFile: "Inventory.java"
+Classfile /tmp/fix/out/orders/demo/orders/MessagingConfig.class
+  Last modified Nov 15, 2026; size 2709 bytes
+  SHA-256 checksum d05abb1b7a7b0d6ad94b6d47a0f47f6ef72e01a042a69e4f0ffbbf61b523ba62
+  Compiled from "MessagingConfig.java"
+public class demo.orders.MessagingConfig
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #10                         // demo/orders/MessagingConfig
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 6, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = String             #8             // OrdersQueue
+   #8 = Utf8               OrdersQueue
+   #9 = Methodref          #10.#11        // demo/orders/MessagingConfig.createQueue:(Ljava/lang/String;)Ljakarta/jms/Destination;
+  #10 = Class              #12            // demo/orders/MessagingConfig
+  #11 = NameAndType        #13:#14        // createQueue:(Ljava/lang/String;)Ljakarta/jms/Destination;
+  #12 = Utf8               demo/orders/MessagingConfig
+  #13 = Utf8               createQueue
+  #14 = Utf8               (Ljava/lang/String;)Ljakarta/jms/Destination;
+  #15 = String             #16            // UnusedQueue
+  #16 = Utf8               UnusedQueue
+  #17 = Class              #18            // demo/orders/OrderEvents
+  #18 = Utf8               demo/orders/OrderEvents
+  #19 = Methodref          #17.#20        // demo/orders/OrderEvents."<init>":(Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)V
+  #20 = NameAndType        #5:#21         // "<init>":(Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)V
+  #21 = Utf8               (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)V
+  #22 = InterfaceMethodref #23.#24        // jakarta/jms/Session.createConsumer:(Ljakarta/jms/Destination;)Ljakarta/jms/MessageConsumer;
+  #23 = Class              #25            // jakarta/jms/Session
+  #24 = NameAndType        #26:#27        // createConsumer:(Ljakarta/jms/Destination;)Ljakarta/jms/MessageConsumer;
+  #25 = Utf8               jakarta/jms/Session
+  #26 = Utf8               createConsumer
+  #27 = Utf8               (Ljakarta/jms/Destination;)Ljakarta/jms/MessageConsumer;
+  #28 = Class              #29            // demo/orders/OrdersListener
+  #29 = Utf8               demo/orders/OrdersListener
+  #30 = Methodref          #28.#31        // demo/orders/OrdersListener."<init>":(Ldemo/orders/Inventory;)V
+  #31 = NameAndType        #5:#32         // "<init>":(Ldemo/orders/Inventory;)V
+  #32 = Utf8               (Ldemo/orders/Inventory;)V
+  #33 = InterfaceMethodref #34.#35        // jakarta/jms/MessageConsumer.setMessageListener:(Ljakarta/jms/MessageListener;)V
+  #34 = Class              #36            // jakarta/jms/MessageConsumer
+  #35 = NameAndType        #37:#38        // setMessageListener:(Ljakarta/jms/MessageListener;)V
+  #36 = Utf8               jakarta/jms/MessageConsumer
+  #37 = Utf8               setMessageListener
+  #38 = Utf8               (Ljakarta/jms/MessageListener;)V
+  #39 = Utf8               Code
+  #40 = Utf8               LineNumberTable
+  #41 = Utf8               LocalVariableTable
+  #42 = Utf8               this
+  #43 = Utf8               Ldemo/orders/MessagingConfig;
+  #44 = Utf8               ordersQueue
+  #45 = Utf8               ()Ljakarta/jms/Destination;
+  #46 = Utf8               RuntimeVisibleAnnotations
+  #47 = Utf8               Lorg/springframework/context/annotation/Bean;
+  #48 = Utf8               value
+  #49 = Utf8               unusedQueue
+  #50 = Utf8               orderEvents
+  #51 = Utf8               (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)Ldemo/orders/OrderEvents;
+  #52 = Utf8               jms
+  #53 = Utf8               Lorg/springframework/jms/core/JmsOperations;
+  #54 = Utf8               kafka
+  #55 = Utf8               Lorg/springframework/kafka/core/KafkaTemplate;
+  #56 = Utf8               orders
+  #57 = Utf8               Ljakarta/jms/Destination;
+  #58 = Utf8               unused
+  #59 = Utf8               LocalVariableTypeTable
+  #60 = Utf8               Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;
+  #61 = Utf8               Signature
+  #62 = Utf8               (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)Ldemo/orders/OrderEvents;
+  #63 = Utf8               RuntimeVisibleParameterAnnotations
+  #64 = Utf8               Lorg/springframework/beans/factory/annotation/Qualifier;
+  #65 = Utf8               ordersConsumer
+  #66 = Utf8               (Ljakarta/jms/Session;Ljakarta/jms/Destination;Ldemo/orders/Inventory;)Ljakarta/jms/MessageConsumer;
+  #67 = Utf8               session
+  #68 = Utf8               Ljakarta/jms/Session;
+  #69 = Utf8               destination
+  #70 = Utf8               inventory
+  #71 = Utf8               Ldemo/orders/Inventory;
+  #72 = Utf8               consumer
+  #73 = Utf8               Ljakarta/jms/MessageConsumer;
+  #74 = Utf8               name
+  #75 = Utf8               Ljava/lang/String;
+  #76 = Utf8               SourceFile
+  #77 = Utf8               MessagingConfig.java
+  #78 = Utf8               Lorg/springframework/context/annotation/Configuration;
+{
+  public demo.orders.MessagingConfig();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 12: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/orders/MessagingConfig;
+
+  public jakarta.jms.Destination ordersQueue();
+    descriptor: ()Ljakarta/jms/Destination;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=1, args_size=1
+         0: aload_0
+         1: ldc           #7                  // String OrdersQueue
+         3: invokevirtual #9                  // Method createQueue:(Ljava/lang/String;)Ljakarta/jms/Destination;
+         6: areturn
+      LineNumberTable:
+        line 13: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Ldemo/orders/MessagingConfig;
+    RuntimeVisibleAnnotations:
+      0: #47(#48=[s#44])
+        org.springframework.context.annotation.Bean(
+          value=["ordersQueue"]
+        )
+
+  public jakarta.jms.Destination unusedQueue();
+    descriptor: ()Ljakarta/jms/Destination;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=1, args_size=1
+         0: aload_0
+         1: ldc           #15                 // String UnusedQueue
+         3: invokevirtual #9                  // Method createQueue:(Ljava/lang/String;)Ljakarta/jms/Destination;
+         6: areturn
+      LineNumberTable:
+        line 14: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Ldemo/orders/MessagingConfig;
+    RuntimeVisibleAnnotations:
+      0: #47(#48=[s#49])
+        org.springframework.context.annotation.Bean(
+          value=["unusedQueue"]
+        )
+
+  public demo.orders.OrderEvents orderEvents(org.springframework.jms.core.JmsOperations, org.springframework.kafka.core.KafkaTemplate<java.lang.String, java.lang.String>, jakarta.jms.Destination, jakarta.jms.Destination);
+    descriptor: (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)Ldemo/orders/OrderEvents;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=6, locals=5, args_size=5
+         0: new           #17                 // class demo/orders/OrderEvents
+         3: dup
+         4: aload_1
+         5: aload_2
+         6: aload_3
+         7: aload         4
+         9: invokespecial #19                 // Method demo/orders/OrderEvents."<init>":(Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)V
+        12: areturn
+      LineNumberTable:
+        line 17: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      13     0  this   Ldemo/orders/MessagingConfig;
+            0      13     1   jms   Lorg/springframework/jms/core/JmsOperations;
+            0      13     2 kafka   Lorg/springframework/kafka/core/KafkaTemplate;
+            0      13     3 orders   Ljakarta/jms/Destination;
+            0      13     4 unused   Ljakarta/jms/Destination;
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      13     2 kafka   Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;
+    Signature: #62                          // (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)Ldemo/orders/OrderEvents;
+    RuntimeVisibleAnnotations:
+      0: #47()
+        org.springframework.context.annotation.Bean
+    RuntimeVisibleParameterAnnotations:
+      parameter 0:
+      parameter 1:
+      parameter 2:
+        0: #64(#48=s#44)
+          org.springframework.beans.factory.annotation.Qualifier(
+            value="ordersQueue"
+          )
+      parameter 3:
+        0: #64(#48=s#49)
+          org.springframework.beans.factory.annotation.Qualifier(
+            value="unusedQueue"
+          )
+
+  public jakarta.jms.MessageConsumer ordersConsumer(jakarta.jms.Session, jakarta.jms.Destination, demo.orders.Inventory);
+    descriptor: (Ljakarta/jms/Session;Ljakarta/jms/Destination;Ldemo/orders/Inventory;)Ljakarta/jms/MessageConsumer;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=4, locals=5, args_size=4
+         0: aload_1
+         1: aload_2
+         2: invokeinterface #22,  2           // InterfaceMethod jakarta/jms/Session.createConsumer:(Ljakarta/jms/Destination;)Ljakarta/jms/MessageConsumer;
+         7: astore        4
+         9: aload         4
+        11: new           #28                 // class demo/orders/OrdersListener
+        14: dup
+        15: aload_3
+        16: invokespecial #30                 // Method demo/orders/OrdersListener."<init>":(Ldemo/orders/Inventory;)V
+        19: invokeinterface #33,  2           // InterfaceMethod jakarta/jms/MessageConsumer.setMessageListener:(Ljakarta/jms/MessageListener;)V
+        24: aload         4
+        26: areturn
+      LineNumberTable:
+        line 20: 0
+        line 21: 9
+        line 22: 24
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      27     0  this   Ldemo/orders/MessagingConfig;
+            0      27     1 session   Ljakarta/jms/Session;
+            0      27     2 destination   Ljakarta/jms/Destination;
+            0      27     3 inventory   Ldemo/orders/Inventory;
+            9      18     4 consumer   Ljakarta/jms/MessageConsumer;
+    RuntimeVisibleAnnotations:
+      0: #47(#48=[s#65])
+        org.springframework.context.annotation.Bean(
+          value=["ordersConsumer"]
+        )
+    RuntimeVisibleParameterAnnotations:
+      parameter 0:
+      parameter 1:
+        0: #64(#48=s#44)
+          org.springframework.beans.factory.annotation.Qualifier(
+            value="ordersQueue"
+          )
+      parameter 2:
+
+  private jakarta.jms.Destination createQueue(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ljakarta/jms/Destination;
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=1, locals=2, args_size=2
+         0: aconst_null
+         1: areturn
+      LineNumberTable:
+        line 24: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       2     0  this   Ldemo/orders/MessagingConfig;
+            0       2     1  name   Ljava/lang/String;
+}
+SourceFile: "MessagingConfig.java"
+RuntimeVisibleAnnotations:
+  0: #78()
+    org.springframework.context.annotation.Configuration
+Classfile /tmp/fix/out/orders/demo/orders/Money.class
+  Last modified Nov 15, 2026; size 391 bytes
+  SHA-256 checksum 9c6f8fe6e6039e94f56f1a5d47ec04b512179de182fbeeaac971989c0ab6f349
+  Compiled from "Money.java"
+public class demo.orders.Money
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // demo/orders/Money
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 1, methods: 1, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // demo/orders/Money.cents:I
+   #8 = Class              #10            // demo/orders/Money
+   #9 = NameAndType        #11:#12        // cents:I
+  #10 = Utf8               demo/orders/Money
+  #11 = Utf8               cents
+  #12 = Utf8               I
+  #13 = Utf8               (I)V
+  #14 = Utf8               Code
+  #15 = Utf8               LineNumberTable
+  #16 = Utf8               LocalVariableTable
+  #17 = Utf8               this
+  #18 = Utf8               Ldemo/orders/Money;
+  #19 = Utf8               SourceFile
+  #20 = Utf8               Money.java
+  #21 = Utf8               RuntimeVisibleAnnotations
+  #22 = Utf8               Ljakarta/persistence/Embeddable;
+{
+  private int cents;
+    descriptor: I
+    flags: (0x0002) ACC_PRIVATE
+
+  public demo.orders.Money(int);
+    descriptor: (I)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: iload_1
+         6: putfield      #7                  // Field cents:I
+         9: return
+      LineNumberTable:
+        line 2: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Ldemo/orders/Money;
+            0      10     1 cents   I
+}
+SourceFile: "Money.java"
+RuntimeVisibleAnnotations:
+  0: #22()
+    jakarta.persistence.Embeddable
+Classfile /tmp/fix/out/orders/demo/orders/Order.class
+  Last modified Nov 15, 2026; size 675 bytes
+  SHA-256 checksum c68e0d4d8efde5b314b9b9cc37a8e84d1c5d7c540036422fd16ac513c7881826
+  Compiled from "Order.java"
+public class demo.orders.Order extends demo.orders.BaseEntity
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // demo/orders/Order
+  super_class: #2                         // demo/orders/BaseEntity
+  interfaces: 0, fields: 3, methods: 2, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // demo/orders/BaseEntity."<init>":()V
+   #2 = Class              #4             // demo/orders/BaseEntity
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               demo/orders/BaseEntity
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // demo/orders/Order.id:Ljava/lang/String;
+   #8 = Class              #10            // demo/orders/Order
+   #9 = NameAndType        #11:#12        // id:Ljava/lang/String;
+  #10 = Utf8               demo/orders/Order
+  #11 = Utf8               id
+  #12 = Utf8               Ljava/lang/String;
+  #13 = Fieldref           #8.#14         // demo/orders/Order.total:Ldemo/orders/Money;
+  #14 = NameAndType        #15:#16        // total:Ldemo/orders/Money;
+  #15 = Utf8               total
+  #16 = Utf8               Ldemo/orders/Money;
+  #17 = Fieldref           #8.#18         // demo/orders/Order.status:Ldemo/orders/Status;
+  #18 = NameAndType        #19:#20        // status:Ldemo/orders/Status;
+  #19 = Utf8               status
+  #20 = Utf8               Ldemo/orders/Status;
+  #21 = Utf8               (Ljava/lang/String;Ldemo/orders/Money;Ldemo/orders/Status;)V
+  #22 = Utf8               Code
+  #23 = Utf8               LineNumberTable
+  #24 = Utf8               LocalVariableTable
+  #25 = Utf8               this
+  #26 = Utf8               Ldemo/orders/Order;
+  #27 = Utf8               ()Ljava/lang/String;
+  #28 = Utf8               SourceFile
+  #29 = Utf8               Order.java
+  #30 = Utf8               RuntimeVisibleAnnotations
+  #31 = Utf8               Ljakarta/persistence/Entity;
+{
+  private java.lang.String id;
+    descriptor: Ljava/lang/String;
+    flags: (0x0002) ACC_PRIVATE
+
+  private demo.orders.Money total;
+    descriptor: Ldemo/orders/Money;
+    flags: (0x0002) ACC_PRIVATE
+
+  private demo.orders.Status status;
+    descriptor: Ldemo/orders/Status;
+    flags: (0x0002) ACC_PRIVATE
+
+  public demo.orders.Order(java.lang.String, demo.orders.Money, demo.orders.Status);
+    descriptor: (Ljava/lang/String;Ldemo/orders/Money;Ldemo/orders/Status;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=4, args_size=4
+         0: aload_0
+         1: invokespecial #1                  // Method demo/orders/BaseEntity."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field id:Ljava/lang/String;
+         9: aload_0
+        10: aload_2
+        11: putfield      #13                 // Field total:Ldemo/orders/Money;
+        14: aload_0
+        15: aload_3
+        16: putfield      #17                 // Field status:Ldemo/orders/Status;
+        19: return
+      LineNumberTable:
+        line 4: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      20     0  this   Ldemo/orders/Order;
+            0      20     1    id   Ljava/lang/String;
+            0      20     2 total   Ldemo/orders/Money;
+            0      20     3 status   Ldemo/orders/Status;
+
+  public java.lang.String id();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field id:Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 5: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/orders/Order;
+}
+SourceFile: "Order.java"
+RuntimeVisibleAnnotations:
+  0: #31()
+    jakarta.persistence.Entity
+Classfile /tmp/fix/out/orders/demo/orders/OrderController.class
+  Last modified Nov 15, 2026; size 2157 bytes
+  SHA-256 checksum 6573751fd9836ca22f3c8c1597c381b758af5a80e53621ed091638d6ad44da56
+  Compiled from "OrderController.java"
+public class demo.orders.OrderController
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // demo/orders/OrderController
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 2, methods: 4, attributes: 4
+Constant pool:
+    #1 = Methodref          #2.#3         // java/lang/Object."<init>":()V
+    #2 = Class              #4            // java/lang/Object
+    #3 = NameAndType        #5:#6         // "<init>":()V
+    #4 = Utf8               java/lang/Object
+    #5 = Utf8               <init>
+    #6 = Utf8               ()V
+    #7 = Fieldref           #8.#9         // demo/orders/OrderController.events:Ldemo/orders/OrderEvents;
+    #8 = Class              #10           // demo/orders/OrderController
+    #9 = NameAndType        #11:#12       // events:Ldemo/orders/OrderEvents;
+   #10 = Utf8               demo/orders/OrderController
+   #11 = Utf8               events
+   #12 = Utf8               Ldemo/orders/OrderEvents;
+   #13 = Fieldref           #8.#14        // demo/orders/OrderController.payments:Ldemo/orders/PaymentsClient;
+   #14 = NameAndType        #15:#16       // payments:Ldemo/orders/PaymentsClient;
+   #15 = Utf8               payments
+   #16 = Utf8               Ldemo/orders/PaymentsClient;
+   #17 = Class              #18           // demo/orders/Order
+   #18 = Utf8               demo/orders/Order
+   #19 = String             #20           // 1
+   #20 = Utf8               1
+   #21 = Class              #22           // demo/orders/Money
+   #22 = Utf8               demo/orders/Money
+   #23 = Methodref          #21.#24       // demo/orders/Money."<init>":(I)V
+   #24 = NameAndType        #5:#25        // "<init>":(I)V
+   #25 = Utf8               (I)V
+   #26 = Fieldref           #27.#28       // demo/orders/Status.NEW:Ldemo/orders/Status;
+   #27 = Class              #29           // demo/orders/Status
+   #28 = NameAndType        #30:#31       // NEW:Ldemo/orders/Status;
+   #29 = Utf8               demo/orders/Status
+   #30 = Utf8               NEW
+   #31 = Utf8               Ldemo/orders/Status;
+   #32 = Methodref          #17.#33       // demo/orders/Order."<init>":(Ljava/lang/String;Ldemo/orders/Money;Ldemo/orders/Status;)V
+   #33 = NameAndType        #5:#34        // "<init>":(Ljava/lang/String;Ldemo/orders/Money;Ldemo/orders/Status;)V
+   #34 = Utf8               (Ljava/lang/String;Ldemo/orders/Money;Ldemo/orders/Status;)V
+   #35 = Methodref          #36.#37       // demo/orders/OrderEvents.placed:(Ldemo/orders/Order;)V
+   #36 = Class              #38           // demo/orders/OrderEvents
+   #37 = NameAndType        #39:#40       // placed:(Ldemo/orders/Order;)V
+   #38 = Utf8               demo/orders/OrderEvents
+   #39 = Utf8               placed
+   #40 = Utf8               (Ldemo/orders/Order;)V
+   #41 = Methodref          #42.#43       // demo/orders/PaymentsClient.status:(Ljava/lang/String;)Ljava/lang/String;
+   #42 = Class              #44           // demo/orders/PaymentsClient
+   #43 = NameAndType        #45:#46       // status:(Ljava/lang/String;)Ljava/lang/String;
+   #44 = Utf8               demo/orders/PaymentsClient
+   #45 = Utf8               status
+   #46 = Utf8               (Ljava/lang/String;)Ljava/lang/String;
+   #47 = Methodref          #42.#48       // demo/orders/PaymentsClient.fee:(Ljava/lang/String;)Ljava/lang/String;
+   #48 = NameAndType        #49:#46       // fee:(Ljava/lang/String;)Ljava/lang/String;
+   #49 = Utf8               fee
+   #50 = InvokeDynamic      #0:#51        // #0:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   #51 = NameAndType        #52:#53       // makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   #52 = Utf8               makeConcatWithConstants
+   #53 = Utf8               (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   #54 = Class              #55           // demo/orders/OrderView
+   #55 = Utf8               demo/orders/OrderView
+   #56 = Methodref          #54.#57       // demo/orders/OrderView."<init>":(Ljava/lang/String;)V
+   #57 = NameAndType        #5:#58        // "<init>":(Ljava/lang/String;)V
+   #58 = Utf8               (Ljava/lang/String;)V
+   #59 = Methodref          #54.#60       // demo/orders/OrderView.id:()Ljava/lang/String;
+   #60 = NameAndType        #61:#62       // id:()Ljava/lang/String;
+   #61 = Utf8               id
+   #62 = Utf8               ()Ljava/lang/String;
+   #63 = Methodref          #27.#64       // demo/orders/Status.label:()Ljava/lang/String;
+   #64 = NameAndType        #65:#62       // label:()Ljava/lang/String;
+   #65 = Utf8               label
+   #66 = Utf8               (Ldemo/orders/OrderEvents;Ldemo/orders/PaymentsClient;)V
+   #67 = Utf8               Code
+   #68 = Utf8               LineNumberTable
+   #69 = Utf8               LocalVariableTable
+   #70 = Utf8               this
+   #71 = Utf8               Ldemo/orders/OrderController;
+   #72 = Utf8               place
+   #73 = Utf8               RuntimeVisibleAnnotations
+   #74 = Utf8               Lorg/springframework/web/bind/annotation/RequestMapping;
+   #75 = Utf8               value
+   #76 = Utf8               /place
+   #77 = Utf8               method
+   #78 = Utf8               Lorg/springframework/web/bind/annotation/RequestMethod;
+   #79 = Utf8               POST
+   #80 = Utf8               list
+   #81 = Utf8               /list
+   #82 = Utf8               two
+   #83 = Utf8               Lorg/springframework/web/bind/annotation/GetMapping;
+   #84 = Utf8               path
+   #85 = Utf8               /a
+   #86 = Utf8               /b
+   #87 = Utf8               SourceFile
+   #88 = Utf8               OrderController.java
+   #89 = Utf8               Lorg/springframework/web/bind/annotation/RestController;
+   #90 = Utf8               /orders
+   #91 = Utf8               BootstrapMethods
+   #92 = String             #93           // \u0001\u0001
+   #93 = Utf8               \u0001\u0001
+   #94 = MethodHandle       6:#95         // REF_invokeStatic java/lang/invoke/StringConcatFactory.makeConcatWithConstants:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+   #95 = Methodref          #96.#97       // java/lang/invoke/StringConcatFactory.makeConcatWithConstants:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+   #96 = Class              #98           // java/lang/invoke/StringConcatFactory
+   #97 = NameAndType        #52:#99       // makeConcatWithConstants:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+   #98 = Utf8               java/lang/invoke/StringConcatFactory
+   #99 = Utf8               (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+  #100 = Utf8               InnerClasses
+  #101 = Class              #102          // java/lang/invoke/MethodHandles$Lookup
+  #102 = Utf8               java/lang/invoke/MethodHandles$Lookup
+  #103 = Class              #104          // java/lang/invoke/MethodHandles
+  #104 = Utf8               java/lang/invoke/MethodHandles
+  #105 = Utf8               Lookup
+{
+  private final demo.orders.OrderEvents events;
+    descriptor: Ldemo/orders/OrderEvents;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final demo.orders.PaymentsClient payments;
+    descriptor: Ldemo/orders/PaymentsClient;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public demo.orders.OrderController(demo.orders.OrderEvents, demo.orders.PaymentsClient);
+    descriptor: (Ldemo/orders/OrderEvents;Ldemo/orders/PaymentsClient;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=3, args_size=3
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field events:Ldemo/orders/OrderEvents;
+         9: aload_0
+        10: aload_2
+        11: putfield      #13                 // Field payments:Ldemo/orders/PaymentsClient;
+        14: return
+      LineNumberTable:
+        line 8: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      15     0  this   Ldemo/orders/OrderController;
+            0      15     1 events   Ldemo/orders/OrderEvents;
+            0      15     2 payments   Ldemo/orders/PaymentsClient;
+
+  public void place();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=7, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field events:Ldemo/orders/OrderEvents;
+         4: new           #17                 // class demo/orders/Order
+         7: dup
+         8: ldc           #19                 // String 1
+        10: new           #21                 // class demo/orders/Money
+        13: dup
+        14: iconst_5
+        15: invokespecial #23                 // Method demo/orders/Money."<init>":(I)V
+        18: getstatic     #26                 // Field demo/orders/Status.NEW:Ldemo/orders/Status;
+        21: invokespecial #32                 // Method demo/orders/Order."<init>":(Ljava/lang/String;Ldemo/orders/Money;Ldemo/orders/Status;)V
+        24: invokevirtual #35                 // Method demo/orders/OrderEvents.placed:(Ldemo/orders/Order;)V
+        27: return
+      LineNumberTable:
+        line 9: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      28     0  this   Ldemo/orders/OrderController;
+    RuntimeVisibleAnnotations:
+      0: #74(#75=[s#76],#77=[e#78.#79])
+        org.springframework.web.bind.annotation.RequestMapping(
+          value=["/place"]
+          method=[Lorg/springframework/web/bind/annotation/RequestMethod;.POST]
+        )
+
+  public java.lang.String list();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #13                 // Field payments:Ldemo/orders/PaymentsClient;
+         4: ldc           #19                 // String 1
+         6: invokevirtual #41                 // Method demo/orders/PaymentsClient.status:(Ljava/lang/String;)Ljava/lang/String;
+         9: aload_0
+        10: getfield      #13                 // Field payments:Ldemo/orders/PaymentsClient;
+        13: ldc           #19                 // String 1
+        15: invokevirtual #47                 // Method demo/orders/PaymentsClient.fee:(Ljava/lang/String;)Ljava/lang/String;
+        18: invokedynamic #50,  0             // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+        23: areturn
+      LineNumberTable:
+        line 10: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      24     0  this   Ldemo/orders/OrderController;
+    RuntimeVisibleAnnotations:
+      0: #74(#75=[s#81])
+        org.springframework.web.bind.annotation.RequestMapping(
+          value=["/list"]
+        )
+
+  public java.lang.String two();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=1, args_size=1
+         0: new           #54                 // class demo/orders/OrderView
+         3: dup
+         4: ldc           #19                 // String 1
+         6: invokespecial #56                 // Method demo/orders/OrderView."<init>":(Ljava/lang/String;)V
+         9: invokevirtual #59                 // Method demo/orders/OrderView.id:()Ljava/lang/String;
+        12: getstatic     #26                 // Field demo/orders/Status.NEW:Ldemo/orders/Status;
+        15: invokevirtual #63                 // Method demo/orders/Status.label:()Ljava/lang/String;
+        18: invokedynamic #50,  0             // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+        23: areturn
+      LineNumberTable:
+        line 11: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      24     0  this   Ldemo/orders/OrderController;
+    RuntimeVisibleAnnotations:
+      0: #83(#84=[s#85,s#86])
+        org.springframework.web.bind.annotation.GetMapping(
+          path=["/a","/b"]
+        )
+}
+SourceFile: "OrderController.java"
+RuntimeVisibleAnnotations:
+  0: #89()
+    org.springframework.web.bind.annotation.RestController
+  1: #74(#75=[s#90])
+    org.springframework.web.bind.annotation.RequestMapping(
+      value=["/orders"]
+    )
+BootstrapMethods:
+  0: #94 REF_invokeStatic java/lang/invoke/StringConcatFactory.makeConcatWithConstants:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+    Method arguments:
+      #92 \u0001\u0001
+InnerClasses:
+  public static final #105= #101 of #103; // Lookup=class java/lang/invoke/MethodHandles$Lookup of class java/lang/invoke/MethodHandles
+Classfile /tmp/fix/out/orders/demo/orders/OrderEvents.class
+  Last modified Nov 15, 2026; size 3053 bytes
+  SHA-256 checksum 1478445cafa39238e22c5da5953999c7683b41523d4b705e6933162503c41df3
+  Compiled from "OrderEvents.java"
+public class demo.orders.OrderEvents
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // demo/orders/OrderEvents
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 4, methods: 6, attributes: 3
+Constant pool:
+    #1 = Methodref          #2.#3         // java/lang/Object."<init>":()V
+    #2 = Class              #4            // java/lang/Object
+    #3 = NameAndType        #5:#6         // "<init>":()V
+    #4 = Utf8               java/lang/Object
+    #5 = Utf8               <init>
+    #6 = Utf8               ()V
+    #7 = Fieldref           #8.#9         // demo/orders/OrderEvents.jms:Lorg/springframework/jms/core/JmsOperations;
+    #8 = Class              #10           // demo/orders/OrderEvents
+    #9 = NameAndType        #11:#12       // jms:Lorg/springframework/jms/core/JmsOperations;
+   #10 = Utf8               demo/orders/OrderEvents
+   #11 = Utf8               jms
+   #12 = Utf8               Lorg/springframework/jms/core/JmsOperations;
+   #13 = Fieldref           #8.#14        // demo/orders/OrderEvents.kafka:Lorg/springframework/kafka/core/KafkaTemplate;
+   #14 = NameAndType        #15:#16       // kafka:Lorg/springframework/kafka/core/KafkaTemplate;
+   #15 = Utf8               kafka
+   #16 = Utf8               Lorg/springframework/kafka/core/KafkaTemplate;
+   #17 = Fieldref           #8.#18        // demo/orders/OrderEvents.ordersQueue:Ljakarta/jms/Destination;
+   #18 = NameAndType        #19:#20       // ordersQueue:Ljakarta/jms/Destination;
+   #19 = Utf8               ordersQueue
+   #20 = Utf8               Ljakarta/jms/Destination;
+   #21 = Fieldref           #8.#22        // demo/orders/OrderEvents.unusedQueue:Ljakarta/jms/Destination;
+   #22 = NameAndType        #23:#20       // unusedQueue:Ljakarta/jms/Destination;
+   #23 = Utf8               unusedQueue
+   #24 = InvokeDynamic      #0:#25        // #0:apply:(Ldemo/orders/Order;)Ljava/util/function/Function;
+   #25 = NameAndType        #26:#27       // apply:(Ldemo/orders/Order;)Ljava/util/function/Function;
+   #26 = Utf8               apply
+   #27 = Utf8               (Ldemo/orders/Order;)Ljava/util/function/Function;
+   #28 = InterfaceMethodref #29.#30       // org/springframework/jms/core/JmsOperations.send:(Ljakarta/jms/Destination;Ljava/util/function/Function;)V
+   #29 = Class              #31           // org/springframework/jms/core/JmsOperations
+   #30 = NameAndType        #32:#33       // send:(Ljakarta/jms/Destination;Ljava/util/function/Function;)V
+   #31 = Utf8               org/springframework/jms/core/JmsOperations
+   #32 = Utf8               send
+   #33 = Utf8               (Ljakarta/jms/Destination;Ljava/util/function/Function;)V
+   #34 = String             #35           // AuditQueue
+   #35 = Utf8               AuditQueue
+   #36 = InterfaceMethodref #29.#37       // org/springframework/jms/core/JmsOperations.convertAndSend:(Ljava/lang/String;Ljava/lang/Object;)V
+   #37 = NameAndType        #38:#39       // convertAndSend:(Ljava/lang/String;Ljava/lang/Object;)V
+   #38 = Utf8               convertAndSend
+   #39 = Utf8               (Ljava/lang/String;Ljava/lang/Object;)V
+   #40 = InvokeDynamic      #1:#41        // #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+   #41 = NameAndType        #42:#43       // makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+   #42 = Utf8               makeConcatWithConstants
+   #43 = Utf8               (Ljava/lang/String;)Ljava/lang/String;
+   #44 = String             #45           // payments
+   #45 = Utf8               payments
+   #46 = Methodref          #47.#48       // org/springframework/kafka/core/KafkaTemplate.send:(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+   #47 = Class              #49           // org/springframework/kafka/core/KafkaTemplate
+   #48 = NameAndType        #32:#50       // send:(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+   #49 = Utf8               org/springframework/kafka/core/KafkaTemplate
+   #50 = Utf8               (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+   #51 = Methodref          #52.#53       // demo/orders/Order.id:()Ljava/lang/String;
+   #52 = Class              #54           // demo/orders/Order
+   #53 = NameAndType        #55:#56       // id:()Ljava/lang/String;
+   #54 = Utf8               demo/orders/Order
+   #55 = Utf8               id
+   #56 = Utf8               ()Ljava/lang/String;
+   #57 = Utf8               Signature
+   #58 = Utf8               Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;
+   #59 = Utf8               (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)V
+   #60 = Utf8               Code
+   #61 = Utf8               LineNumberTable
+   #62 = Utf8               LocalVariableTable
+   #63 = Utf8               this
+   #64 = Utf8               Ldemo/orders/OrderEvents;
+   #65 = Utf8               LocalVariableTypeTable
+   #66 = Utf8               (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)V
+   #67 = Utf8               placed
+   #68 = Utf8               (Ldemo/orders/Order;)V
+   #69 = Utf8               order
+   #70 = Utf8               Ldemo/orders/Order;
+   #71 = Utf8               audited
+   #72 = Utf8               (Ljava/lang/String;)V
+   #73 = Utf8               Ljava/lang/String;
+   #74 = Utf8               regional
+   #75 = Utf8               (Ljava/lang/String;Ljava/lang/String;)V
+   #76 = Utf8               region
+   #77 = Utf8               paid
+   #78 = Utf8               lambda$placed$0
+   #79 = Utf8               (Ldemo/orders/Order;Ljava/lang/Object;)Ljava/lang/Object;
+   #80 = Utf8               session
+   #81 = Utf8               Ljava/lang/Object;
+   #82 = Utf8               SourceFile
+   #83 = Utf8               OrderEvents.java
+   #84 = Utf8               BootstrapMethods
+   #85 = MethodType         #86           //  (Ljava/lang/Object;)Ljava/lang/Object;
+   #86 = Utf8               (Ljava/lang/Object;)Ljava/lang/Object;
+   #87 = MethodHandle       6:#88         // REF_invokeStatic demo/orders/OrderEvents.lambda$placed$0:(Ldemo/orders/Order;Ljava/lang/Object;)Ljava/lang/Object;
+   #88 = Methodref          #8.#89        // demo/orders/OrderEvents.lambda$placed$0:(Ldemo/orders/Order;Ljava/lang/Object;)Ljava/lang/Object;
+   #89 = NameAndType        #78:#79       // lambda$placed$0:(Ldemo/orders/Order;Ljava/lang/Object;)Ljava/lang/Object;
+   #90 = String             #91           // orders-\u0001
+   #91 = Utf8               orders-\u0001
+   #92 = MethodHandle       6:#93         // REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+   #93 = Methodref          #94.#95       // java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+   #94 = Class              #96           // java/lang/invoke/LambdaMetafactory
+   #95 = NameAndType        #97:#98       // metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+   #96 = Utf8               java/lang/invoke/LambdaMetafactory
+   #97 = Utf8               metafactory
+   #98 = Utf8               (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+   #99 = MethodHandle       6:#100        // REF_invokeStatic java/lang/invoke/StringConcatFactory.makeConcatWithConstants:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+  #100 = Methodref          #101.#102     // java/lang/invoke/StringConcatFactory.makeConcatWithConstants:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+  #101 = Class              #103          // java/lang/invoke/StringConcatFactory
+  #102 = NameAndType        #42:#104      // makeConcatWithConstants:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+  #103 = Utf8               java/lang/invoke/StringConcatFactory
+  #104 = Utf8               (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+  #105 = Utf8               InnerClasses
+  #106 = Class              #107          // java/lang/invoke/MethodHandles$Lookup
+  #107 = Utf8               java/lang/invoke/MethodHandles$Lookup
+  #108 = Class              #109          // java/lang/invoke/MethodHandles
+  #109 = Utf8               java/lang/invoke/MethodHandles
+  #110 = Utf8               Lookup
+{
+  private final org.springframework.jms.core.JmsOperations jms;
+    descriptor: Lorg/springframework/jms/core/JmsOperations;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final org.springframework.kafka.core.KafkaTemplate<java.lang.String, java.lang.String> kafka;
+    descriptor: Lorg/springframework/kafka/core/KafkaTemplate;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+    Signature: #58                          // Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;
+
+  private final jakarta.jms.Destination ordersQueue;
+    descriptor: Ljakarta/jms/Destination;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final jakarta.jms.Destination unusedQueue;
+    descriptor: Ljakarta/jms/Destination;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public demo.orders.OrderEvents(org.springframework.jms.core.JmsOperations, org.springframework.kafka.core.KafkaTemplate<java.lang.String, java.lang.String>, jakarta.jms.Destination, jakarta.jms.Destination);
+    descriptor: (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=5, args_size=5
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field jms:Lorg/springframework/jms/core/JmsOperations;
+         9: aload_0
+        10: aload_2
+        11: putfield      #13                 // Field kafka:Lorg/springframework/kafka/core/KafkaTemplate;
+        14: aload_0
+        15: aload_3
+        16: putfield      #17                 // Field ordersQueue:Ljakarta/jms/Destination;
+        19: aload_0
+        20: aload         4
+        22: putfield      #21                 // Field unusedQueue:Ljakarta/jms/Destination;
+        25: return
+      LineNumberTable:
+        line 11: 0
+        line 12: 4
+        line 13: 25
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      26     0  this   Ldemo/orders/OrderEvents;
+            0      26     1   jms   Lorg/springframework/jms/core/JmsOperations;
+            0      26     2 kafka   Lorg/springframework/kafka/core/KafkaTemplate;
+            0      26     3 ordersQueue   Ljakarta/jms/Destination;
+            0      26     4 unusedQueue   Ljakarta/jms/Destination;
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      26     2 kafka   Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;
+    Signature: #66                          // (Lorg/springframework/jms/core/JmsOperations;Lorg/springframework/kafka/core/KafkaTemplate<Ljava/lang/String;Ljava/lang/String;>;Ljakarta/jms/Destination;Ljakarta/jms/Destination;)V
+
+  public void placed(demo.orders.Order);
+    descriptor: (Ldemo/orders/Order;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=2, args_size=2
+         0: aload_0
+         1: getfield      #7                  // Field jms:Lorg/springframework/jms/core/JmsOperations;
+         4: aload_0
+         5: getfield      #17                 // Field ordersQueue:Ljakarta/jms/Destination;
+         8: aload_1
+         9: invokedynamic #24,  0             // InvokeDynamic #0:apply:(Ldemo/orders/Order;)Ljava/util/function/Function;
+        14: invokeinterface #28,  3           // InterfaceMethod org/springframework/jms/core/JmsOperations.send:(Ljakarta/jms/Destination;Ljava/util/function/Function;)V
+        19: return
+      LineNumberTable:
+        line 14: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      20     0  this   Ldemo/orders/OrderEvents;
+            0      20     1 order   Ldemo/orders/Order;
+
+  public void audited(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=2, args_size=2
+         0: aload_0
+         1: getfield      #7                  // Field jms:Lorg/springframework/jms/core/JmsOperations;
+         4: ldc           #34                 // String AuditQueue
+         6: aload_1
+         7: invokeinterface #36,  3           // InterfaceMethod org/springframework/jms/core/JmsOperations.convertAndSend:(Ljava/lang/String;Ljava/lang/Object;)V
+        12: return
+      LineNumberTable:
+        line 15: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      13     0  this   Ldemo/orders/OrderEvents;
+            0      13     1    id   Ljava/lang/String;
+
+  public void regional(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=3, args_size=3
+         0: aload_0
+         1: getfield      #7                  // Field jms:Lorg/springframework/jms/core/JmsOperations;
+         4: aload_1
+         5: invokedynamic #40,  0             // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+        10: aload_2
+        11: invokeinterface #36,  3           // InterfaceMethod org/springframework/jms/core/JmsOperations.convertAndSend:(Ljava/lang/String;Ljava/lang/Object;)V
+        16: return
+      LineNumberTable:
+        line 16: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      17     0  this   Ldemo/orders/OrderEvents;
+            0      17     1 region   Ljava/lang/String;
+            0      17     2    id   Ljava/lang/String;
+
+  public void paid(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=2, args_size=2
+         0: aload_0
+         1: getfield      #13                 // Field kafka:Lorg/springframework/kafka/core/KafkaTemplate;
+         4: ldc           #44                 // String payments
+         6: aload_1
+         7: invokevirtual #46                 // Method org/springframework/kafka/core/KafkaTemplate.send:(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+        10: pop
+        11: return
+      LineNumberTable:
+        line 17: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0  this   Ldemo/orders/OrderEvents;
+            0      12     1    id   Ljava/lang/String;
+
+  private static java.lang.Object lambda$placed$0(demo.orders.Order, java.lang.Object);
+    descriptor: (Ldemo/orders/Order;Ljava/lang/Object;)Ljava/lang/Object;
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+      stack=1, locals=2, args_size=2
+         0: aload_0
+         1: invokevirtual #51                 // Method demo/orders/Order.id:()Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 14: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0 order   Ldemo/orders/Order;
+            0       5     1 session   Ljava/lang/Object;
+}
+SourceFile: "OrderEvents.java"
+BootstrapMethods:
+  0: #92 REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+    Method arguments:
+      #85 (Ljava/lang/Object;)Ljava/lang/Object;
+      #87 REF_invokeStatic demo/orders/OrderEvents.lambda$placed$0:(Ldemo/orders/Order;Ljava/lang/Object;)Ljava/lang/Object;
+      #85 (Ljava/lang/Object;)Ljava/lang/Object;
+  1: #99 REF_invokeStatic java/lang/invoke/StringConcatFactory.makeConcatWithConstants:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;
+    Method arguments:
+      #90 orders-\u0001
+InnerClasses:
+  public static final #110= #106 of #108; // Lookup=class java/lang/invoke/MethodHandles$Lookup of class java/lang/invoke/MethodHandles
+Classfile /tmp/fix/out/orders/demo/orders/OrderView.class
+  Last modified Nov 15, 2026; size 1340 bytes
+  SHA-256 checksum ac84fcbddfa142d59b86ced529f99fcaf37e8092852c92bc89abd9b3a535eed2
+  Compiled from "OrderView.java"
+public final class demo.orders.OrderView extends java.lang.Record
+  minor version: 0
+  major version: 65
+  flags: (0x0031) ACC_PUBLIC, ACC_FINAL, ACC_SUPER
+  this_class: #8                          // demo/orders/OrderView
+  super_class: #2                         // java/lang/Record
+  interfaces: 0, fields: 1, methods: 5, attributes: 4
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Record."<init>":()V
+   #2 = Class              #4             // java/lang/Record
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Record
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // demo/orders/OrderView.id:Ljava/lang/String;
+   #8 = Class              #10            // demo/orders/OrderView
+   #9 = NameAndType        #11:#12        // id:Ljava/lang/String;
+  #10 = Utf8               demo/orders/OrderView
+  #11 = Utf8               id
+  #12 = Utf8               Ljava/lang/String;
+  #13 = InvokeDynamic      #0:#14         // #0:toString:(Ldemo/orders/OrderView;)Ljava/lang/String;
+  #14 = NameAndType        #15:#16        // toString:(Ldemo/orders/OrderView;)Ljava/lang/String;
+  #15 = Utf8               toString
+  #16 = Utf8               (Ldemo/orders/OrderView;)Ljava/lang/String;
+  #17 = InvokeDynamic      #0:#18         // #0:hashCode:(Ldemo/orders/OrderView;)I
+  #18 = NameAndType        #19:#20        // hashCode:(Ldemo/orders/OrderView;)I
+  #19 = Utf8               hashCode
+  #20 = Utf8               (Ldemo/orders/OrderView;)I
+  #21 = InvokeDynamic      #0:#22         // #0:equals:(Ldemo/orders/OrderView;Ljava/lang/Object;)Z
+  #22 = NameAndType        #23:#24        // equals:(Ldemo/orders/OrderView;Ljava/lang/Object;)Z
+  #23 = Utf8               equals
+  #24 = Utf8               (Ldemo/orders/OrderView;Ljava/lang/Object;)Z
+  #25 = Utf8               (Ljava/lang/String;)V
+  #26 = Utf8               Code
+  #27 = Utf8               LineNumberTable
+  #28 = Utf8               LocalVariableTable
+  #29 = Utf8               this
+  #30 = Utf8               Ldemo/orders/OrderView;
+  #31 = Utf8               MethodParameters
+  #32 = Utf8               ()Ljava/lang/String;
+  #33 = Utf8               ()I
+  #34 = Utf8               (Ljava/lang/Object;)Z
+  #35 = Utf8               o
+  #36 = Utf8               Ljava/lang/Object;
+  #37 = Utf8               SourceFile
+  #38 = Utf8               OrderView.java
+  #39 = Utf8               Record
+  #40 = Utf8               BootstrapMethods
+  #41 = String             #11            // id
+  #42 = MethodHandle       1:#7           // REF_getField demo/orders/OrderView.id:Ljava/lang/String;
+  #43 = MethodHandle       6:#44          // REF_invokeStatic java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #44 = Methodref          #45.#46        // java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #45 = Class              #47            // java/lang/runtime/ObjectMethods
+  #46 = NameAndType        #48:#49        // bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #47 = Utf8               java/lang/runtime/ObjectMethods
+  #48 = Utf8               bootstrap
+  #49 = Utf8               (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+  #50 = Utf8               InnerClasses
+  #51 = Class              #52            // java/lang/invoke/MethodHandles$Lookup
+  #52 = Utf8               java/lang/invoke/MethodHandles$Lookup
+  #53 = Class              #54            // java/lang/invoke/MethodHandles
+  #54 = Utf8               java/lang/invoke/MethodHandles
+  #55 = Utf8               Lookup
+{
+  private final java.lang.String id;
+    descriptor: Ljava/lang/String;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public demo.orders.OrderView(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Record."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field id:Ljava/lang/String;
+         9: return
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Ldemo/orders/OrderView;
+            0      10     1    id   Ljava/lang/String;
+    MethodParameters:
+      Name                           Flags
+      id
+
+  public final java.lang.String toString();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokedynamic #13,  0             // InvokeDynamic #0:toString:(Ldemo/orders/OrderView;)Ljava/lang/String;
+         6: areturn
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Ldemo/orders/OrderView;
+
+  public final int hashCode();
+    descriptor: ()I
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokedynamic #17,  0             // InvokeDynamic #0:hashCode:(Ldemo/orders/OrderView;)I
+         6: ireturn
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Ldemo/orders/OrderView;
+
+  public final boolean equals(java.lang.Object);
+    descriptor: (Ljava/lang/Object;)Z
+    flags: (0x0011) ACC_PUBLIC, ACC_FINAL
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: aload_1
+         2: invokedynamic #21,  0             // InvokeDynamic #0:equals:(Ldemo/orders/OrderView;Ljava/lang/Object;)Z
+         7: ireturn
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   Ldemo/orders/OrderView;
+            0       8     1     o   Ljava/lang/Object;
+
+  public java.lang.String id();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field id:Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/orders/OrderView;
+}
+SourceFile: "OrderView.java"
+Record:
+  java.lang.String id;
+    descriptor: Ljava/lang/String;
+
+BootstrapMethods:
+  0: #43 REF_invokeStatic java/lang/runtime/ObjectMethods.bootstrap:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/TypeDescriptor;Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/invoke/MethodHandle;)Ljava/lang/Object;
+    Method arguments:
+      #8 demo/orders/OrderView
+      #41 id
+      #42 REF_getField demo/orders/OrderView.id:Ljava/lang/String;
+InnerClasses:
+  public static final #55= #51 of #53;    // Lookup=class java/lang/invoke/MethodHandles$Lookup of class java/lang/invoke/MethodHandles
+Classfile /tmp/fix/out/orders/demo/orders/OrdersListener.class
+  Last modified Nov 15, 2026; size 620 bytes
+  SHA-256 checksum ef137101ef71a561099a81b895f05c33f7ceb6482aba2a4dbc3ade95778e3c54
+  Compiled from "OrdersListener.java"
+public class demo.orders.OrdersListener implements jakarta.jms.MessageListener
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // demo/orders/OrdersListener
+  super_class: #2                         // java/lang/Object
+  interfaces: 1, fields: 1, methods: 2, attributes: 1
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // demo/orders/OrdersListener.inventory:Ldemo/orders/Inventory;
+   #8 = Class              #10            // demo/orders/OrdersListener
+   #9 = NameAndType        #11:#12        // inventory:Ldemo/orders/Inventory;
+  #10 = Utf8               demo/orders/OrdersListener
+  #11 = Utf8               inventory
+  #12 = Utf8               Ldemo/orders/Inventory;
+  #13 = Methodref          #14.#15        // demo/orders/Inventory.reserve:()V
+  #14 = Class              #16            // demo/orders/Inventory
+  #15 = NameAndType        #17:#6         // reserve:()V
+  #16 = Utf8               demo/orders/Inventory
+  #17 = Utf8               reserve
+  #18 = Class              #19            // jakarta/jms/MessageListener
+  #19 = Utf8               jakarta/jms/MessageListener
+  #20 = Utf8               (Ldemo/orders/Inventory;)V
+  #21 = Utf8               Code
+  #22 = Utf8               LineNumberTable
+  #23 = Utf8               LocalVariableTable
+  #24 = Utf8               this
+  #25 = Utf8               Ldemo/orders/OrdersListener;
+  #26 = Utf8               onMessage
+  #27 = Utf8               (Ljakarta/jms/Message;)V
+  #28 = Utf8               message
+  #29 = Utf8               Ljakarta/jms/Message;
+  #30 = Utf8               SourceFile
+  #31 = Utf8               OrdersListener.java
+{
+  private final demo.orders.Inventory inventory;
+    descriptor: Ldemo/orders/Inventory;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public demo.orders.OrdersListener(demo.orders.Inventory);
+    descriptor: (Ldemo/orders/Inventory;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field inventory:Ldemo/orders/Inventory;
+         9: return
+      LineNumberTable:
+        line 6: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Ldemo/orders/OrdersListener;
+            0      10     1 inventory   Ldemo/orders/Inventory;
+
+  public void onMessage(jakarta.jms.Message);
+    descriptor: (Ljakarta/jms/Message;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=2, args_size=2
+         0: aload_0
+         1: getfield      #7                  // Field inventory:Ldemo/orders/Inventory;
+         4: invokevirtual #13                 // Method demo/orders/Inventory.reserve:()V
+         7: return
+      LineNumberTable:
+        line 7: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   Ldemo/orders/OrdersListener;
+            0       8     1 message   Ljakarta/jms/Message;
+}
+SourceFile: "OrdersListener.java"
+Classfile /tmp/fix/out/orders/demo/orders/PaymentsClient.class
+  Last modified Nov 15, 2026; size 2773 bytes
+  SHA-256 checksum 25156ad4106313e3817ee955ab478ae360abd4e71f8f031b325e5b5431a9e2a4
+  Compiled from "PaymentsClient.java"
+public class demo.orders.PaymentsClient
+  minor version: 0
+  major version: 65
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // demo/orders/PaymentsClient
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 2, methods: 4, attributes: 3
+Constant pool:
+    #1 = Methodref          #2.#3         // java/lang/Object."<init>":()V
+    #2 = Class              #4            // java/lang/Object
+    #3 = NameAndType        #5:#6         // "<init>":()V
+    #4 = Utf8               java/lang/Object
+    #5 = Utf8               <init>
+    #6 = Utf8               ()V
+    #7 = Fieldref           #8.#9         // demo/orders/PaymentsClient.rest:Lorg/springframework/web/client/RestClient;
+    #8 = Class              #10           // demo/orders/PaymentsClient
+    #9 = NameAndType        #11:#12       // rest:Lorg/springframework/web/client/RestClient;
+   #10 = Utf8               demo/orders/PaymentsClient
+   #11 = Utf8               rest
+   #12 = Utf8               Lorg/springframework/web/client/RestClient;
+   #13 = Fieldref           #8.#14        // demo/orders/PaymentsClient.template:Lorg/springframework/web/client/RestTemplate;
+   #14 = NameAndType        #15:#16       // template:Lorg/springframework/web/client/RestTemplate;
+   #15 = Utf8               template
+   #16 = Utf8               Lorg/springframework/web/client/RestTemplate;
+   #17 = InterfaceMethodref #18.#19       // org/springframework/web/client/RestClient.get:()Lorg/springframework/web/client/RestClient$Spec;
+   #18 = Class              #20           // org/springframework/web/client/RestClient
+   #19 = NameAndType        #21:#22       // get:()Lorg/springframework/web/client/RestClient$Spec;
+   #20 = Utf8               org/springframework/web/client/RestClient
+   #21 = Utf8               get
+   #22 = Utf8               ()Lorg/springframework/web/client/RestClient$Spec;
+   #23 = InvokeDynamic      #0:#24        // #0:apply:(Ljava/lang/String;)Ljava/util/function/Function;
+   #24 = NameAndType        #25:#26       // apply:(Ljava/lang/String;)Ljava/util/function/Function;
+   #25 = Utf8               apply
+   #26 = Utf8               (Ljava/lang/String;)Ljava/util/function/Function;
+   #27 = InterfaceMethodref #28.#29       // org/springframework/web/client/RestClient$Spec.uri:(Ljava/util/function/Function;)Lorg/springframework/web/client/RestClient$Spec;
+   #28 = Class              #30           // org/springframework/web/client/RestClient$Spec
+   #29 = NameAndType        #31:#32       // uri:(Ljava/util/function/Function;)Lorg/springframework/web/client/RestClient$Spec;
+   #30 = Utf8               org/springframework/web/client/RestClient$Spec
+   #31 = Utf8               uri
+   #32 = Utf8               (Ljava/util/function/Function;)Lorg/springframework/web/client/RestClient$Spec;
+   #33 = InterfaceMethodref #28.#34       // org/springframework/web/client/RestClient$Spec.retrieve:()Lorg/springframework/web/client/RestClient$Resp;
+   #34 = NameAndType        #35:#36       // retrieve:()Lorg/springframework/web/client/RestClient$Resp;
+   #35 = Utf8               retrieve
+   #36 = Utf8               ()Lorg/springframework/web/client/RestClient$Resp;
+   #37 = Class              #38           // java/lang/String
+   #38 = Utf8               java/lang/String
+   #39 = InterfaceMethodref #40.#41       // org/springframework/web/client/RestClient$Resp.body:(Ljava/lang/Class;)Ljava/lang/Object;
+   #40 = Class              #42           // org/springframework/web/client/RestClient$Resp
+   #41 = NameAndType        #43:#44       // body:(Ljava/lang/Class;)Ljava/lang/Object;
+   #42 = Utf8               org/springframework/web/client/RestClient$Resp
+   #43 = Utf8               body
+   #44 = Utf8               (Ljava/lang/Class;)Ljava/lang/Object;
+   #45 = String             #46           // http://payments/payments/fee/{id}
+   #46 = Utf8               http://payments/payments/fee/{id}
+   #47 = Methodref          #48.#49       // org/springframework/web/client/RestTemplate.getForObject:(Ljava/lang/String;Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
+   #48 = Class              #50           // org/springframework/web/client/RestTemplate
+   #49 = NameAndType        #51:#52       // getForObject:(Ljava/lang/String;Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
+   #50 = Utf8               org/springframework/web/client/RestTemplate
+   #51 = Utf8               getForObject
+   #52 = Utf8               (Ljava/lang/String;Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
+   #53 = String             #54           // /payments/status
+   #54 = Utf8               /payments/status
+   #55 = InterfaceMethodref #56.#57       // org/springframework/web/client/RestClient$UriBuilder.path:(Ljava/lang/String;)Lorg/springframework/web/client/RestClient$UriBuilder;
+   #56 = Class              #58           // org/springframework/web/client/RestClient$UriBuilder
+   #57 = NameAndType        #59:#60       // path:(Ljava/lang/String;)Lorg/springframework/web/client/RestClient$UriBuilder;
+   #58 = Utf8               org/springframework/web/client/RestClient$UriBuilder
+   #59 = Utf8               path
+   #60 = Utf8               (Ljava/lang/String;)Lorg/springframework/web/client/RestClient$UriBuilder;
+   #61 = String             #62           // id
+   #62 = Utf8               id
+   #63 = InterfaceMethodref #56.#64       // org/springframework/web/client/RestClient$UriBuilder.queryParam:(Ljava/lang/String;Ljava/lang/Object;)Lorg/springframework/web/client/RestClient$UriBuilder;
+   #64 = NameAndType        #65:#66       // queryParam:(Ljava/lang/String;Ljava/lang/Object;)Lorg/springframework/web/client/RestClient$UriBuilder;
+   #65 = Utf8               queryParam
+   #66 = Utf8               (Ljava/lang/String;Ljava/lang/Object;)Lorg/springframework/web/client/RestClient$UriBuilder;
+   #67 = InterfaceMethodref #56.#68       // org/springframework/web/client/RestClient$UriBuilder.build:()Ljava/net/URI;
+   #68 = NameAndType        #69:#70       // build:()Ljava/net/URI;
+   #69 = Utf8               build
+   #70 = Utf8               ()Ljava/net/URI;
+   #71 = Utf8               (Lorg/springframework/web/client/RestClient;Lorg/springframework/web/client/RestTemplate;)V
+   #72 = Utf8               Code
+   #73 = Utf8               LineNumberTable
+   #74 = Utf8               LocalVariableTable
+   #75 = Utf8               this
+   #76 = Utf8               Ldemo/orders/PaymentsClient;
+   #77 = Utf8               status
+   #78 = Utf8               (Ljava/lang/String;)Ljava/lang/String;
+   #79 = Utf8               Ljava/lang/String;
+   #80 = Utf8               fee
+   #81 = Utf8               lambda$status$0
+   #82 = Utf8               (Ljava/lang/String;Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+   #83 = Utf8               u
+   #84 = Utf8               Lorg/springframework/web/client/RestClient$UriBuilder;
+   #85 = Utf8               SourceFile
+   #86 = Utf8               PaymentsClient.java
+   #87 = Utf8               BootstrapMethods
+   #88 = MethodType         #89           //  (Ljava/lang/Object;)Ljava/lang/Object;
+   #89 = Utf8               (Ljava/lang/Object;)Ljava/lang/Object;
+   #90 = MethodHandle       6:#91         // REF_invokeStatic demo/orders/PaymentsClient.lambda$status$0:(Ljava/lang/String;Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+   #91 = Methodref          #8.#92        // demo/orders/PaymentsClient.lambda$status$0:(Ljava/lang/String;Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+   #92 = NameAndType        #81:#82       // lambda$status$0:(Ljava/lang/String;Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+   #93 = MethodType         #94           //  (Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+   #94 = Utf8               (Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+   #95 = MethodHandle       6:#96         // REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+   #96 = Methodref          #97.#98       // java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+   #97 = Class              #99           // java/lang/invoke/LambdaMetafactory
+   #98 = NameAndType        #100:#101     // metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+   #99 = Utf8               java/lang/invoke/LambdaMetafactory
+  #100 = Utf8               metafactory
+  #101 = Utf8               (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+  #102 = Utf8               InnerClasses
+  #103 = Utf8               Spec
+  #104 = Utf8               Resp
+  #105 = Utf8               UriBuilder
+  #106 = Class              #107          // java/lang/invoke/MethodHandles$Lookup
+  #107 = Utf8               java/lang/invoke/MethodHandles$Lookup
+  #108 = Class              #109          // java/lang/invoke/MethodHandles
+  #109 = Utf8               java/lang/invoke/MethodHandles
+  #110 = Utf8               Lookup
+{
+  private final org.springframework.web.client.RestClient rest;
+    descriptor: Lorg/springframework/web/client/RestClient;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final org.springframework.web.client.RestTemplate template;
+    descriptor: Lorg/springframework/web/client/RestTemplate;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public demo.orders.PaymentsClient(org.springframework.web.client.RestClient, org.springframework.web.client.RestTemplate);
+    descriptor: (Lorg/springframework/web/client/RestClient;Lorg/springframework/web/client/RestTemplate;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=3, args_size=3
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field rest:Lorg/springframework/web/client/RestClient;
+         9: aload_0
+        10: aload_2
+        11: putfield      #13                 // Field template:Lorg/springframework/web/client/RestTemplate;
+        14: return
+      LineNumberTable:
+        line 7: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      15     0  this   Ldemo/orders/PaymentsClient;
+            0      15     1  rest   Lorg/springframework/web/client/RestClient;
+            0      15     2 template   Lorg/springframework/web/client/RestTemplate;
+
+  public java.lang.String status(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: getfield      #7                  // Field rest:Lorg/springframework/web/client/RestClient;
+         4: invokeinterface #17,  1           // InterfaceMethod org/springframework/web/client/RestClient.get:()Lorg/springframework/web/client/RestClient$Spec;
+         9: aload_1
+        10: invokedynamic #23,  0             // InvokeDynamic #0:apply:(Ljava/lang/String;)Ljava/util/function/Function;
+        15: invokeinterface #27,  2           // InterfaceMethod org/springframework/web/client/RestClient$Spec.uri:(Ljava/util/function/Function;)Lorg/springframework/web/client/RestClient$Spec;
+        20: invokeinterface #33,  1           // InterfaceMethod org/springframework/web/client/RestClient$Spec.retrieve:()Lorg/springframework/web/client/RestClient$Resp;
+        25: ldc           #37                 // class java/lang/String
+        27: invokeinterface #39,  2           // InterfaceMethod org/springframework/web/client/RestClient$Resp.body:(Ljava/lang/Class;)Ljava/lang/Object;
+        32: checkcast     #37                 // class java/lang/String
+        35: areturn
+      LineNumberTable:
+        line 9: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      36     0  this   Ldemo/orders/PaymentsClient;
+            0      36     1    id   Ljava/lang/String;
+
+  public java.lang.String fee(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=7, locals=2, args_size=2
+         0: aload_0
+         1: getfield      #13                 // Field template:Lorg/springframework/web/client/RestTemplate;
+         4: ldc           #45                 // String http://payments/payments/fee/{id}
+         6: ldc           #37                 // class java/lang/String
+         8: iconst_1
+         9: anewarray     #2                  // class java/lang/Object
+        12: dup
+        13: iconst_0
+        14: aload_1
+        15: aastore
+        16: invokevirtual #47                 // Method org/springframework/web/client/RestTemplate.getForObject:(Ljava/lang/String;Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
+        19: checkcast     #37                 // class java/lang/String
+        22: areturn
+      LineNumberTable:
+        line 11: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      23     0  this   Ldemo/orders/PaymentsClient;
+            0      23     1    id   Ljava/lang/String;
+
+  private static java.net.URI lambda$status$0(java.lang.String, org.springframework.web.client.RestClient$UriBuilder);
+    descriptor: (Ljava/lang/String;Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+      stack=3, locals=2, args_size=2
+         0: aload_1
+         1: ldc           #53                 // String /payments/status
+         3: invokeinterface #55,  2           // InterfaceMethod org/springframework/web/client/RestClient$UriBuilder.path:(Ljava/lang/String;)Lorg/springframework/web/client/RestClient$UriBuilder;
+         8: ldc           #61                 // String id
+        10: aload_0
+        11: invokeinterface #63,  3           // InterfaceMethod org/springframework/web/client/RestClient$UriBuilder.queryParam:(Ljava/lang/String;Ljava/lang/Object;)Lorg/springframework/web/client/RestClient$UriBuilder;
+        16: invokeinterface #67,  1           // InterfaceMethod org/springframework/web/client/RestClient$UriBuilder.build:()Ljava/net/URI;
+        21: areturn
+      LineNumberTable:
+        line 9: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      22     0    id   Ljava/lang/String;
+            0      22     1     u   Lorg/springframework/web/client/RestClient$UriBuilder;
+}
+SourceFile: "PaymentsClient.java"
+BootstrapMethods:
+  0: #95 REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+    Method arguments:
+      #88 (Ljava/lang/Object;)Ljava/lang/Object;
+      #90 REF_invokeStatic demo/orders/PaymentsClient.lambda$status$0:(Ljava/lang/String;Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+      #93 (Lorg/springframework/web/client/RestClient$UriBuilder;)Ljava/net/URI;
+InnerClasses:
+  public static #103= #28 of #18;         // Spec=class org/springframework/web/client/RestClient$Spec of class org/springframework/web/client/RestClient
+  public static #104= #40 of #18;         // Resp=class org/springframework/web/client/RestClient$Resp of class org/springframework/web/client/RestClient
+  public static #105= #56 of #18;         // UriBuilder=class org/springframework/web/client/RestClient$UriBuilder of class org/springframework/web/client/RestClient
+  public static final #110= #106 of #108; // Lookup=class java/lang/invoke/MethodHandles$Lookup of class java/lang/invoke/MethodHandles
+Classfile /tmp/fix/out/orders/demo/orders/Status.class
+  Last modified Nov 15, 2026; size 1117 bytes
+  SHA-256 checksum da2273f96fc15753cbae6abf3c9377dad3d86478209dba2adf2c36fd20637e4b
+  Compiled from "Status.java"
+public final class demo.orders.Status extends java.lang.Enum<demo.orders.Status>
+  minor version: 0
+  major version: 65
+  flags: (0x4031) ACC_PUBLIC, ACC_FINAL, ACC_SUPER, ACC_ENUM
+  this_class: #1                          // demo/orders/Status
+  super_class: #20                        // java/lang/Enum
+  interfaces: 0, fields: 3, methods: 6, attributes: 2
+Constant pool:
+   #1 = Class              #2             // demo/orders/Status
+   #2 = Utf8               demo/orders/Status
+   #3 = Fieldref           #1.#4          // demo/orders/Status.NEW:Ldemo/orders/Status;
+   #4 = NameAndType        #5:#6          // NEW:Ldemo/orders/Status;
+   #5 = Utf8               NEW
+   #6 = Utf8               Ldemo/orders/Status;
+   #7 = Fieldref           #1.#8          // demo/orders/Status.PAID:Ldemo/orders/Status;
+   #8 = NameAndType        #9:#6          // PAID:Ldemo/orders/Status;
+   #9 = Utf8               PAID
+  #10 = Fieldref           #1.#11         // demo/orders/Status.$VALUES:[Ldemo/orders/Status;
+  #11 = NameAndType        #12:#13        // $VALUES:[Ldemo/orders/Status;
+  #12 = Utf8               $VALUES
+  #13 = Utf8               [Ldemo/orders/Status;
+  #14 = Methodref          #15.#16        // "[Ldemo/orders/Status;".clone:()Ljava/lang/Object;
+  #15 = Class              #13            // "[Ldemo/orders/Status;"
+  #16 = NameAndType        #17:#18        // clone:()Ljava/lang/Object;
+  #17 = Utf8               clone
+  #18 = Utf8               ()Ljava/lang/Object;
+  #19 = Methodref          #20.#21        // java/lang/Enum.valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+  #20 = Class              #22            // java/lang/Enum
+  #21 = NameAndType        #23:#24        // valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+  #22 = Utf8               java/lang/Enum
+  #23 = Utf8               valueOf
+  #24 = Utf8               (Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+  #25 = Methodref          #20.#26        // java/lang/Enum."<init>":(Ljava/lang/String;I)V
+  #26 = NameAndType        #27:#28        // "<init>":(Ljava/lang/String;I)V
+  #27 = Utf8               <init>
+  #28 = Utf8               (Ljava/lang/String;I)V
+  #29 = Methodref          #1.#30         // demo/orders/Status.name:()Ljava/lang/String;
+  #30 = NameAndType        #31:#32        // name:()Ljava/lang/String;
+  #31 = Utf8               name
+  #32 = Utf8               ()Ljava/lang/String;
+  #33 = String             #5             // NEW
+  #34 = Methodref          #1.#26         // demo/orders/Status."<init>":(Ljava/lang/String;I)V
+  #35 = String             #9             // PAID
+  #36 = Methodref          #1.#37         // demo/orders/Status.$values:()[Ldemo/orders/Status;
+  #37 = NameAndType        #38:#39        // $values:()[Ldemo/orders/Status;
+  #38 = Utf8               $values
+  #39 = Utf8               ()[Ldemo/orders/Status;
+  #40 = Utf8               values
+  #41 = Utf8               Code
+  #42 = Utf8               LineNumberTable
+  #43 = Utf8               (Ljava/lang/String;)Ldemo/orders/Status;
+  #44 = Utf8               LocalVariableTable
+  #45 = Utf8               Ljava/lang/String;
+  #46 = Utf8               MethodParameters
+  #47 = Utf8               this
+  #48 = Utf8               Signature
+  #49 = Utf8               ()V
+  #50 = Utf8               label
+  #51 = Utf8               <clinit>
+  #52 = Utf8               Ljava/lang/Enum<Ldemo/orders/Status;>;
+  #53 = Utf8               SourceFile
+  #54 = Utf8               Status.java
+{
+  public static final demo.orders.Status NEW;
+    descriptor: Ldemo/orders/Status;
+    flags: (0x4019) ACC_PUBLIC, ACC_STATIC, ACC_FINAL, ACC_ENUM
+
+  public static final demo.orders.Status PAID;
+    descriptor: Ldemo/orders/Status;
+    flags: (0x4019) ACC_PUBLIC, ACC_STATIC, ACC_FINAL, ACC_ENUM
+
+  private static final demo.orders.Status[] $VALUES;
+    descriptor: [Ldemo/orders/Status;
+    flags: (0x101a) ACC_PRIVATE, ACC_STATIC, ACC_FINAL, ACC_SYNTHETIC
+
+  public static demo.orders.Status[] values();
+    descriptor: ()[Ldemo/orders/Status;
+    flags: (0x0009) ACC_PUBLIC, ACC_STATIC
+    Code:
+      stack=1, locals=0, args_size=0
+         0: getstatic     #10                 // Field $VALUES:[Ldemo/orders/Status;
+         3: invokevirtual #14                 // Method "[Ldemo/orders/Status;".clone:()Ljava/lang/Object;
+         6: checkcast     #15                 // class "[Ldemo/orders/Status;"
+         9: areturn
+      LineNumberTable:
+        line 1: 0
+
+  public static demo.orders.Status valueOf(java.lang.String);
+    descriptor: (Ljava/lang/String;)Ldemo/orders/Status;
+    flags: (0x0009) ACC_PUBLIC, ACC_STATIC
+    Code:
+      stack=2, locals=1, args_size=1
+         0: ldc           #1                  // class demo/orders/Status
+         2: aload_0
+         3: invokestatic  #19                 // Method java/lang/Enum.valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+         6: checkcast     #1                  // class demo/orders/Status
+         9: areturn
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  name   Ljava/lang/String;
+    MethodParameters:
+      Name                           Flags
+      <no name>                      mandated
+
+  private demo.orders.Status();
+    descriptor: (Ljava/lang/String;I)V
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=3, locals=3, args_size=3
+         0: aload_0
+         1: aload_1
+         2: iload_2
+         3: invokespecial #25                 // Method java/lang/Enum."<init>":(Ljava/lang/String;I)V
+         6: return
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   Ldemo/orders/Status;
+    MethodParameters:
+      Name                           Flags
+      <no name>                      synthetic
+      <no name>                      synthetic
+    Signature: #49                          // ()V
+
+  public java.lang.String label();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokevirtual #29                 // Method name:()Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 1: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Ldemo/orders/Status;
+
+  private static demo.orders.Status[] $values();
+    descriptor: ()[Ldemo/orders/Status;
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+      stack=4, locals=0, args_size=0
+         0: iconst_2
+         1: anewarray     #1                  // class demo/orders/Status
+         4: dup
+         5: iconst_0
+         6: getstatic     #3                  // Field NEW:Ldemo/orders/Status;
+         9: aastore
+        10: dup
+        11: iconst_1
+        12: getstatic     #7                  // Field PAID:Ldemo/orders/Status;
+        15: aastore
+        16: areturn
+      LineNumberTable:
+        line 1: 0
+
+  static {};
+    descriptor: ()V
+    flags: (0x0008) ACC_STATIC
+    Code:
+      stack=4, locals=0, args_size=0
+         0: new           #1                  // class demo/orders/Status
+         3: dup
+         4: ldc           #33                 // String NEW
+         6: iconst_0
+         7: invokespecial #34                 // Method "<init>":(Ljava/lang/String;I)V
+        10: putstatic     #3                  // Field NEW:Ldemo/orders/Status;
+        13: new           #1                  // class demo/orders/Status
+        16: dup
+        17: ldc           #35                 // String PAID
+        19: iconst_1
+        20: invokespecial #34                 // Method "<init>":(Ljava/lang/String;I)V
+        23: putstatic     #7                  // Field PAID:Ldemo/orders/Status;
+        26: invokestatic  #36                 // Method $values:()[Ldemo/orders/Status;
+        29: putstatic     #10                 // Field $VALUES:[Ldemo/orders/Status;
+        32: return
+      LineNumberTable:
+        line 1: 0
+}
+Signature: #52                          // Ljava/lang/Enum<Ldemo/orders/Status;>;
+SourceFile: "Status.java"
