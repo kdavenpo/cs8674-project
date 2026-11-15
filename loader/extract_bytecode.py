@@ -50,7 +50,8 @@ MEMBER_REF = re.compile(r'^(?:("\[[^"]+"|[\w/$]+)\.)?("?[\w$<>]+"?):(\S+)$')
 INVOKE_DYNAMIC = re.compile(r"^#(\d+):")
 BOOTSTRAP = re.compile(r"^  (\d+): #\d+ REF_\w+ ([\w/$]+)\.(\w+):")
 HANDLE = re.compile(r"^      #\d+ REF_(\w+) ([\w/$]+)\.(\"?[\w$<>]+\"?):(\S+)$")
-LOCAL = re.compile(r"^\s+\d+\s+\d+\s+\d+\s+\S+\s+(\S+)$")
+# A LocalVariableTable row: start, length, slot, name, type
+LOCAL = re.compile(r"^\s+(\d+)\s+\d+\s+(\d+)\s+(\S+)\s+(\S+)$")
 # Any instruction: "   4: aload_1", "  22: aload  4", "  10: ldc  #27  // String audit"
 OPCODE = re.compile(r"^\s+\d+: ([a-z]\w*)\s*(.*)$")
 LOAD = re.compile(r"^[ailfd]load(?:_(\d))?$")
@@ -111,14 +112,14 @@ def indent(line):
 BINARY = {f"{t}{op}" for t in "ilfd" for op in ("add", "sub", "mul", "div", "rem")} | \
          {f"{t}{op}" for t in "il" for op in ("and", "or", "xor", "shl", "shr", "ushr")} | \
          {"lcmp", "fcmpl", "fcmpg", "dcmpl", "dcmpg"}
-UNARY = {"ineg", "lneg", "fneg", "dneg", "arraylength", "instanceof", "newarray", "anewarray"} | \
+UNARY = {"ineg", "lneg", "fneg", "dneg", "arraylength", "instanceof", "newarray"} | \
         {f"{a}2{b}" for a in "ilfd" for b in "ilfdbcs" if a != b}
 PUSH_VALUE = {"aconst_null", "bipush", "sipush"}
 PUSH_VALUE_PREFIX = ("iconst_", "lconst_", "fconst_", "dconst_")
 POP = {"pop": 1, "pop2": 1, "monitorenter": 1, "monitorexit": 1, "ifeq": 1, "ifne": 1, "iflt": 1,
        "ifge": 1, "ifgt": 1, "ifle": 1, "ifnull": 1, "ifnonnull": 1, "if_icmpeq": 2, "if_icmpne": 2,
        "if_icmplt": 2, "if_icmpge": 2, "if_icmpgt": 2, "if_icmple": 2, "if_acmpeq": 2, "if_acmpne": 2,
-       "iastore": 3, "lastore": 3, "fastore": 3, "dastore": 3, "aastore": 3, "bastore": 3,
+       "iastore": 3, "lastore": 3, "fastore": 3, "dastore": 3, "bastore": 3,
        "castore": 3, "sastore": 3}
 ARRAY_LOAD = {"iaload", "laload", "faload", "daload", "aaload", "baload", "caload", "saload"}
 END = {"goto", "goto_w", "return", "ireturn", "lreturn", "freturn", "dreturn", "areturn", "athrow",
@@ -132,11 +133,11 @@ class Frame:
     "not known" rather than a wrong source."""
 
     def __init__(self, params, static):
-        self.local, slot = {}, 0
+        self.local, slot, self.param_at = {}, 0, {}
         if not static:
             self.local[0], slot = ["this"], 1
         for i, p in enumerate(params):
-            self.local[slot] = ["param", i]
+            self.local[slot], self.param_at[slot] = ["param", i], i
             slot += 2 if p in ("long", "double") else 1
         self.stack, self.stores = [], []
 
@@ -172,6 +173,13 @@ class Frame:
             self.stores.append([owner_of(m.group(1), cls), m.group(2), value])
         elif opcode == "new":
             self.push(["new", dotted(ref)])
+        elif opcode == "anewarray":                 # an array of objects: varargs such as ("a", "b")
+            self.pop()
+            self.push(["array", []])
+        elif opcode == "aastore":
+            array, _, value = self.pop(3)
+            if array and array[0] == "array":
+                array[1].append(value)
         elif opcode == "dup":
             self.push(self.stack[-1] if self.stack else None)
         elif opcode == "dup_x1":
@@ -306,7 +314,9 @@ def read_member(lines, i, header, cls):
     else:
         # a constructor is named after its class; a static initializer ("static {}") is <clinit>
         name = header[:header.index("(")].split()[-1] if "(" in header else "<clinit>"
-        member.update(name=name, parameters=parameters(descriptor), calls=[], dynamic=[])
+        member.update(name=name, parameters=parameters(descriptor), returns=java_type(descriptor[descriptor.index(")") + 1:])
+                      if not descriptor.endswith(")V") else "void", parameter_names=[None] * len(parameters(descriptor)),
+                      calls=[], dynamic=[])
         frame = Frame(member["parameters"], "ACC_STATIC" in flags)
     i += 2
     while i < len(lines) and lines[i].strip() and lines[i] != "}":
@@ -342,7 +352,10 @@ def read_member(lines, i, header, cls):
                 elif kind == "InvokeDynamic":
                     member["dynamic"].append(int(INVOKE_DYNAMIC.match(ref).group(1)))
             elif local:
-                types |= named_types(local.group(1))
+                start, slot, local_name, local_type = local.groups()
+                types |= named_types(local_type)
+                if start == "0" and int(slot) in frame.param_at and PARAMS.fullmatch(local_type):   # a parameter's name (-g)
+                    member["parameter_names"][frame.param_at[int(slot)]] = local_name
         i += 1
     if kind_of == "field":     # the types inside the field's generics: List<Pet> -> Pet
         member["signature_types"] = sorted(types - named_types(descriptor))

@@ -59,7 +59,9 @@ def crossing_calls(con, membership):
     in-process (a data object's method, a constructor) are left out, as in analysis.runtime."""
     own, parent, data = owners(con), methods(con), data_objects(con)
     found = set()
-    for src, dst, sites in con.execute("SELECT src_node, dst_node, value FROM edge_fact WHERE edge_type = 'calls'"):
+    # A message through a queue is not an API call; the queue shows under Data (DECISIONS 49).
+    for src, dst, sites in con.execute("SELECT src_node, dst_node, value FROM edge_fact "
+                                       "WHERE edge_type = 'calls' AND measure <> 'via_queue'"):
         if stays_local(dst, parent, data):
             continue
         for a in own.get(src, [src]):

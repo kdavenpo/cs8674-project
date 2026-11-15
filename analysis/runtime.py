@@ -42,7 +42,9 @@ def calls_by_endpoint(con):
     for endpoint, method in con.execute(
             "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method'"):
         reach[endpoint].add(method)
-    calls = [(a, b) for a, b in con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'calls'")
+    # A message through a queue is not waited for (DECISIONS 33, 49), so it is not a remote call here.
+    calls = [(a, b) for a, b in con.execute("SELECT src_node, dst_node FROM edge_fact "
+                                            "WHERE edge_type = 'calls' AND measure <> 'via_queue'")
              if not stays_local(b, parent, data)]
 
     def node(x, endpoint):

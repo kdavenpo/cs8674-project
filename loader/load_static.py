@@ -16,6 +16,7 @@ from collections import Counter, defaultdict, deque
 from pathlib import Path
 
 from loader.db import connect
+from loader.messaging import load_messaging
 
 # Constants
 
@@ -167,7 +168,7 @@ def targets(call, classes, below):
     - A call to an interface also reaches each analyzed class or interface below it that
       declares the method, such as a default store() that calls save (DECISIONS 25).
     """
-    receiver, name, params, _ = call
+    receiver, name, params, *_ = call
     m = declared(receiver, name, params, classes)
     if m and m["id"].startswith(receiver + "::"):
         found = [(m["id"], "declared")]
@@ -406,6 +407,7 @@ def main(facts_path, db_path):
     with con:
         load_nodes(con, facts)
         dropped = load_calls(con, facts)
+        not_placed = load_messaging(con, facts)       # queues (DECISIONS 49), before the endpoints' reach
         load_types(con, facts)
         load_tables(con, facts)
         load_persists(con, facts)
@@ -428,6 +430,9 @@ def main(facts_path, db_path):
 
     for reason, n in sorted(dropped.items()):
         print(f"    dropped, {reason}: {n}")
+
+    for reason, n in sorted(not_placed.items()):
+        print(f"    messaging, {reason}: {n}")
 
     con.close()
 

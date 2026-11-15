@@ -181,3 +181,11 @@ def test_enums_and_records_are_read():
     # an enum's static initializer and its values() call on an array type
     assert fixture_method("demo.orders.Status", "<clinit>")["id"] == "demo.orders.Status::<clinit>()"
     assert fixture_method("demo.orders.OrderView", "id")
+
+
+def test_return_types_parameter_names_and_varargs():
+    binding = fixture_method("demo.shipping.RabbitConfig", "auditBinding")
+    assert binding["returns"] == "org.springframework.amqp.core.Binding"
+    assert binding["parameter_names"] == ["auditQueue", "events"]          # from the debug information
+    container = fixture_method("demo.shipping.RabbitConfig", "container")
+    assert calls_to(container, "setQueueNames") == [[["array", [["const", "b2"]]]]]

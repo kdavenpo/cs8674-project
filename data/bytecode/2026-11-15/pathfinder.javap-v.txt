@@ -1,0 +1,1591 @@
+﻿Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/PathfinderApplication.class
+  Last modified Nov 15, 2026; size 747 bytes
+  SHA-256 checksum 523aa055180d3e35dbc85b809544b4c3d76a559c7ccad4ee5e9bf1efdb1b3888
+  Compiled from "PathfinderApplication.java"
+public class com.pathfinder.PathfinderApplication
+  minor version: 0
+  major version: 61
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #7                          // com/pathfinder/PathfinderApplication
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 2, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // com/pathfinder/PathfinderApplication
+   #8 = Utf8               com/pathfinder/PathfinderApplication
+   #9 = Methodref          #10.#11        // org/springframework/boot/SpringApplication.run:(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;
+  #10 = Class              #12            // org/springframework/boot/SpringApplication
+  #11 = NameAndType        #13:#14        // run:(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;
+  #12 = Utf8               org/springframework/boot/SpringApplication
+  #13 = Utf8               run
+  #14 = Utf8               (Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;
+  #15 = Utf8               Code
+  #16 = Utf8               LineNumberTable
+  #17 = Utf8               LocalVariableTable
+  #18 = Utf8               this
+  #19 = Utf8               Lcom/pathfinder/PathfinderApplication;
+  #20 = Utf8               main
+  #21 = Utf8               ([Ljava/lang/String;)V
+  #22 = Utf8               args
+  #23 = Utf8               [Ljava/lang/String;
+  #24 = Utf8               MethodParameters
+  #25 = Utf8               SourceFile
+  #26 = Utf8               PathfinderApplication.java
+  #27 = Utf8               RuntimeVisibleAnnotations
+  #28 = Utf8               Lorg/springframework/boot/autoconfigure/SpringBootApplication;
+{
+  public com.pathfinder.PathfinderApplication();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 11: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/pathfinder/PathfinderApplication;
+
+  public static void main(java.lang.String[]);
+    descriptor: ([Ljava/lang/String;)V
+    flags: (0x0009) ACC_PUBLIC, ACC_STATIC
+    Code:
+      stack=2, locals=1, args_size=1
+         0: ldc           #7                  // class com/pathfinder/PathfinderApplication
+         2: aload_0
+         3: invokestatic  #9                  // Method org/springframework/boot/SpringApplication.run:(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;
+         6: pop
+         7: return
+      LineNumberTable:
+        line 14: 0
+        line 15: 7
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  args   [Ljava/lang/String;
+    MethodParameters:
+      Name                           Flags
+      args
+}
+SourceFile: "PathfinderApplication.java"
+RuntimeVisibleAnnotations:
+  0: #28()
+    org.springframework.boot.autoconfigure.SpringBootApplication
+Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/api/GraphTraversalService.class
+  Last modified Nov 15, 2026; size 479 bytes
+  SHA-256 checksum c8fb8bea2cf62ecb61a2d6864536121a2b48ba456a6d8d73351d6255136f646d
+  Compiled from "GraphTraversalService.java"
+public interface com.pathfinder.api.GraphTraversalService extends java.rmi.Remote
+  minor version: 0
+  major version: 61
+  flags: (0x0601) ACC_PUBLIC, ACC_INTERFACE, ACC_ABSTRACT
+  this_class: #1                          // com/pathfinder/api/GraphTraversalService
+  super_class: #3                         // java/lang/Object
+  interfaces: 1, fields: 0, methods: 1, attributes: 1
+Constant pool:
+   #1 = Class              #2             // com/pathfinder/api/GraphTraversalService
+   #2 = Utf8               com/pathfinder/api/GraphTraversalService
+   #3 = Class              #4             // java/lang/Object
+   #4 = Utf8               java/lang/Object
+   #5 = Class              #6             // java/rmi/Remote
+   #6 = Utf8               java/rmi/Remote
+   #7 = Utf8               findShortestPath
+   #8 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List;
+   #9 = Utf8               MethodParameters
+  #10 = Utf8               origin
+  #11 = Utf8               destination
+  #12 = Utf8               limitations
+  #13 = Utf8               Signature
+  #14 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List<Lcom/pathfinder/api/TransitPath;>;
+  #15 = Utf8               SourceFile
+  #16 = Utf8               GraphTraversalService.java
+{
+  public abstract java.util.List<com.pathfinder.api.TransitPath> findShortestPath(java.lang.String, java.lang.String, java.util.Properties);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List;
+    flags: (0x0401) ACC_PUBLIC, ACC_ABSTRACT
+    MethodParameters:
+      Name                           Flags
+      origin
+      destination
+      limitations
+    Signature: #14                          // (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List<Lcom/pathfinder/api/TransitPath;>;
+}
+SourceFile: "GraphTraversalService.java"
+Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/api/TransitEdge.class
+  Last modified Nov 15, 2026; size 1409 bytes
+  SHA-256 checksum 589ecb950cf28a8983045d2828c5a8a933064121d107129f314ff42039bda6a5
+  Compiled from "TransitEdge.java"
+public final class com.pathfinder.api.TransitEdge implements java.io.Serializable
+  minor version: 0
+  major version: 61
+  flags: (0x0031) ACC_PUBLIC, ACC_FINAL, ACC_SUPER
+  this_class: #8                          // com/pathfinder/api/TransitEdge
+  super_class: #2                         // java/lang/Object
+  interfaces: 1, fields: 5, methods: 6, attributes: 1
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // com/pathfinder/api/TransitEdge.edge:Ljava/lang/String;
+   #8 = Class              #10            // com/pathfinder/api/TransitEdge
+   #9 = NameAndType        #11:#12        // edge:Ljava/lang/String;
+  #10 = Utf8               com/pathfinder/api/TransitEdge
+  #11 = Utf8               edge
+  #12 = Utf8               Ljava/lang/String;
+  #13 = Fieldref           #8.#14         // com/pathfinder/api/TransitEdge.fromNode:Ljava/lang/String;
+  #14 = NameAndType        #15:#12        // fromNode:Ljava/lang/String;
+  #15 = Utf8               fromNode
+  #16 = Fieldref           #8.#17         // com/pathfinder/api/TransitEdge.toNode:Ljava/lang/String;
+  #17 = NameAndType        #18:#12        // toNode:Ljava/lang/String;
+  #18 = Utf8               toNode
+  #19 = Fieldref           #8.#20         // com/pathfinder/api/TransitEdge.fromDate:Ljava/time/Instant;
+  #20 = NameAndType        #21:#22        // fromDate:Ljava/time/Instant;
+  #21 = Utf8               fromDate
+  #22 = Utf8               Ljava/time/Instant;
+  #23 = Fieldref           #8.#24         // com/pathfinder/api/TransitEdge.toDate:Ljava/time/Instant;
+  #24 = NameAndType        #25:#22        // toDate:Ljava/time/Instant;
+  #25 = Utf8               toDate
+  #26 = Class              #27            // java/io/Serializable
+  #27 = Utf8               java/io/Serializable
+  #28 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;)V
+  #29 = Utf8               Code
+  #30 = Utf8               LineNumberTable
+  #31 = Utf8               LocalVariableTable
+  #32 = Utf8               this
+  #33 = Utf8               Lcom/pathfinder/api/TransitEdge;
+  #34 = Utf8               MethodParameters
+  #35 = Utf8               RuntimeVisibleAnnotations
+  #36 = Utf8               Lcom/fasterxml/jackson/annotation/JsonCreator;
+  #37 = Utf8               RuntimeVisibleParameterAnnotations
+  #38 = Utf8               Lcom/fasterxml/jackson/annotation/JsonProperty;
+  #39 = Utf8               value
+  #40 = Utf8               getEdge
+  #41 = Utf8               ()Ljava/lang/String;
+  #42 = Utf8               getFromNode
+  #43 = Utf8               getToNode
+  #44 = Utf8               getFromDate
+  #45 = Utf8               ()Ljava/time/Instant;
+  #46 = Utf8               getToDate
+  #47 = Utf8               SourceFile
+  #48 = Utf8               TransitEdge.java
+{
+  private final java.lang.String edge;
+    descriptor: Ljava/lang/String;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final java.lang.String fromNode;
+    descriptor: Ljava/lang/String;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final java.lang.String toNode;
+    descriptor: Ljava/lang/String;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final java.time.Instant fromDate;
+    descriptor: Ljava/time/Instant;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  private final java.time.Instant toDate;
+    descriptor: Ljava/time/Instant;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public com.pathfinder.api.TransitEdge(java.lang.String, java.lang.String, java.lang.String, java.time.Instant, java.time.Instant);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=6, args_size=6
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field edge:Ljava/lang/String;
+         9: aload_0
+        10: aload_2
+        11: putfield      #13                 // Field fromNode:Ljava/lang/String;
+        14: aload_0
+        15: aload_3
+        16: putfield      #16                 // Field toNode:Ljava/lang/String;
+        19: aload_0
+        20: aload         4
+        22: putfield      #19                 // Field fromDate:Ljava/time/Instant;
+        25: aload_0
+        26: aload         5
+        28: putfield      #23                 // Field toDate:Ljava/time/Instant;
+        31: return
+      LineNumberTable:
+        line 36: 0
+        line 37: 4
+        line 38: 9
+        line 39: 14
+        line 40: 19
+        line 41: 25
+        line 42: 31
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      32     0  this   Lcom/pathfinder/api/TransitEdge;
+            0      32     1  edge   Ljava/lang/String;
+            0      32     2 fromNode   Ljava/lang/String;
+            0      32     3 toNode   Ljava/lang/String;
+            0      32     4 fromDate   Ljava/time/Instant;
+            0      32     5 toDate   Ljava/time/Instant;
+    MethodParameters:
+      Name                           Flags
+      edge                           final
+      fromNode                       final
+      toNode                         final
+      fromDate                       final
+      toDate                         final
+    RuntimeVisibleAnnotations:
+      0: #36()
+        com.fasterxml.jackson.annotation.JsonCreator
+    RuntimeVisibleParameterAnnotations:
+      parameter 0:
+        0: #38(#39=s#11)
+          com.fasterxml.jackson.annotation.JsonProperty(
+            value="edge"
+          )
+      parameter 1:
+        0: #38(#39=s#15)
+          com.fasterxml.jackson.annotation.JsonProperty(
+            value="fromNode"
+          )
+      parameter 2:
+        0: #38(#39=s#18)
+          com.fasterxml.jackson.annotation.JsonProperty(
+            value="toNode"
+          )
+      parameter 3:
+        0: #38(#39=s#21)
+          com.fasterxml.jackson.annotation.JsonProperty(
+            value="fromDate"
+          )
+      parameter 4:
+        0: #38(#39=s#25)
+          com.fasterxml.jackson.annotation.JsonProperty(
+            value="toDate"
+          )
+
+  public java.lang.String getEdge();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field edge:Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 45: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/pathfinder/api/TransitEdge;
+
+  public java.lang.String getFromNode();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #13                 // Field fromNode:Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 49: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/pathfinder/api/TransitEdge;
+
+  public java.lang.String getToNode();
+    descriptor: ()Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #16                 // Field toNode:Ljava/lang/String;
+         4: areturn
+      LineNumberTable:
+        line 53: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/pathfinder/api/TransitEdge;
+
+  public java.time.Instant getFromDate();
+    descriptor: ()Ljava/time/Instant;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #19                 // Field fromDate:Ljava/time/Instant;
+         4: areturn
+      LineNumberTable:
+        line 57: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/pathfinder/api/TransitEdge;
+
+  public java.time.Instant getToDate();
+    descriptor: ()Ljava/time/Instant;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #23                 // Field toDate:Ljava/time/Instant;
+         4: areturn
+      LineNumberTable:
+        line 61: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/pathfinder/api/TransitEdge;
+}
+SourceFile: "TransitEdge.java"
+Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/api/TransitPath.class
+  Last modified Nov 15, 2026; size 1092 bytes
+  SHA-256 checksum ac7b7d14412fcea476c6ee191605503055b452a3915aab1581c87b520b940d47
+  Compiled from "TransitPath.java"
+public final class com.pathfinder.api.TransitPath implements java.io.Serializable
+  minor version: 0
+  major version: 61
+  flags: (0x0031) ACC_PUBLIC, ACC_FINAL, ACC_SUPER
+  this_class: #8                          // com/pathfinder/api/TransitPath
+  super_class: #2                         // java/lang/Object
+  interfaces: 1, fields: 1, methods: 2, attributes: 1
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // com/pathfinder/api/TransitPath.transitEdges:Ljava/util/List;
+   #8 = Class              #10            // com/pathfinder/api/TransitPath
+   #9 = NameAndType        #11:#12        // transitEdges:Ljava/util/List;
+  #10 = Utf8               com/pathfinder/api/TransitPath
+  #11 = Utf8               transitEdges
+  #12 = Utf8               Ljava/util/List;
+  #13 = Methodref          #14.#15        // java/util/Collections.unmodifiableList:(Ljava/util/List;)Ljava/util/List;
+  #14 = Class              #16            // java/util/Collections
+  #15 = NameAndType        #17:#18        // unmodifiableList:(Ljava/util/List;)Ljava/util/List;
+  #16 = Utf8               java/util/Collections
+  #17 = Utf8               unmodifiableList
+  #18 = Utf8               (Ljava/util/List;)Ljava/util/List;
+  #19 = Class              #20            // java/io/Serializable
+  #20 = Utf8               java/io/Serializable
+  #21 = Utf8               Signature
+  #22 = Utf8               Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;
+  #23 = Utf8               (Ljava/util/List;)V
+  #24 = Utf8               Code
+  #25 = Utf8               LineNumberTable
+  #26 = Utf8               LocalVariableTable
+  #27 = Utf8               this
+  #28 = Utf8               Lcom/pathfinder/api/TransitPath;
+  #29 = Utf8               LocalVariableTypeTable
+  #30 = Utf8               MethodParameters
+  #31 = Utf8               (Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;)V
+  #32 = Utf8               RuntimeVisibleAnnotations
+  #33 = Utf8               Lcom/fasterxml/jackson/annotation/JsonCreator;
+  #34 = Utf8               RuntimeVisibleParameterAnnotations
+  #35 = Utf8               Lcom/fasterxml/jackson/annotation/JsonProperty;
+  #36 = Utf8               value
+  #37 = Utf8               getTransitEdges
+  #38 = Utf8               ()Ljava/util/List;
+  #39 = Utf8               ()Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;
+  #40 = Utf8               SourceFile
+  #41 = Utf8               TransitPath.java
+{
+  private final java.util.List<com.pathfinder.api.TransitEdge> transitEdges;
+    descriptor: Ljava/util/List;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+    Signature: #22                          // Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;
+
+  public com.pathfinder.api.TransitPath(java.util.List<com.pathfinder.api.TransitEdge>);
+    descriptor: (Ljava/util/List;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field transitEdges:Ljava/util/List;
+         9: return
+      LineNumberTable:
+        line 23: 0
+        line 24: 4
+        line 25: 9
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Lcom/pathfinder/api/TransitPath;
+            0      10     1 transitEdges   Ljava/util/List;
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      10     1 transitEdges   Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;
+    MethodParameters:
+      Name                           Flags
+      transitEdges                   final
+    Signature: #31                          // (Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;)V
+    RuntimeVisibleAnnotations:
+      0: #33()
+        com.fasterxml.jackson.annotation.JsonCreator
+    RuntimeVisibleParameterAnnotations:
+      parameter 0:
+        0: #35(#36=s#11)
+          com.fasterxml.jackson.annotation.JsonProperty(
+            value="transitEdges"
+          )
+
+  public java.util.List<com.pathfinder.api.TransitEdge> getTransitEdges();
+    descriptor: ()Ljava/util/List;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: getfield      #7                  // Field transitEdges:Ljava/util/List;
+         4: invokestatic  #13                 // Method java/util/Collections.unmodifiableList:(Ljava/util/List;)Ljava/util/List;
+         7: areturn
+      LineNumberTable:
+        line 31: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   Lcom/pathfinder/api/TransitPath;
+    Signature: #39                          // ()Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;
+}
+SourceFile: "TransitPath.java"
+Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/config/PathfinderApplicationContext.class
+  Last modified Nov 15, 2026; size 925 bytes
+  SHA-256 checksum b59c2d8f1f099cd0c90b4a92e0934fa5ae11e2adac9f3c89e8b63ff879c01a8c
+  Compiled from "PathfinderApplicationContext.java"
+public class com.pathfinder.config.PathfinderApplicationContext
+  minor version: 0
+  major version: 61
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #13                         // com/pathfinder/config/PathfinderApplicationContext
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 3, attributes: 2
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // com/pathfinder/internal/GraphDAOStub
+   #8 = Utf8               com/pathfinder/internal/GraphDAOStub
+   #9 = Methodref          #7.#3          // com/pathfinder/internal/GraphDAOStub."<init>":()V
+  #10 = Class              #11            // com/pathfinder/internal/GraphTraversalServiceImpl
+  #11 = Utf8               com/pathfinder/internal/GraphTraversalServiceImpl
+  #12 = Methodref          #13.#14        // com/pathfinder/config/PathfinderApplicationContext.graphDAO:()Lcom/pathfinder/internal/GraphDAO;
+  #13 = Class              #15            // com/pathfinder/config/PathfinderApplicationContext
+  #14 = NameAndType        #16:#17        // graphDAO:()Lcom/pathfinder/internal/GraphDAO;
+  #15 = Utf8               com/pathfinder/config/PathfinderApplicationContext
+  #16 = Utf8               graphDAO
+  #17 = Utf8               ()Lcom/pathfinder/internal/GraphDAO;
+  #18 = Methodref          #10.#19        // com/pathfinder/internal/GraphTraversalServiceImpl."<init>":(Lcom/pathfinder/internal/GraphDAO;)V
+  #19 = NameAndType        #5:#20         // "<init>":(Lcom/pathfinder/internal/GraphDAO;)V
+  #20 = Utf8               (Lcom/pathfinder/internal/GraphDAO;)V
+  #21 = Utf8               Code
+  #22 = Utf8               LineNumberTable
+  #23 = Utf8               LocalVariableTable
+  #24 = Utf8               this
+  #25 = Utf8               Lcom/pathfinder/config/PathfinderApplicationContext;
+  #26 = Utf8               graphTraversalService
+  #27 = Utf8               ()Lcom/pathfinder/api/GraphTraversalService;
+  #28 = Utf8               RuntimeVisibleAnnotations
+  #29 = Utf8               Lorg/springframework/context/annotation/Bean;
+  #30 = Utf8               SourceFile
+  #31 = Utf8               PathfinderApplicationContext.java
+  #32 = Utf8               Lorg/springframework/context/annotation/Configuration;
+{
+  public com.pathfinder.config.PathfinderApplicationContext();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 11: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/pathfinder/config/PathfinderApplicationContext;
+
+  private com.pathfinder.internal.GraphDAO graphDAO();
+    descriptor: ()Lcom/pathfinder/internal/GraphDAO;
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=2, locals=1, args_size=1
+         0: new           #7                  // class com/pathfinder/internal/GraphDAOStub
+         3: dup
+         4: invokespecial #9                  // Method com/pathfinder/internal/GraphDAOStub."<init>":()V
+         7: areturn
+      LineNumberTable:
+        line 14: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       8     0  this   Lcom/pathfinder/config/PathfinderApplicationContext;
+
+  public com.pathfinder.api.GraphTraversalService graphTraversalService();
+    descriptor: ()Lcom/pathfinder/api/GraphTraversalService;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=1, args_size=1
+         0: new           #10                 // class com/pathfinder/internal/GraphTraversalServiceImpl
+         3: dup
+         4: aload_0
+         5: invokevirtual #12                 // Method graphDAO:()Lcom/pathfinder/internal/GraphDAO;
+         8: invokespecial #18                 // Method com/pathfinder/internal/GraphTraversalServiceImpl."<init>":(Lcom/pathfinder/internal/GraphDAO;)V
+        11: areturn
+      LineNumberTable:
+        line 19: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0  this   Lcom/pathfinder/config/PathfinderApplicationContext;
+    RuntimeVisibleAnnotations:
+      0: #29()
+        org.springframework.context.annotation.Bean
+}
+SourceFile: "PathfinderApplicationContext.java"
+RuntimeVisibleAnnotations:
+  0: #32()
+    org.springframework.context.annotation.Configuration
+Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/internal/GraphDAO.class
+  Last modified Nov 15, 2026; size 356 bytes
+  SHA-256 checksum fb469c18c4b4418de6efdd01760202bbf27a7c160dfee90c0cdb3470e831fbcf
+  Compiled from "GraphDAO.java"
+public interface com.pathfinder.internal.GraphDAO
+  minor version: 0
+  major version: 61
+  flags: (0x0601) ACC_PUBLIC, ACC_INTERFACE, ACC_ABSTRACT
+  this_class: #1                          // com/pathfinder/internal/GraphDAO
+  super_class: #3                         // java/lang/Object
+  interfaces: 0, fields: 0, methods: 2, attributes: 1
+Constant pool:
+   #1 = Class              #2             // com/pathfinder/internal/GraphDAO
+   #2 = Utf8               com/pathfinder/internal/GraphDAO
+   #3 = Class              #4             // java/lang/Object
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               listAllNodes
+   #6 = Utf8               ()Ljava/util/List;
+   #7 = Utf8               Signature
+   #8 = Utf8               ()Ljava/util/List<Ljava/lang/String;>;
+   #9 = Utf8               getTransitEdge
+  #10 = Utf8               (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+  #11 = Utf8               MethodParameters
+  #12 = Utf8               from
+  #13 = Utf8               to
+  #14 = Utf8               SourceFile
+  #15 = Utf8               GraphDAO.java
+{
+  public abstract java.util.List<java.lang.String> listAllNodes();
+    descriptor: ()Ljava/util/List;
+    flags: (0x0401) ACC_PUBLIC, ACC_ABSTRACT
+    Signature: #8                           // ()Ljava/util/List<Ljava/lang/String;>;
+
+  public abstract java.lang.String getTransitEdge(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    flags: (0x0401) ACC_PUBLIC, ACC_ABSTRACT
+    MethodParameters:
+      Name                           Flags
+      from
+      to
+}
+SourceFile: "GraphDAO.java"
+Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/internal/GraphDAOStub.class
+  Last modified Nov 15, 2026; size 1440 bytes
+  SHA-256 checksum f60a51a85edb0133f7a3604867bf8c7c950328f35e89f116901f83dc9bcc263c
+  Compiled from "GraphDAOStub.java"
+public class com.pathfinder.internal.GraphDAOStub implements com.pathfinder.internal.GraphDAO
+  minor version: 0
+  major version: 61
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #47                         // com/pathfinder/internal/GraphDAOStub
+  super_class: #2                         // java/lang/Object
+  interfaces: 1, fields: 1, methods: 4, attributes: 1
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Class              #8             // java/util/ArrayList
+   #8 = Utf8               java/util/ArrayList
+   #9 = Class              #10            // java/lang/String
+  #10 = Utf8               java/lang/String
+  #11 = String             #12            // CNHKG
+  #12 = Utf8               CNHKG
+  #13 = String             #14            // AUMEL
+  #14 = Utf8               AUMEL
+  #15 = String             #16            // SESTO
+  #16 = Utf8               SESTO
+  #17 = String             #18            // FIHEL
+  #18 = Utf8               FIHEL
+  #19 = String             #20            // USCHI
+  #20 = Utf8               USCHI
+  #21 = String             #22            // JNTKO
+  #22 = Utf8               JNTKO
+  #23 = String             #24            // DEHAM
+  #24 = Utf8               DEHAM
+  #25 = String             #26            // CNSHA
+  #26 = Utf8               CNSHA
+  #27 = String             #28            // NLRTM
+  #28 = Utf8               NLRTM
+  #29 = String             #30            // SEGOT
+  #30 = Utf8               SEGOT
+  #31 = String             #32            // CNHGH
+  #32 = Utf8               CNHGH
+  #33 = String             #34            // USNYC
+  #34 = Utf8               USNYC
+  #35 = String             #36            // USDAL
+  #36 = Utf8               USDAL
+  #37 = InterfaceMethodref #38.#39        // java/util/List.of:([Ljava/lang/Object;)Ljava/util/List;
+  #38 = Class              #40            // java/util/List
+  #39 = NameAndType        #41:#42        // of:([Ljava/lang/Object;)Ljava/util/List;
+  #40 = Utf8               java/util/List
+  #41 = Utf8               of
+  #42 = Utf8               ([Ljava/lang/Object;)Ljava/util/List;
+  #43 = Methodref          #7.#44         // java/util/ArrayList."<init>":(Ljava/util/Collection;)V
+  #44 = NameAndType        #5:#45         // "<init>":(Ljava/util/Collection;)V
+  #45 = Utf8               (Ljava/util/Collection;)V
+  #46 = Fieldref           #47.#48        // com/pathfinder/internal/GraphDAOStub.random:Ljava/util/Random;
+  #47 = Class              #49            // com/pathfinder/internal/GraphDAOStub
+  #48 = NameAndType        #50:#51        // random:Ljava/util/Random;
+  #49 = Utf8               com/pathfinder/internal/GraphDAOStub
+  #50 = Utf8               random
+  #51 = Utf8               Ljava/util/Random;
+  #52 = Methodref          #53.#54        // java/util/Random.nextInt:(I)I
+  #53 = Class              #55            // java/util/Random
+  #54 = NameAndType        #56:#57        // nextInt:(I)I
+  #55 = Utf8               java/util/Random
+  #56 = Utf8               nextInt
+  #57 = Utf8               (I)I
+  #58 = String             #59            // 0100S
+  #59 = Utf8               0100S
+  #60 = String             #61            // 0200T
+  #61 = Utf8               0200T
+  #62 = String             #63            // 0300A
+  #63 = Utf8               0300A
+  #64 = String             #65            // 0301S
+  #65 = Utf8               0301S
+  #66 = String             #67            // 0400S
+  #67 = Utf8               0400S
+  #68 = Methodref          #53.#3         // java/util/Random."<init>":()V
+  #69 = Class              #70            // com/pathfinder/internal/GraphDAO
+  #70 = Utf8               com/pathfinder/internal/GraphDAO
+  #71 = Utf8               Code
+  #72 = Utf8               LineNumberTable
+  #73 = Utf8               LocalVariableTable
+  #74 = Utf8               this
+  #75 = Utf8               Lcom/pathfinder/internal/GraphDAOStub;
+  #76 = Utf8               listAllNodes
+  #77 = Utf8               ()Ljava/util/List;
+  #78 = Utf8               Signature
+  #79 = Utf8               ()Ljava/util/List<Ljava/lang/String;>;
+  #80 = Utf8               getTransitEdge
+  #81 = Utf8               (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+  #82 = Utf8               from
+  #83 = Utf8               Ljava/lang/String;
+  #84 = Utf8               to
+  #85 = Utf8               i
+  #86 = Utf8               I
+  #87 = Utf8               StackMapTable
+  #88 = Utf8               MethodParameters
+  #89 = Utf8               <clinit>
+  #90 = Utf8               SourceFile
+  #91 = Utf8               GraphDAOStub.java
+{
+  private static final java.util.Random random;
+    descriptor: Ljava/util/Random;
+    flags: (0x001a) ACC_PRIVATE, ACC_STATIC, ACC_FINAL
+
+  public com.pathfinder.internal.GraphDAOStub();
+    descriptor: ()V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=1, locals=1, args_size=1
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+      LineNumberTable:
+        line 7: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   Lcom/pathfinder/internal/GraphDAOStub;
+
+  public java.util.List<java.lang.String> listAllNodes();
+    descriptor: ()Ljava/util/List;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=6, locals=1, args_size=1
+         0: new           #7                  // class java/util/ArrayList
+         3: dup
+         4: bipush        13
+         6: anewarray     #9                  // class java/lang/String
+         9: dup
+        10: iconst_0
+        11: ldc           #11                 // String CNHKG
+        13: aastore
+        14: dup
+        15: iconst_1
+        16: ldc           #13                 // String AUMEL
+        18: aastore
+        19: dup
+        20: iconst_2
+        21: ldc           #15                 // String SESTO
+        23: aastore
+        24: dup
+        25: iconst_3
+        26: ldc           #17                 // String FIHEL
+        28: aastore
+        29: dup
+        30: iconst_4
+        31: ldc           #19                 // String USCHI
+        33: aastore
+        34: dup
+        35: iconst_5
+        36: ldc           #21                 // String JNTKO
+        38: aastore
+        39: dup
+        40: bipush        6
+        42: ldc           #23                 // String DEHAM
+        44: aastore
+        45: dup
+        46: bipush        7
+        48: ldc           #25                 // String CNSHA
+        50: aastore
+        51: dup
+        52: bipush        8
+        54: ldc           #27                 // String NLRTM
+        56: aastore
+        57: dup
+        58: bipush        9
+        60: ldc           #29                 // String SEGOT
+        62: aastore
+        63: dup
+        64: bipush        10
+        66: ldc           #31                 // String CNHGH
+        68: aastore
+        69: dup
+        70: bipush        11
+        72: ldc           #33                 // String USNYC
+        74: aastore
+        75: dup
+        76: bipush        12
+        78: ldc           #35                 // String USDAL
+        80: aastore
+        81: invokestatic  #37                 // InterfaceMethod java/util/List.of:([Ljava/lang/Object;)Ljava/util/List;
+        84: invokespecial #43                 // Method java/util/ArrayList."<init>":(Ljava/util/Collection;)V
+        87: areturn
+      LineNumberTable:
+        line 12: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      88     0  this   Lcom/pathfinder/internal/GraphDAOStub;
+    Signature: #79                          // ()Ljava/util/List<Ljava/lang/String;>;
+
+  public java.lang.String getTransitEdge(java.lang.String, java.lang.String);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=4, args_size=3
+         0: getstatic     #46                 // Field random:Ljava/util/Random;
+         3: iconst_5
+         4: invokevirtual #52                 // Method java/util/Random.nextInt:(I)I
+         7: istore_3
+         8: iload_3
+         9: ifne          15
+        12: ldc           #58                 // String 0100S
+        14: areturn
+        15: iload_3
+        16: iconst_1
+        17: if_icmpne     23
+        20: ldc           #60                 // String 0200T
+        22: areturn
+        23: iload_3
+        24: iconst_2
+        25: if_icmpne     31
+        28: ldc           #62                 // String 0300A
+        30: areturn
+        31: iload_3
+        32: iconst_3
+        33: if_icmpne     39
+        36: ldc           #64                 // String 0301S
+        38: areturn
+        39: ldc           #66                 // String 0400S
+        41: areturn
+      LineNumberTable:
+        line 18: 0
+        line 19: 8
+        line 20: 15
+        line 21: 23
+        line 22: 31
+        line 23: 39
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      42     0  this   Lcom/pathfinder/internal/GraphDAOStub;
+            0      42     1  from   Ljava/lang/String;
+            0      42     2    to   Ljava/lang/String;
+            8      34     3     i   I
+      StackMapTable: number_of_entries = 4
+        frame_type = 252 /* append */
+          offset_delta = 15
+          locals = [ int ]
+        frame_type = 7 /* same */
+        frame_type = 7 /* same */
+        frame_type = 7 /* same */
+    MethodParameters:
+      Name                           Flags
+      from
+      to
+
+  static {};
+    descriptor: ()V
+    flags: (0x0008) ACC_STATIC
+    Code:
+      stack=2, locals=0, args_size=0
+         0: new           #53                 // class java/util/Random
+         3: dup
+         4: invokespecial #68                 // Method java/util/Random."<init>":()V
+         7: putstatic     #46                 // Field random:Ljava/util/Random;
+        10: return
+      LineNumberTable:
+        line 9: 0
+}
+SourceFile: "GraphDAOStub.java"
+Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/internal/GraphTraversalServiceImpl.class
+  Last modified Nov 15, 2026; size 3706 bytes
+  SHA-256 checksum a35cb741e36b6cf47d309653150fdb1616ba846e25c39a98c314a93f73e5edaa
+  Compiled from "GraphTraversalServiceImpl.java"
+public class com.pathfinder.internal.GraphTraversalServiceImpl implements com.pathfinder.api.GraphTraversalService
+  minor version: 0
+  major version: 61
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #1                          // com/pathfinder/internal/GraphTraversalServiceImpl
+  super_class: #4                         // java/lang/Object
+  interfaces: 1, fields: 4, methods: 5, attributes: 1
+Constant pool:
+    #1 = Class              #2            // com/pathfinder/internal/GraphTraversalServiceImpl
+    #2 = Utf8               com/pathfinder/internal/GraphTraversalServiceImpl
+    #3 = Methodref          #4.#5         // java/lang/Object."<init>":()V
+    #4 = Class              #6            // java/lang/Object
+    #5 = NameAndType        #7:#8         // "<init>":()V
+    #6 = Utf8               java/lang/Object
+    #7 = Utf8               <init>
+    #8 = Utf8               ()V
+    #9 = Fieldref           #1.#10        // com/pathfinder/internal/GraphTraversalServiceImpl.dao:Lcom/pathfinder/internal/GraphDAO;
+   #10 = NameAndType        #11:#12       // dao:Lcom/pathfinder/internal/GraphDAO;
+   #11 = Utf8               dao
+   #12 = Utf8               Lcom/pathfinder/internal/GraphDAO;
+   #13 = Class              #14           // java/util/Random
+   #14 = Utf8               java/util/Random
+   #15 = Methodref          #13.#5        // java/util/Random."<init>":()V
+   #16 = Fieldref           #1.#17        // com/pathfinder/internal/GraphTraversalServiceImpl.random:Ljava/util/Random;
+   #17 = NameAndType        #18:#19       // random:Ljava/util/Random;
+   #18 = Utf8               random
+   #19 = Utf8               Ljava/util/Random;
+   #20 = InterfaceMethodref #21.#22       // com/pathfinder/internal/GraphDAO.listAllNodes:()Ljava/util/List;
+   #21 = Class              #23           // com/pathfinder/internal/GraphDAO
+   #22 = NameAndType        #24:#25       // listAllNodes:()Ljava/util/List;
+   #23 = Utf8               com/pathfinder/internal/GraphDAO
+   #24 = Utf8               listAllNodes
+   #25 = Utf8               ()Ljava/util/List;
+   #26 = InterfaceMethodref #27.#28       // java/util/List.remove:(Ljava/lang/Object;)Z
+   #27 = Class              #29           // java/util/List
+   #28 = NameAndType        #30:#31       // remove:(Ljava/lang/Object;)Z
+   #29 = Utf8               java/util/List
+   #30 = Utf8               remove
+   #31 = Utf8               (Ljava/lang/Object;)Z
+   #32 = Methodref          #1.#33        // com/pathfinder/internal/GraphTraversalServiceImpl.getRandomNumberOfCandidates:()I
+   #33 = NameAndType        #34:#35       // getRandomNumberOfCandidates:()I
+   #34 = Utf8               getRandomNumberOfCandidates
+   #35 = Utf8               ()I
+   #36 = Class              #37           // java/util/ArrayList
+   #37 = Utf8               java/util/ArrayList
+   #38 = Methodref          #36.#39       // java/util/ArrayList."<init>":(I)V
+   #39 = NameAndType        #7:#40        // "<init>":(I)V
+   #40 = Utf8               (I)V
+   #41 = Methodref          #1.#42        // com/pathfinder/internal/GraphTraversalServiceImpl.getRandomChunkOfNodes:(Ljava/util/List;)Ljava/util/List;
+   #42 = NameAndType        #43:#44       // getRandomChunkOfNodes:(Ljava/util/List;)Ljava/util/List;
+   #43 = Utf8               getRandomChunkOfNodes
+   #44 = Utf8               (Ljava/util/List;)Ljava/util/List;
+   #45 = InterfaceMethodref #27.#46       // java/util/List.size:()I
+   #46 = NameAndType        #47:#35       // size:()I
+   #47 = Utf8               size
+   #48 = Methodref          #49.#50       // java/time/Instant.now:()Ljava/time/Instant;
+   #49 = Class              #51           // java/time/Instant
+   #50 = NameAndType        #52:#53       // now:()Ljava/time/Instant;
+   #51 = Utf8               java/time/Instant
+   #52 = Utf8               now
+   #53 = Utf8               ()Ljava/time/Instant;
+   #54 = Methodref          #1.#55        // com/pathfinder/internal/GraphTraversalServiceImpl.nextDate:(Ljava/time/Instant;)Ljava/time/Instant;
+   #55 = NameAndType        #56:#57       // nextDate:(Ljava/time/Instant;)Ljava/time/Instant;
+   #56 = Utf8               nextDate
+   #57 = Utf8               (Ljava/time/Instant;)Ljava/time/Instant;
+   #58 = InterfaceMethodref #27.#59       // java/util/List.get:(I)Ljava/lang/Object;
+   #59 = NameAndType        #60:#61       // get:(I)Ljava/lang/Object;
+   #60 = Utf8               get
+   #61 = Utf8               (I)Ljava/lang/Object;
+   #62 = Class              #63           // java/lang/String
+   #63 = Utf8               java/lang/String
+   #64 = Class              #65           // com/pathfinder/api/TransitEdge
+   #65 = Utf8               com/pathfinder/api/TransitEdge
+   #66 = InterfaceMethodref #21.#67       // com/pathfinder/internal/GraphDAO.getTransitEdge:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   #67 = NameAndType        #68:#69       // getTransitEdge:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   #68 = Utf8               getTransitEdge
+   #69 = Utf8               (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   #70 = Methodref          #64.#71       // com/pathfinder/api/TransitEdge."<init>":(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;)V
+   #71 = NameAndType        #7:#72        // "<init>":(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;)V
+   #72 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;)V
+   #73 = InterfaceMethodref #27.#74       // java/util/List.add:(Ljava/lang/Object;)Z
+   #74 = NameAndType        #75:#31       // add:(Ljava/lang/Object;)Z
+   #75 = Utf8               add
+   #76 = Class              #77           // com/pathfinder/api/TransitPath
+   #77 = Utf8               com/pathfinder/api/TransitPath
+   #78 = Methodref          #76.#79       // com/pathfinder/api/TransitPath."<init>":(Ljava/util/List;)V
+   #79 = NameAndType        #7:#80        // "<init>":(Ljava/util/List;)V
+   #80 = Utf8               (Ljava/util/List;)V
+   #81 = Fieldref           #82.#83       // java/time/temporal/ChronoUnit.DAYS:Ljava/time/temporal/ChronoUnit;
+   #82 = Class              #84           // java/time/temporal/ChronoUnit
+   #83 = NameAndType        #85:#86       // DAYS:Ljava/time/temporal/ChronoUnit;
+   #84 = Utf8               java/time/temporal/ChronoUnit
+   #85 = Utf8               DAYS
+   #86 = Utf8               Ljava/time/temporal/ChronoUnit;
+   #87 = Methodref          #49.#88       // java/time/Instant.plus:(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;
+   #88 = NameAndType        #89:#90       // plus:(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;
+   #89 = Utf8               plus
+   #90 = Utf8               (JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;
+   #91 = Methodref          #13.#92       // java/util/Random.nextInt:(I)I
+   #92 = NameAndType        #93:#94       // nextInt:(I)I
+   #93 = Utf8               nextInt
+   #94 = Utf8               (I)I
+   #95 = Fieldref           #82.#96       // java/time/temporal/ChronoUnit.MINUTES:Ljava/time/temporal/ChronoUnit;
+   #96 = NameAndType        #97:#86       // MINUTES:Ljava/time/temporal/ChronoUnit;
+   #97 = Utf8               MINUTES
+   #98 = Methodref          #99.#100      // java/util/Collections.shuffle:(Ljava/util/List;)V
+   #99 = Class              #101          // java/util/Collections
+  #100 = NameAndType        #102:#80      // shuffle:(Ljava/util/List;)V
+  #101 = Utf8               java/util/Collections
+  #102 = Utf8               shuffle
+  #103 = InterfaceMethodref #27.#104      // java/util/List.subList:(II)Ljava/util/List;
+  #104 = NameAndType        #105:#106     // subList:(II)Ljava/util/List;
+  #105 = Utf8               subList
+  #106 = Utf8               (II)Ljava/util/List;
+  #107 = Class              #108          // com/pathfinder/api/GraphTraversalService
+  #108 = Utf8               com/pathfinder/api/GraphTraversalService
+  #109 = Utf8               ONE_MIN_MS
+  #110 = Utf8               J
+  #111 = Utf8               ConstantValue
+  #112 = Long               60000l
+  #114 = Utf8               ONE_DAY_MS
+  #115 = Long               86400000l
+  #117 = Utf8               (Lcom/pathfinder/internal/GraphDAO;)V
+  #118 = Utf8               Code
+  #119 = Utf8               LineNumberTable
+  #120 = Utf8               LocalVariableTable
+  #121 = Utf8               this
+  #122 = Utf8               Lcom/pathfinder/internal/GraphTraversalServiceImpl;
+  #123 = Utf8               MethodParameters
+  #124 = Utf8               findShortestPath
+  #125 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List;
+  #126 = Utf8               fromDate
+  #127 = Utf8               Ljava/time/Instant;
+  #128 = Utf8               toDate
+  #129 = Utf8               toNode
+  #130 = Utf8               Ljava/lang/String;
+  #131 = Utf8               j
+  #132 = Utf8               I
+  #133 = Utf8               transitEdges
+  #134 = Utf8               Ljava/util/List;
+  #135 = Utf8               fromNode
+  #136 = Utf8               date
+  #137 = Utf8               i
+  #138 = Utf8               originNode
+  #139 = Utf8               destinationNode
+  #140 = Utf8               limitations
+  #141 = Utf8               Ljava/util/Properties;
+  #142 = Utf8               allVertices
+  #143 = Utf8               candidateCount
+  #144 = Utf8               candidates
+  #145 = Utf8               LocalVariableTypeTable
+  #146 = Utf8               Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;
+  #147 = Utf8               Ljava/util/List<Ljava/lang/String;>;
+  #148 = Utf8               Ljava/util/List<Lcom/pathfinder/api/TransitPath;>;
+  #149 = Utf8               StackMapTable
+  #150 = Class              #151          // java/util/Properties
+  #151 = Utf8               java/util/Properties
+  #152 = Utf8               Signature
+  #153 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List<Lcom/pathfinder/api/TransitPath;>;
+  #154 = Utf8               allNodes
+  #155 = Utf8               total
+  #156 = Utf8               chunk
+  #157 = Utf8               (Ljava/util/List<Ljava/lang/String;>;)Ljava/util/List<Ljava/lang/String;>;
+  #158 = Utf8               SourceFile
+  #159 = Utf8               GraphTraversalServiceImpl.java
+{
+  private com.pathfinder.internal.GraphDAO dao;
+    descriptor: Lcom/pathfinder/internal/GraphDAO;
+    flags: (0x0002) ACC_PRIVATE
+
+  private java.util.Random random;
+    descriptor: Ljava/util/Random;
+    flags: (0x0002) ACC_PRIVATE
+
+  private static final long ONE_MIN_MS;
+    descriptor: J
+    flags: (0x001a) ACC_PRIVATE, ACC_STATIC, ACC_FINAL
+    ConstantValue: long 60000l
+
+  private static final long ONE_DAY_MS;
+    descriptor: J
+    flags: (0x001a) ACC_PRIVATE, ACC_STATIC, ACC_FINAL
+    ConstantValue: long 86400000l
+
+  public com.pathfinder.internal.GraphTraversalServiceImpl(com.pathfinder.internal.GraphDAO);
+    descriptor: (Lcom/pathfinder/internal/GraphDAO;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=3, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #3                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #9                  // Field dao:Lcom/pathfinder/internal/GraphDAO;
+         9: aload_0
+        10: new           #13                 // class java/util/Random
+        13: dup
+        14: invokespecial #15                 // Method java/util/Random."<init>":()V
+        17: putfield      #16                 // Field random:Ljava/util/Random;
+        20: return
+      LineNumberTable:
+        line 18: 0
+        line 19: 4
+        line 20: 9
+        line 21: 20
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      21     0  this   Lcom/pathfinder/internal/GraphTraversalServiceImpl;
+            0      21     1   dao   Lcom/pathfinder/internal/GraphDAO;
+    MethodParameters:
+      Name                           Flags
+      dao
+
+  public java.util.List<com.pathfinder.api.TransitPath> findShortestPath(java.lang.String, java.lang.String, java.util.Properties);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=8, locals=15, args_size=4
+         0: aload_0
+         1: getfield      #9                  // Field dao:Lcom/pathfinder/internal/GraphDAO;
+         4: invokeinterface #20,  1           // InterfaceMethod com/pathfinder/internal/GraphDAO.listAllNodes:()Ljava/util/List;
+         9: astore        4
+        11: aload         4
+        13: aload_1
+        14: invokeinterface #26,  2           // InterfaceMethod java/util/List.remove:(Ljava/lang/Object;)Z
+        19: pop
+        20: aload         4
+        22: aload_2
+        23: invokeinterface #26,  2           // InterfaceMethod java/util/List.remove:(Ljava/lang/Object;)Z
+        28: pop
+        29: aload_0
+        30: invokevirtual #32                 // Method getRandomNumberOfCandidates:()I
+        33: istore        5
+        35: new           #36                 // class java/util/ArrayList
+        38: dup
+        39: iload         5
+        41: invokespecial #38                 // Method java/util/ArrayList."<init>":(I)V
+        44: astore        6
+        46: iconst_0
+        47: istore        7
+        49: iload         7
+        51: iload         5
+        53: if_icmpge     228
+        56: aload_0
+        57: aload         4
+        59: invokevirtual #41                 // Method getRandomChunkOfNodes:(Ljava/util/List;)Ljava/util/List;
+        62: astore        4
+        64: new           #36                 // class java/util/ArrayList
+        67: dup
+        68: aload         4
+        70: invokeinterface #45,  1           // InterfaceMethod java/util/List.size:()I
+        75: iconst_1
+        76: isub
+        77: invokespecial #38                 // Method java/util/ArrayList."<init>":(I)V
+        80: astore        8
+        82: aload_1
+        83: astore        9
+        85: invokestatic  #48                 // Method java/time/Instant.now:()Ljava/time/Instant;
+        88: astore        10
+        90: iconst_0
+        91: istore        11
+        93: iload         11
+        95: aload         4
+        97: invokeinterface #45,  1           // InterfaceMethod java/util/List.size:()I
+       102: if_icmpgt     205
+       105: aload_0
+       106: aload         10
+       108: invokevirtual #54                 // Method nextDate:(Ljava/time/Instant;)Ljava/time/Instant;
+       111: astore        12
+       113: aload_0
+       114: aload         12
+       116: invokevirtual #54                 // Method nextDate:(Ljava/time/Instant;)Ljava/time/Instant;
+       119: astore        13
+       121: iload         11
+       123: aload         4
+       125: invokeinterface #45,  1           // InterfaceMethod java/util/List.size:()I
+       130: if_icmplt     137
+       133: aload_2
+       134: goto          149
+       137: aload         4
+       139: iload         11
+       141: invokeinterface #58,  2           // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+       146: checkcast     #62                 // class java/lang/String
+       149: astore        14
+       151: aload         8
+       153: new           #64                 // class com/pathfinder/api/TransitEdge
+       156: dup
+       157: aload_0
+       158: getfield      #9                  // Field dao:Lcom/pathfinder/internal/GraphDAO;
+       161: aload         9
+       163: aload         14
+       165: invokeinterface #66,  3           // InterfaceMethod com/pathfinder/internal/GraphDAO.getTransitEdge:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+       170: aload         9
+       172: aload         14
+       174: aload         12
+       176: aload         13
+       178: invokespecial #70                 // Method com/pathfinder/api/TransitEdge."<init>":(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Instant;Ljava/time/Instant;)V
+       181: invokeinterface #73,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+       186: pop
+       187: aload         14
+       189: astore        9
+       191: aload_0
+       192: aload         13
+       194: invokevirtual #54                 // Method nextDate:(Ljava/time/Instant;)Ljava/time/Instant;
+       197: astore        10
+       199: iinc          11, 1
+       202: goto          93
+       205: aload         6
+       207: new           #76                 // class com/pathfinder/api/TransitPath
+       210: dup
+       211: aload         8
+       213: invokespecial #78                 // Method com/pathfinder/api/TransitPath."<init>":(Ljava/util/List;)V
+       216: invokeinterface #73,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+       221: pop
+       222: iinc          7, 1
+       225: goto          49
+       228: aload         6
+       230: areturn
+      LineNumberTable:
+        line 25: 0
+        line 26: 11
+        line 27: 20
+        line 29: 29
+        line 30: 35
+        line 32: 46
+        line 33: 56
+        line 34: 64
+        line 35: 82
+        line 36: 85
+        line 38: 90
+        line 39: 105
+        line 40: 113
+        line 41: 121
+        line 42: 151
+        line 44: 165
+        line 42: 181
+        line 45: 187
+        line 46: 191
+        line 38: 199
+        line 48: 205
+        line 32: 222
+        line 50: 228
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+          113      86    12 fromDate   Ljava/time/Instant;
+          121      78    13 toDate   Ljava/time/Instant;
+          151      48    14 toNode   Ljava/lang/String;
+           93     112    11     j   I
+           82     140     8 transitEdges   Ljava/util/List;
+           85     137     9 fromNode   Ljava/lang/String;
+           90     132    10  date   Ljava/time/Instant;
+           49     179     7     i   I
+            0     231     0  this   Lcom/pathfinder/internal/GraphTraversalServiceImpl;
+            0     231     1 originNode   Ljava/lang/String;
+            0     231     2 destinationNode   Ljava/lang/String;
+            0     231     3 limitations   Ljava/util/Properties;
+           11     220     4 allVertices   Ljava/util/List;
+           35     196     5 candidateCount   I
+           46     185     6 candidates   Ljava/util/List;
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+           82     140     8 transitEdges   Ljava/util/List<Lcom/pathfinder/api/TransitEdge;>;
+           11     220     4 allVertices   Ljava/util/List<Ljava/lang/String;>;
+           46     185     6 candidates   Ljava/util/List<Lcom/pathfinder/api/TransitPath;>;
+      StackMapTable: number_of_entries = 6
+        frame_type = 255 /* full_frame */
+          offset_delta = 49
+          locals = [ class com/pathfinder/internal/GraphTraversalServiceImpl, class java/lang/String, class java/lang/String, class java/util/Properties, class java/util/List, int, class java/util/List, int ]
+          stack = []
+        frame_type = 255 /* full_frame */
+          offset_delta = 43
+          locals = [ class com/pathfinder/internal/GraphTraversalServiceImpl, class java/lang/String, class java/lang/String, class java/util/Properties, class java/util/List, int, class java/util/List, int, class java/util/List, class java/lang/String, class java/time/Instant, int ]
+          stack = []
+        frame_type = 253 /* append */
+          offset_delta = 43
+          locals = [ class java/time/Instant, class java/time/Instant ]
+        frame_type = 75 /* same_locals_1_stack_item */
+          stack = [ class java/lang/String ]
+        frame_type = 248 /* chop */
+          offset_delta = 55
+        frame_type = 255 /* full_frame */
+          offset_delta = 22
+          locals = [ class com/pathfinder/internal/GraphTraversalServiceImpl, class java/lang/String, class java/lang/String, class java/util/Properties, class java/util/List, int, class java/util/List ]
+          stack = []
+    MethodParameters:
+      Name                           Flags
+      originNode                     final
+      destinationNode                final
+      limitations                    final
+    Signature: #153                         // (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List<Lcom/pathfinder/api/TransitPath;>;
+
+  private java.time.Instant nextDate(java.time.Instant);
+    descriptor: (Ljava/time/Instant;)Ljava/time/Instant;
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=4, locals=2, args_size=2
+         0: aload_1
+         1: lconst_1
+         2: getstatic     #81                 // Field java/time/temporal/ChronoUnit.DAYS:Ljava/time/temporal/ChronoUnit;
+         5: invokevirtual #87                 // Method java/time/Instant.plus:(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;
+         8: aload_0
+         9: getfield      #16                 // Field random:Ljava/util/Random;
+        12: sipush        1000
+        15: invokevirtual #91                 // Method java/util/Random.nextInt:(I)I
+        18: sipush        500
+        21: isub
+        22: i2l
+        23: getstatic     #95                 // Field java/time/temporal/ChronoUnit.MINUTES:Ljava/time/temporal/ChronoUnit;
+        26: invokevirtual #87                 // Method java/time/Instant.plus:(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;
+        29: areturn
+      LineNumberTable:
+        line 54: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      30     0  this   Lcom/pathfinder/internal/GraphTraversalServiceImpl;
+            0      30     1  date   Ljava/time/Instant;
+    MethodParameters:
+      Name                           Flags
+      date
+
+  private int getRandomNumberOfCandidates();
+    descriptor: ()I
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=3, locals=1, args_size=1
+         0: iconst_3
+         1: aload_0
+         2: getfield      #16                 // Field random:Ljava/util/Random;
+         5: iconst_3
+         6: invokevirtual #91                 // Method java/util/Random.nextInt:(I)I
+         9: iadd
+        10: ireturn
+      LineNumberTable:
+        line 58: 0
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      11     0  this   Lcom/pathfinder/internal/GraphTraversalServiceImpl;
+
+  private java.util.List<java.lang.String> getRandomChunkOfNodes(java.util.List<java.lang.String>);
+    descriptor: (Ljava/util/List;)Ljava/util/List;
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+      stack=3, locals=4, args_size=2
+         0: aload_1
+         1: invokestatic  #98                 // Method java/util/Collections.shuffle:(Ljava/util/List;)V
+         4: aload_1
+         5: invokeinterface #45,  1           // InterfaceMethod java/util/List.size:()I
+        10: istore_2
+        11: iload_2
+        12: iconst_4
+        13: if_icmple     29
+        16: iconst_1
+        17: aload_0
+        18: getfield      #16                 // Field random:Ljava/util/Random;
+        21: iconst_5
+        22: invokevirtual #91                 // Method java/util/Random.nextInt:(I)I
+        25: iadd
+        26: goto          30
+        29: iload_2
+        30: istore_3
+        31: aload_1
+        32: iconst_0
+        33: iload_3
+        34: invokeinterface #103,  3          // InterfaceMethod java/util/List.subList:(II)Ljava/util/List;
+        39: areturn
+      LineNumberTable:
+        line 62: 0
+        line 63: 4
+        line 64: 11
+        line 65: 31
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      40     0  this   Lcom/pathfinder/internal/GraphTraversalServiceImpl;
+            0      40     1 allNodes   Ljava/util/List;
+           11      29     2 total   I
+           31       9     3 chunk   I
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      40     1 allNodes   Ljava/util/List<Ljava/lang/String;>;
+      StackMapTable: number_of_entries = 2
+        frame_type = 252 /* append */
+          offset_delta = 29
+          locals = [ int ]
+        frame_type = 64 /* same_locals_1_stack_item */
+          stack = [ int ]
+    MethodParameters:
+      Name                           Flags
+      allNodes
+    Signature: #157                         // (Ljava/util/List<Ljava/lang/String;>;)Ljava/util/List<Ljava/lang/String;>;
+}
+SourceFile: "GraphTraversalServiceImpl.java"
+Classfile /C:/Users/katie/Projects/third-party/dddsample-core/pathfinder/target/classes/com/pathfinder/web/PathController.class
+  Last modified Nov 15, 2026; size 2672 bytes
+  SHA-256 checksum dce2677fac46223aa2e7acc6ebc342e604a8cc7509ce44318ea44b9c24850878
+  Compiled from "PathController.java"
+public class com.pathfinder.web.PathController
+  minor version: 0
+  major version: 61
+  flags: (0x0021) ACC_PUBLIC, ACC_SUPER
+  this_class: #8                          // com/pathfinder/web/PathController
+  super_class: #2                         // java/lang/Object
+  interfaces: 0, fields: 1, methods: 3, attributes: 4
+Constant pool:
+   #1 = Methodref          #2.#3          // java/lang/Object."<init>":()V
+   #2 = Class              #4             // java/lang/Object
+   #3 = NameAndType        #5:#6          // "<init>":()V
+   #4 = Utf8               java/lang/Object
+   #5 = Utf8               <init>
+   #6 = Utf8               ()V
+   #7 = Fieldref           #8.#9          // com/pathfinder/web/PathController.graphTraversalService:Lcom/pathfinder/api/GraphTraversalService;
+   #8 = Class              #10            // com/pathfinder/web/PathController
+   #9 = NameAndType        #11:#12        // graphTraversalService:Lcom/pathfinder/api/GraphTraversalService;
+  #10 = Utf8               com/pathfinder/web/PathController
+  #11 = Utf8               graphTraversalService
+  #12 = Utf8               Lcom/pathfinder/api/GraphTraversalService;
+  #13 = Class              #14            // java/util/Properties
+  #14 = Utf8               java/util/Properties
+  #15 = Methodref          #13.#3         // java/util/Properties."<init>":()V
+  #16 = InvokeDynamic      #0:#17         // #0:accept:(Ljava/util/Properties;)Ljava/util/function/BiConsumer;
+  #17 = NameAndType        #18:#19        // accept:(Ljava/util/Properties;)Ljava/util/function/BiConsumer;
+  #18 = Utf8               accept
+  #19 = Utf8               (Ljava/util/Properties;)Ljava/util/function/BiConsumer;
+  #20 = InterfaceMethodref #21.#22        // java/util/Map.forEach:(Ljava/util/function/BiConsumer;)V
+  #21 = Class              #23            // java/util/Map
+  #22 = NameAndType        #24:#25        // forEach:(Ljava/util/function/BiConsumer;)V
+  #23 = Utf8               java/util/Map
+  #24 = Utf8               forEach
+  #25 = Utf8               (Ljava/util/function/BiConsumer;)V
+  #26 = InterfaceMethodref #27.#28        // com/pathfinder/api/GraphTraversalService.findShortestPath:(Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List;
+  #27 = Class              #29            // com/pathfinder/api/GraphTraversalService
+  #28 = NameAndType        #30:#31        // findShortestPath:(Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List;
+  #29 = Utf8               com/pathfinder/api/GraphTraversalService
+  #30 = Utf8               findShortestPath
+  #31 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List;
+  #32 = String             #33            // origin
+  #33 = Utf8               origin
+  #34 = Methodref          #35.#36        // java/lang/String.equals:(Ljava/lang/Object;)Z
+  #35 = Class              #37            // java/lang/String
+  #36 = NameAndType        #38:#39        // equals:(Ljava/lang/Object;)Z
+  #37 = Utf8               java/lang/String
+  #38 = Utf8               equals
+  #39 = Utf8               (Ljava/lang/Object;)Z
+  #40 = String             #41            // destination
+  #41 = Utf8               destination
+  #42 = Methodref          #13.#43        // java/util/Properties.setProperty:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+  #43 = NameAndType        #44:#45        // setProperty:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+  #44 = Utf8               setProperty
+  #45 = Utf8               (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+  #46 = Utf8               (Lcom/pathfinder/api/GraphTraversalService;)V
+  #47 = Utf8               Code
+  #48 = Utf8               LineNumberTable
+  #49 = Utf8               LocalVariableTable
+  #50 = Utf8               this
+  #51 = Utf8               Lcom/pathfinder/web/PathController;
+  #52 = Utf8               MethodParameters
+  #53 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/util/List;
+  #54 = Utf8               Ljava/lang/String;
+  #55 = Utf8               parameters
+  #56 = Utf8               Ljava/util/Map;
+  #57 = Utf8               limitations
+  #58 = Utf8               Ljava/util/Properties;
+  #59 = Utf8               LocalVariableTypeTable
+  #60 = Utf8               Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;
+  #61 = Utf8               Signature
+  #62 = Utf8               (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;)Ljava/util/List<Lcom/pathfinder/api/TransitPath;>;
+  #63 = Utf8               RuntimeVisibleAnnotations
+  #64 = Utf8               Lorg/springframework/web/bind/annotation/GetMapping;
+  #65 = Utf8               value
+  #66 = Utf8               /paths
+  #67 = Utf8               RuntimeVisibleParameterAnnotations
+  #68 = Utf8               Lorg/springframework/web/bind/annotation/RequestParam;
+  #69 = Utf8               lambda$findShortestPath$0
+  #70 = Utf8               (Ljava/util/Properties;Ljava/lang/String;Ljava/lang/String;)V
+  #71 = Utf8               name
+  #72 = Utf8               StackMapTable
+  #73 = Utf8               SourceFile
+  #74 = Utf8               PathController.java
+  #75 = Utf8               Lorg/springframework/web/bind/annotation/RestController;
+  #76 = Utf8               BootstrapMethods
+  #77 = MethodHandle       6:#78          // REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+  #78 = Methodref          #79.#80        // java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+  #79 = Class              #81            // java/lang/invoke/LambdaMetafactory
+  #80 = NameAndType        #82:#83        // metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+  #81 = Utf8               java/lang/invoke/LambdaMetafactory
+  #82 = Utf8               metafactory
+  #83 = Utf8               (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+  #84 = MethodType         #85            //  (Ljava/lang/Object;Ljava/lang/Object;)V
+  #85 = Utf8               (Ljava/lang/Object;Ljava/lang/Object;)V
+  #86 = MethodHandle       6:#87          // REF_invokeStatic com/pathfinder/web/PathController.lambda$findShortestPath$0:(Ljava/util/Properties;Ljava/lang/String;Ljava/lang/String;)V
+  #87 = Methodref          #8.#88         // com/pathfinder/web/PathController.lambda$findShortestPath$0:(Ljava/util/Properties;Ljava/lang/String;Ljava/lang/String;)V
+  #88 = NameAndType        #69:#70        // lambda$findShortestPath$0:(Ljava/util/Properties;Ljava/lang/String;Ljava/lang/String;)V
+  #89 = MethodType         #90            //  (Ljava/lang/String;Ljava/lang/String;)V
+  #90 = Utf8               (Ljava/lang/String;Ljava/lang/String;)V
+  #91 = Utf8               InnerClasses
+  #92 = Class              #93            // java/lang/invoke/MethodHandles$Lookup
+  #93 = Utf8               java/lang/invoke/MethodHandles$Lookup
+  #94 = Class              #95            // java/lang/invoke/MethodHandles
+  #95 = Utf8               java/lang/invoke/MethodHandles
+  #96 = Utf8               Lookup
+{
+  private final com.pathfinder.api.GraphTraversalService graphTraversalService;
+    descriptor: Lcom/pathfinder/api/GraphTraversalService;
+    flags: (0x0012) ACC_PRIVATE, ACC_FINAL
+
+  public com.pathfinder.web.PathController(com.pathfinder.api.GraphTraversalService);
+    descriptor: (Lcom/pathfinder/api/GraphTraversalService;)V
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=2, locals=2, args_size=2
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: aload_1
+         6: putfield      #7                  // Field graphTraversalService:Lcom/pathfinder/api/GraphTraversalService;
+         9: return
+      LineNumberTable:
+        line 23: 0
+        line 24: 4
+        line 25: 9
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  this   Lcom/pathfinder/web/PathController;
+            0      10     1 graphTraversalService   Lcom/pathfinder/api/GraphTraversalService;
+    MethodParameters:
+      Name                           Flags
+      graphTraversalService
+
+  public java.util.List<com.pathfinder.api.TransitPath> findShortestPath(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
+    descriptor: (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/util/List;
+    flags: (0x0001) ACC_PUBLIC
+    Code:
+      stack=4, locals=5, args_size=4
+         0: new           #13                 // class java/util/Properties
+         3: dup
+         4: invokespecial #15                 // Method java/util/Properties."<init>":()V
+         7: astore        4
+         9: aload_3
+        10: aload         4
+        12: invokedynamic #16,  0             // InvokeDynamic #0:accept:(Ljava/util/Properties;)Ljava/util/function/BiConsumer;
+        17: invokeinterface #20,  2           // InterfaceMethod java/util/Map.forEach:(Ljava/util/function/BiConsumer;)V
+        22: aload_0
+        23: getfield      #7                  // Field graphTraversalService:Lcom/pathfinder/api/GraphTraversalService;
+        26: aload_1
+        27: aload_2
+        28: aload         4
+        30: invokeinterface #26,  4           // InterfaceMethod com/pathfinder/api/GraphTraversalService.findShortestPath:(Ljava/lang/String;Ljava/lang/String;Ljava/util/Properties;)Ljava/util/List;
+        35: areturn
+      LineNumberTable:
+        line 31: 0
+        line 32: 9
+        line 37: 22
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      36     0  this   Lcom/pathfinder/web/PathController;
+            0      36     1 origin   Ljava/lang/String;
+            0      36     2 destination   Ljava/lang/String;
+            0      36     3 parameters   Ljava/util/Map;
+            9      27     4 limitations   Ljava/util/Properties;
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      36     3 parameters   Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;
+    MethodParameters:
+      Name                           Flags
+      origin
+      destination
+      parameters
+    Signature: #62                          // (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map<Ljava/lang/String;Ljava/lang/String;>;)Ljava/util/List<Lcom/pathfinder/api/TransitPath;>;
+    RuntimeVisibleAnnotations:
+      0: #64(#65=[s#66])
+        org.springframework.web.bind.annotation.GetMapping(
+          value=["/paths"]
+        )
+    RuntimeVisibleParameterAnnotations:
+      parameter 0:
+        0: #68()
+          org.springframework.web.bind.annotation.RequestParam
+      parameter 1:
+        0: #68()
+          org.springframework.web.bind.annotation.RequestParam
+      parameter 2:
+        0: #68()
+          org.springframework.web.bind.annotation.RequestParam
+
+  private static void lambda$findShortestPath$0(java.util.Properties, java.lang.String, java.lang.String);
+    descriptor: (Ljava/util/Properties;Ljava/lang/String;Ljava/lang/String;)V
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+      stack=3, locals=3, args_size=3
+         0: aload_1
+         1: ldc           #32                 // String origin
+         3: invokevirtual #34                 // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+         6: ifne          25
+         9: aload_1
+        10: ldc           #40                 // String destination
+        12: invokevirtual #34                 // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+        15: ifne          25
+        18: aload_0
+        19: aload_1
+        20: aload_2
+        21: invokevirtual #42                 // Method java/util/Properties.setProperty:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+        24: pop
+        25: return
+      LineNumberTable:
+        line 33: 0
+        line 34: 18
+        line 36: 25
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      26     0 limitations   Ljava/util/Properties;
+            0      26     1  name   Ljava/lang/String;
+            0      26     2 value   Ljava/lang/String;
+      StackMapTable: number_of_entries = 1
+        frame_type = 25 /* same */
+}
+SourceFile: "PathController.java"
+RuntimeVisibleAnnotations:
+  0: #75()
+    org.springframework.web.bind.annotation.RestController
+BootstrapMethods:
+  0: #77 REF_invokeStatic java/lang/invoke/LambdaMetafactory.metafactory:(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite;
+    Method arguments:
+      #84 (Ljava/lang/Object;Ljava/lang/Object;)V
+      #86 REF_invokeStatic com/pathfinder/web/PathController.lambda$findShortestPath$0:(Ljava/util/Properties;Ljava/lang/String;Ljava/lang/String;)V
+      #89 (Ljava/lang/String;Ljava/lang/String;)V
+InnerClasses:
+  public static final #96= #92 of #94;    // Lookup=class java/lang/invoke/MethodHandles$Lookup of class java/lang/invoke/MethodHandles
