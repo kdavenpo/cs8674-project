@@ -1,0 +1,5 @@
+# DDDSample's own data-object markers (DECISIONS 52), read by loader.load_static.
+# Its value objects (TrackingId, Itinerary, ...) are not JPA types; they implement ValueObject.
+se.citerus.dddsample.domain.shared.ValueObject
+se.citerus.dddsample.domain.shared.DomainEntity
+se.citerus.dddsample.domain.shared.DomainEvent

@@ -6,13 +6,17 @@ made general in DECISIONS 25: every fact comes from the compiled classes, so the
 on any Spring + JPA system.
 
 Use from the repo root:
-    python -m loader.load_static data/static/2026-11-07/facts.json data/project.db
+    python -m loader.load_static data/static/2026-11-07/facts.json data/project.db [markers.txt]
+
+markers.txt is optional: the project's own data-object markers (DECISIONS 52), one fully
+qualified annotation or type per line; # starts a comment.
 
 """
 import json
 import re
 import sys
 from collections import Counter, defaultdict, deque
+from os.path import commonprefix
 from pathlib import Path
 
 from loader.db import connect
@@ -72,21 +76,74 @@ def is_infrastructure(c):
     return has(c, INFRASTRUCTURE) or NATIVE_HINTS in c["interfaces"]
 
 
+def package(name):
+    return name.split(".")[:-1]
+
+
 def analyzed(facts):
     """The classes that are nodes: every compiled class but the infrastructure and the classes
-    nested in it (a configuration's record of settings), by name."""
+    nested in it (a configuration's record of settings), by name.
+
+    A class compiled into several services (a contract both keep) is one node, placed in the
+    service whose own classes share most of its package: com.pathfinder.api goes with
+    com.pathfinder.internal (DECISIONS 53).
+    """
     left_out = {c["name"] for c in facts if is_infrastructure(c)}
-    return {c["name"]: c for c in facts
-            if c["name"] not in left_out and c["name"].split("$")[0] not in left_out}
+    copies = defaultdict(list)
+    for c in facts:
+        if c["name"] not in left_out and c["name"].split("$")[0] not in left_out:
+            copies[c["name"]].append(c)
+    own = defaultdict(list)
+    for name, cs in copies.items():
+        if len(cs) == 1:
+            own[cs[0]["service"]].append(package(name))
+    def fit(c):
+        return max((len(commonprefix([package(c["name"]), p])) for p in own[c["service"]]), default=0)
+    return {name: max(cs, key=fit) for name, cs in copies.items()}
+
+
+def shared(facts):
+    """The classes compiled into more than one service: {name: [the services]} (DECISIONS 53)."""
+    services = defaultdict(set)
+    for c in facts:
+        services[c["name"]].add(c["service"])
+    return {name: sorted(s) for name, s in services.items() if len(s) > 1}
 
 
 def entities(classes):
     return {n for n, c in classes.items() if has(c, {"Entity"})}
 
 
-def load_nodes(con, facts):
-    """Add service, class and method nodes."""
+def read_markers(path):
+    """The project's own data-object markers: one fully qualified type per line, # for comments."""
+    if not path:
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return {line.split("#")[0].strip() for line in f} - {""}
+
+
+def data_kind(c, classes, markers=frozenset()):
+    """What kind of data object a class is (DECISIONS 52), or None: a JPA entity, embeddable or
+    mapped superclass, an enum, a record, or a class the project marks as data (DDDSample's
+    ValueObject), by an annotation or a type it extends or implements, however far up.
+    Their methods run where the data is, never remotely."""
+    for annotation, kind in (("Entity", "entity"), ("Embeddable", "embeddable"), ("MappedSuperclass", "mapped superclass")):
+        if has(c, {annotation}):
+            return kind
+    if c["superclass"] in ("java.lang.Enum", "java.lang.Record"):
+        return c["superclass"].removeprefix("java.lang.").lower()
+    if markers & {a["type"] for a in c["annotations"]}:
+        return "marked"
+    if any(markers & ({t["superclass"]} | set(t["interfaces"])) for t in [c] + ancestors(c, classes)):
+        return "marked"
+    return None
+
+
+def load_nodes(con, facts, markers=frozenset()):
+    """Add service, class and method nodes; mark the data objects (DECISIONS 52) and the classes
+    compiled into several services (DECISIONS 53)."""
     classes = analyzed(facts)
+    copies = shared(facts)
     for service in sorted({c["service"] for c in classes.values()}):
         con.execute("INSERT INTO node (node_id, node_type, name) VALUES (?, 'service', ?)",
                     (f"service:{service}", service))
@@ -98,6 +155,12 @@ def load_nodes(con, facts):
             "INSERT INTO node (node_id, node_type, name, fqn, parent_class, parent_service) "
             "VALUES (?, ?, ?, ?, ?, ?)",
             (name, node_type, name.rsplit(".", 1)[-1], name, name, f"service:{c['service']}"))
+        if kind := data_kind(c, classes, markers):
+            con.execute("INSERT INTO annotation (target_type, target_id, kind, label, rationale, source) "
+                        "VALUES ('node', ?, 'data_object', ?, 'DECISIONS 52', 'computed')", (name, kind))
+        if name in copies:
+            con.execute("INSERT INTO annotation (target_type, target_id, kind, label, rationale, source) "
+                        "VALUES ('node', ?, 'shared', ?, 'DECISIONS 53', 'computed')", (name, ", ".join(copies[name])))
         # Memo 5.4 and DECISIONS 3: the methods written in the class, and those it inherits
         # from an analyzed supertype, which a call through this class counts against.
         for method_id, m_name in [(m["id"], m["name"]) for m in c["methods"]] + [
@@ -155,7 +218,7 @@ def implementers(classes):
     return below
 
 
-def targets(call, classes, below):
+def targets(call, classes, below, service):
     """The nodes one call counts against, with the rule that placed it.
 
     - A method the receiver's class declares: that method.
@@ -164,7 +227,9 @@ def targets(call, classes, below):
     - A method it inherits from outside the analyzed classes, such as Spring Data's save:
       the receiver's class (memo 5.3).
     - A call to an interface also reaches each analyzed class or interface below it that
-      declares the method, such as a default store() that calls save (DECISIONS 25).
+      declares the method, such as a default store() that calls save (DECISIONS 25), in the
+      caller's service only: another service's implementation runs there, not in this process
+      (DECISIONS 53).
     """
     receiver, name, params, *_ = call
     m = declared(receiver, name, params, classes)
@@ -175,7 +240,7 @@ def targets(call, classes, below):
     else:                                   # inherited from outside, such as Spring Data's save
         found = [(receiver, "memo 5.3: inherited from outside the analyzed classes")]
     if classes[receiver]["kind"] == "interface":
-        for sub in sorted(below[receiver]):
+        for sub in sorted(s for s in below[receiver] if classes[s]["service"] == service):
             for sm in classes[sub]["methods"]:
                 if key(sm) == (name, tuple(params)) and "ACC_ABSTRACT" not in sm["flags"]:
                     found.append((sm["id"], "DECISIONS 25: implementation of an interface call"))
@@ -204,7 +269,7 @@ def load_calls(con, facts):
                 elif is_super_constructor(m, call, c):
                     dropped["superclass constructor"] += 1
                 else:
-                    for target, rule in targets(call, classes, below):
+                    for target, rule in targets(call, classes, below, c["service"]):
                         counts[m["id"], target] += 1
                         provenance[m["id"], target] = "bytecode" if rule == "declared" else rule
     con.executemany(EDGE, [(a, b, "calls", "method", "num_calls", n, provenance[a, b])
@@ -381,7 +446,7 @@ def load_endpoints(con, facts):
             rows)
 
 
-def main(facts_path, db_path):
+def main(facts_path, db_path, markers_path=None):
     db_path = Path(db_path)
     if db_path.exists():
         db_path.unlink()    # always rebuild from the facts, never add to an old file
@@ -389,7 +454,7 @@ def main(facts_path, db_path):
     facts = read_facts(facts_path)
     con = connect(db_path)
     with con:
-        load_nodes(con, facts)
+        load_nodes(con, facts, read_markers(markers_path))
         dropped = load_calls(con, facts)
         not_placed = load_messaging(con, facts)       # queues (DECISIONS 49), before the endpoints' reach
         not_placed += load_http(con, facts, analyzed(facts))   # calls between services (DECISIONS 51)
@@ -419,8 +484,16 @@ def main(facts_path, db_path):
     for reason, n in sorted(not_placed.items()):
         print(f"    not placed, {reason}: {n}")
 
+    for name, services in con.execute(
+            "SELECT target_id, label FROM annotation WHERE kind = 'shared' ORDER BY target_id"):
+        print(f"    shared, {name}: in {services}")
+
+    for kind, n in con.execute(
+            "SELECT label, COUNT(*) FROM annotation WHERE kind = 'data_object' GROUP BY label ORDER BY label"):
+        print(f"    data objects, {kind}: {n}")
+
     con.close()
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

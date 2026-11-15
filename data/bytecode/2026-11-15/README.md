@@ -18,6 +18,8 @@ The classes were rebuilt by Maven (`mvnw -q clean compile`) just before the capt
 | `cargo-core.javap-v.txt` | 98 class files |
 | `pathfinder.javap-v.txt` | 8 class files |
 
+`data-markers.txt` is not captured: it names DDDSample's own data-object markers (`ValueObject`, `DomainEntity`, `DomainEvent`), which the loader takes as its third argument (DECISIONS 52).
+
 The file name before `.javap-v.txt` is the service name the extractor gives each class. Output is UTF-8 with a byte-order mark and Windows line endings (PowerShell `Out-File -Encoding utf8`). All compiled classes are included; the loader decides which are nodes.
 
 ## How it was produced (Windows, PowerShell)

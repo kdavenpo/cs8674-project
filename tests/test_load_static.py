@@ -4,7 +4,7 @@ import pytest
 
 from loader.db import connect 
 from loader.load_static import (
-    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, read_facts,
+    data_kind, load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, read_facts,
 )
 
 FACTS = read_facts(Path(__file__).resolve().parent.parent / "data" / "static" / "2026-11-07" / "facts.json")
@@ -223,8 +223,8 @@ def test_framework_called_classes_are_reached(endpoints_db):
 #   BookingService (interface) <- BookingServiceImpl; CargoRepository <- CargoRepositoryJPA,
 #   whose default store() calls Spring Data's save.
 
-def made_up_class(name, kind="class", interfaces=(), methods=(), annotations=()):
-    return {"name": name, "service": "core", "kind": kind, "superclass": None,
+def made_up_class(name, kind="class", interfaces=(), methods=(), annotations=(), service="core", superclass=None):
+    return {"name": name, "service": service, "kind": kind, "superclass": superclass,
             "interfaces": list(interfaces), "signature_types": [],
             "annotations": [{"type": a, "values": ""} for a in annotations], "fields": [],
             "methods": [{"id": f"{name}::{m}()", "name": m, "parameters": [], "annotations": [],
@@ -258,3 +258,59 @@ def test_an_interface_call_also_reaches_its_implementations():
         ("CargoRepositoryJPA::store()", "CargoRepositoryJPA"),          # Spring Data's save
     }
     assert "a.Config" not in {n for n, in con.execute("SELECT node_id FROM node")}
+
+
+# --- DECISIONS 53: a contract compiled into two services, in the shape of Cargo Tracking's split:
+#   com.pathfinder.api.GraphTraversalService is in both; cargo implements it with an HTTP client,
+#   pathfinder with the real search.
+
+def find(owner):
+    return [("find", [], [(owner, "find", [], "invokeinterface")])]
+
+SPLIT_FACTS = [
+    made_up_class("p.api.Search", "interface", methods=[("find", ABSTRACT, [])], service="cargo"),
+    made_up_class("p.api.Search", "interface", methods=[("find", ABSTRACT, [])], service="pathfinder"),
+    made_up_class("p.internal.SearchImpl", interfaces=["p.api.Search"], methods=[("find", [], [])], service="pathfinder"),
+    made_up_class("p.web.Controller", methods=find("p.api.Search"), service="pathfinder"),
+    made_up_class("c.routing.Client", interfaces=["p.api.Search"], methods=[("find", [], [])], service="cargo"),
+    made_up_class("c.routing.Router", methods=find("p.api.Search"), service="cargo"),
+]
+
+def test_a_class_in_two_services_is_one_shared_node_placed_by_its_package():
+    con = connect(":memory:")
+    load_nodes(con, SPLIT_FACTS)
+    assert con.execute("SELECT parent_service FROM node WHERE node_id = 'p.api.Search'").fetchall() == [
+        ("service:pathfinder",)]
+    assert con.execute("SELECT target_id, label FROM annotation WHERE kind = 'shared'").fetchall() == [
+        ("p.api.Search", "cargo, pathfinder")]
+
+def test_an_interface_call_reaches_only_implementations_in_the_callers_service():
+    con = connect(":memory:")
+    load_nodes(con, SPLIT_FACTS)
+    load_calls(con, SPLIT_FACTS)
+    calls = set(con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'calls'"))
+    assert calls == {
+        ("c.routing.Router::find()", "p.api.Search::find()"),
+        ("c.routing.Router::find()", "c.routing.Client::find()"),       # not pathfinder's SearchImpl
+        ("p.web.Controller::find()", "p.api.Search::find()"),
+        ("p.web.Controller::find()", "p.internal.SearchImpl::find()"),
+    }
+
+
+# --- DECISIONS 52: data objects, built in and marked by the project
+
+def test_data_kinds():
+    classes = {c["name"]: c for c in [
+        made_up_class("d.Money", annotations=["jakarta.persistence.Embeddable"]),
+        made_up_class("d.Status", superclass="java.lang.Enum"),
+        made_up_class("d.Point", superclass="java.lang.Record"),
+        made_up_class("d.Base", interfaces=["shared.ValueObject"]),         # the project's marker
+        made_up_class("d.TrackingId", superclass="d.Base"),                 # marked through its superclass
+        made_up_class("d.Event", annotations=["shared.Data"]),              # a marker annotation
+        made_up_class("d.Service"),
+    ]}
+    markers = {"shared.ValueObject", "shared.Data"}
+    assert {n: data_kind(c, classes, markers) for n, c in classes.items()} == {
+        "d.Money": "embeddable", "d.Status": "enum", "d.Point": "record", "d.Base": "marked",
+        "d.TrackingId": "marked", "d.Event": "marked", "d.Service": None}
+    assert data_kind(classes["d.TrackingId"], classes) is None              # no markers given
