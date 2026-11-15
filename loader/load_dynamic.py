@@ -73,11 +73,13 @@ def load_run(con, run):
             if not start <= datetime.strptime(when, "%d/%b/%Y:%H:%M:%S %z").timestamp() <= end:
                 skipped["outside the run"] += 1
                 continue
-            if (service, http_method, template) not in endpoints:
+            # A @RequestMapping with no method answers every method: its endpoint is "ANY <path>" (DECISIONS 50).
+            known = lambda t: endpoints.get((service, http_method, t)) or endpoints.get((service, "ANY", t))
+            if not known(template):
                 # An error page replaces the template (GET /oups is logged as /error),
                 # so fall back to the path in the request line.
                 template = match(target.split("?")[0]) or template
-            endpoint = endpoints.get((service, http_method, template))
+            endpoint = known(template)
             if not endpoint:
                 skipped[f"not an endpoint: {http_method} {template}"] += 1
                 continue

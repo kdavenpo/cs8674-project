@@ -16,6 +16,8 @@ from collections import Counter, defaultdict, deque
 from pathlib import Path
 
 from loader.db import connect
+from loader.http import load_http
+from loader.mappings import handlers
 from loader.messaging import load_messaging
 
 # Constants
@@ -34,10 +36,6 @@ WRITE_CALL = re.compile(r"(save|delete)\w*$")
 
 # Cascade types that carry a write on to the associated entity (design: Database tables)
 CASCADE = re.compile(r"CascadeType;\.(?:ALL|PERSIST|MERGE)\b")
-
-# Spring MVC request mappings. A method's paths are appended to its class's @RequestMapping path.
-MAPPING = re.compile(r"^(Get|Post|Put|Delete|Patch|Request)Mapping$")
-PATH = re.compile(r'"(/[^"]*)"')
 
 # Methods Spring runs before every handler in the same controller.
 HOOKS = {"ModelAttribute", "InitBinder"}
@@ -321,11 +319,6 @@ def load_persists(con, facts):
                            for (src, entity, measure, provenance), n in rows.items()])
 
 
-def paths(annotation):
-    """The paths in a mapping annotation's values; no path means the empty path."""
-    return PATH.findall(annotation["values"]) or [""]
-
-
 def closure(starts, follows):
     """Every node reachable from `starts`, with its fewest hops (the starts are 0)."""
     hops = {s: 0 for s in starts}
@@ -345,19 +338,10 @@ def load_endpoints(con, facts):
     node = {n: (node_type, parent_class, service) for n, node_type, parent_class, service in con.execute(
         "SELECT node_id, node_type, parent_class, parent_service FROM node")}
 
-    # Handlers (one endpoint per HTTP method and path) and the hooks Spring runs before them.
-    endpoints, hooks = [], defaultdict(list)
+    # Handlers (one endpoint per HTTP method and path, DECISIONS 50) and the hooks Spring runs before them.
+    endpoints, hooks = handlers(classes), defaultdict(list)
     for name, c in classes.items():
-        found = [a for a in c["annotations"] if simple(a) == "RequestMapping"]
-        prefix = paths(found[0])[0] if found else ""
-        for m in c["methods"]:
-            if has(m, HOOKS):
-                hooks[name].append(m["id"])
-            for a in m["annotations"]:
-                kind = MAPPING.match(simple(a))
-                if kind and kind.group(1) != "Request":   # a method-level @RequestMapping names no HTTP method
-                    for path in paths(a):
-                        endpoints.append((kind.group(1).upper(), (prefix + path) or "/", m["id"]))
+        hooks[name] = [m["id"] for m in c["methods"] if has(m, HOOKS)]
 
     # What a request needs (DECISIONS 11): the code it calls, the entities it reads or writes and
     # the entities JPA loads with them, every analyzed class its methods name, and the Spring
@@ -408,6 +392,7 @@ def main(facts_path, db_path):
         load_nodes(con, facts)
         dropped = load_calls(con, facts)
         not_placed = load_messaging(con, facts)       # queues (DECISIONS 49), before the endpoints' reach
+        not_placed += load_http(con, facts, analyzed(facts))   # calls between services (DECISIONS 51)
         load_types(con, facts)
         load_tables(con, facts)
         load_persists(con, facts)
@@ -432,7 +417,7 @@ def main(facts_path, db_path):
         print(f"    dropped, {reason}: {n}")
 
     for reason, n in sorted(not_placed.items()):
-        print(f"    messaging, {reason}: {n}")
+        print(f"    not placed, {reason}: {n}")
 
     con.close()
 
