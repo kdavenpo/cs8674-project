@@ -51,3 +51,48 @@ def test_path_matcher():
     assert match("/owners/7") == "/owners/{ownerId}"
     assert match("/owners/7/edit") == "/owners/{ownerId}/edit"
     assert match("/vets") is None
+    assert match("/dddsample/owners/7") == "/owners/{ownerId}"   # a context path is dropped
+
+
+# --- DECISIONS 37: request IDs, on a made-up run of Cargo Tracking's starting system. Two requests
+#   from outside; one of them, select itinerary, calls pathfinder's GET /paths twice.
+
+CARGO_FACTS = read_facts(DATA / "static" / "2026-11-15" / "facts.json")
+WHEN = "[17/Nov/2026:10:00:01 -0500]"
+CARGO_LOGS = {
+    "access-cargo-core.2026-11-17.log": [
+        f'{WHEN} "GET /dddsample/admin/selectItinerary?trackingId=A1 HTTP/1.1" 200 90000 tmpl=/admin/selectItinerary rid=r1 in=-',
+        f'{WHEN} "GET /dddsample/admin/list HTTP/1.1" 200 8000 tmpl=/admin/list rid=r2 in=-',
+        f'{WHEN} "GET /dddsample/admin/show?trackingId=X HTTP/1.1" 500 2000 tmpl=/error rid=r3 in=-',
+    ],
+    "access-pathfinder.2026-11-17.log": [
+        f'{WHEN} "GET /paths?origin=CNHKG&destination=USNYC HTTP/1.1" 200 3000 tmpl=/paths rid=r1 in=r1',
+        f'{WHEN} "GET /paths?origin=CNHKG&destination=USNYC HTTP/1.1" 200 3000 tmpl=/paths rid=r1 in=r1',
+    ],
+}
+
+@pytest.fixture
+def cargo_db(tmp_path):
+    for name, lines in CARGO_LOGS.items():
+        (tmp_path / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (tmp_path / "locust_stats_history.csv").write_text("Timestamp\n1794927600\n1794927660\n", encoding="utf-8")
+    con = connect(":memory:")
+    load_nodes(con, CARGO_FACTS)
+    load_endpoints(con, CARGO_FACTS)
+    skipped = load_run(con, tmp_path)
+    yield con, tmp_path.name, skipped
+    con.close()
+
+def test_calls_from_another_service_are_not_load_from_outside(cargo_db):
+    con, run, skipped = cargo_db
+    load = dict(con.execute("SELECT endpoint, num_requests FROM endpoint_load WHERE run_id = ?", (run,)))
+    assert load == {"endpoint:cargo-core:ANY /admin/selectItinerary": 1,
+                    "endpoint:cargo-core:ANY /admin/list": 1,
+                    "endpoint:cargo-core:ANY /admin/show": 1}   # the error page, by its path without /dddsample
+    assert not skipped
+
+def test_calls_from_another_service_count_for_the_request_they_serve(cargo_db):
+    con, run, _ = cargo_db
+    assert con.execute("SELECT caller_endpoint, callee_endpoint, calls, fanout FROM endpoint_call "
+                       "WHERE run_id = ?", (run,)).fetchall() == [
+        ("endpoint:cargo-core:ANY /admin/selectItinerary", "endpoint:pathfinder:GET /paths", 2, 2.0)]

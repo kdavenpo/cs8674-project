@@ -9,7 +9,7 @@
 | `cargo-core` | `kdavenpo/dddsample-core` | `subject-system` | `257299b` | `target\classes` |
 | `pathfinder` | `kdavenpo/dddsample-core` | `subject-system` | `257299b` | `pathfinder\target\classes` |
 
-The classes were rebuilt by Maven (`mvnw -q clean compile`) just before the capture, for the reason given in `../2026-11-07/README.md`.
+The run's code (`4c65403`, DECISIONS 54) adds only configuration classes and a `subject` profile, which the extractor leaves out, so this capture holds for it. The classes were rebuilt by Maven (`mvnw -q clean compile`) just before the capture, for the reason given in `../2026-11-07/README.md`.
 
 ## Files
 
