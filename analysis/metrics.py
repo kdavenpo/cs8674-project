@@ -10,13 +10,17 @@ Also: Jaccard between C1 and C2 and between C3 and each parent, and the controll
 decomposition splits. Results are saved to metric_result. The resolution sweep is
 scratch/resolution_sweep.py.
 
+Every score is taken over the nodes the run reached (DECISIONS 56): the dynamic graph has no
+edge to a node no request reached, so C2 leaves each one on its own, and counting those would
+judge C2 on nodes it had nothing to go on. The others are listed, with where C1 put them.
+
 Usage: python -m analysis.metrics data/project.db 2026-10-25-run1
 """
 import sys
 from collections import Counter, defaultdict
 from itertools import combinations
 
-from analysis.graphs import controllers, dynamic_graph, static_graph
+from analysis.graphs import controllers, dynamic_graph, labels, reached, static_graph
 from loader.db import connect
 
 DECOMPOSITIONS = ("C0", "C1", "C2", "C3")
@@ -88,10 +92,18 @@ def jaccard(a, b):
     return len(together(a) & together(b)) / len(either) if either else 1.0
 
 
+def within(keep, membership, edges=None):
+    """The part of a decomposition on the nodes in keep (DECISIONS 56), and of a graph if given."""
+    part = {n: c for n, c in membership.items() if n in keep}
+    if edges is None:
+        return part
+    return part, {(a, b): w for (a, b), w in edges.items() if a in keep and b in keep}
+
+
 def split_controllers(con, membership):
-    """The controllers whose endpoints are in more than one service."""
+    """The controllers whose endpoints are in more than one service (of the endpoints membership holds)."""
     return sorted(c for c, endpoints in controllers(con).items()
-                  if len({membership[e] for e in endpoints}) > 1)
+                  if len({membership[e] for e in endpoints if e in membership}) > 1)
 
 
 def save_results(con, metrics, rows):
@@ -105,8 +117,10 @@ def save_results(con, metrics, rows):
 
 def score_all(con, run_id):
     """Score C0, C1 and C2 (and C3 if built), save the results, and return them with the memberships."""
+    keep = reached(con, run_id)
     graphs = {"static": static_graph(con)[1], "dynamic": dynamic_graph(con, run_id)[1]}
-    decomps = {d: saved(con, d) for d in present(con)}
+    graphs = {scope: within(keep, {}, edges)[1] for scope, edges in graphs.items()}
+    decomps = {d: within(keep, saved(con, d)) for d in present(con)}
     rows = []                     # (decomp_id, metric, scope, value)
     for d, membership in decomps.items():
         for scope, edges in graphs.items():
@@ -126,6 +140,16 @@ def main(db_path, run_id):
     con = connect(db_path)
     rows, decomps = score_all(con, run_id)
     value = {(d, m, s): v for d, m, s, v in rows}
+
+    every = saved(con, "C1")
+    left_out = sorted(set(every) - set(decomps["C1"]))
+    print(f"\nScored over the {len(decomps['C1'])} of {len(every)} nodes the run reached (DECISIONS 56)."
+          + (f" Not reached ({len(left_out)}), with C1's service for each:" if left_out else ""))
+    names = labels(con)
+    for n in sorted(left_out, key=lambda n: (every[n], names[n])):
+        print(f"    C1 service {every[n]:>2}  {names[n]}")
+    print("Services with a node the run reached: "
+          + ", ".join(f"{d} {len(set(m.values()))}" for d, m in decomps.items()))
 
     print("\n           cohesion static  coupling static  cohesion dynamic  coupling dynamic")
     for d in decomps:

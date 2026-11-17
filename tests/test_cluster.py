@@ -79,3 +79,8 @@ def test_running_again_replaces_the_decompositions(db, result):
     assert db.execute("SELECT COUNT(*) FROM decomposition").fetchone()[0] == 3
     assert db.execute("SELECT COUNT(*) FROM assignment").fetchone()[0] == 3 * 30
 
+def test_seed_check_reports_how_close_other_seeds_come(db, result):
+    import json
+    params = json.loads(db.execute("SELECT params_json FROM decomposition WHERE decomp_id = 'C1'").fetchone()[0])
+    assert params["seeds_matching"] == "10/10"
+    assert (params["seeds_jaccard_mean"], params["seeds_jaccard_min"]) == (1.0, 1.0)

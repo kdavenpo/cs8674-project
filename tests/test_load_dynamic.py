@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from loader.db import connect
+from analysis.graphs import reached
 from loader.load_dynamic import check_mappings, load_run, path_matcher
 from loader.load_static import (
     load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, read_facts,
@@ -96,3 +97,7 @@ def test_calls_from_another_service_count_for_the_request_they_serve(cargo_db):
     assert con.execute("SELECT caller_endpoint, callee_endpoint, calls, fanout FROM endpoint_call "
                        "WHERE run_id = ?", (run,)).fetchall() == [
         ("endpoint:cargo-core:ANY /admin/selectItinerary", "endpoint:pathfinder:GET /paths", 2, 2.0)]
+
+def test_an_endpoint_another_service_calls_is_reached_by_the_requests_that_call_it(cargo_db):
+    con, run, _ = cargo_db
+    assert reached(con, run)["endpoint:pathfinder:GET /paths"] == {"endpoint:cargo-core:ANY /admin/selectItinerary"}

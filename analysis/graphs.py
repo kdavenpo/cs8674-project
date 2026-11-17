@@ -6,6 +6,7 @@ pairs with a weight; weights are computed here, never stored (schema note on edg
 
     static_graph(con)           Filippone et al.'s edge-type weights (memo §3)
     dynamic_graph(con, run_id)  traffic-weighted co-reach (design §7)
+    reached(con, run_id)        the nodes the run's requests reach, and by which endpoints
 """
 from collections import Counter, defaultdict
 from itertools import combinations
@@ -65,15 +66,17 @@ def owners(con):
     """{method or class: [the graph nodes it belongs to]}; anything not listed belongs to itself.
 
     A method belongs to its class, except a controller's method, which belongs to every
-    endpoint that reaches it (its handler, hooks and helpers; DECISIONS 11). A controller
-    class belongs to all its endpoints.
+    endpoint of its controller that reaches it (its handler, hooks and helpers; DECISIONS 11,
+    57). A controller class belongs to all its endpoints.
     """
     parent = methods(con)
     split = controllers(con)
     reached = defaultdict(list)
     for endpoint, method in con.execute(
             "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method' ORDER BY endpoint"):
-        if parent.get(method) in split:
+        # only its own controller's endpoints: another service's request that calls this one
+        # over HTTP reaches it too, but runs it in this service, as this endpoint (DECISIONS 57)
+        if endpoint in split.get(parent.get(method), ()):
             reached[method].append(endpoint)
     # A helper shared by several endpoints belongs to each of them, so its edges count for each.
     found = {m: reached[m] if c in split else [c] for m, c in parent.items()}
@@ -133,28 +136,50 @@ def static_graph(con, weights=FILIPPONE):
     return nodes, {p: w for p, w in edges.items() if w > 0}
 
 
-def dynamic_graph(con, run_id):
-    """Return (nodes, {pair: weight}) for the dynamic signal of one run.
-
-    The weight of a pair is the traffic of the endpoints that reach both nodes divided by
-    the traffic of the endpoints that reach either: 1 when the same requests always touch
-    both, near 0 when they rarely share a request. An endpoint is reached by itself.
-    """
-    nodes = graph_nodes(con)
-    known = set(nodes)
+def load_of(con, run_id):
+    """{endpoint: requests from outside in the run}."""
     load = dict(con.execute(
         "SELECT endpoint, SUM(num_requests) FROM endpoint_load WHERE run_id = ? GROUP BY endpoint",
         (run_id,)))
     if not load:
         raise ValueError(f"no endpoint_load rows for run {run_id!r}")
+    return load
 
-    reached_by = defaultdict(set)   # node -> the endpoints (with traffic) whose requests reach it
+
+def reached(con, run_id):
+    """{node: the endpoints with traffic whose requests reach it}, for the graph nodes the run reached.
+
+    An endpoint with traffic is reached by itself; an endpoint another service calls is reached
+    by the endpoints whose requests made the calls (endpoint_call, DECISIONS 54); a class by the
+    endpoints whose reach includes it. A node not in the result had no traffic in the run, so the
+    dynamic graph says nothing about it (DECISIONS 56).
+    """
+    known = set(graph_nodes(con))
+    load = load_of(con, run_id)
+    found = defaultdict(set)
     for endpoint, node in con.execute(
             "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'class'"):
         if node in known and endpoint in load:
-            reached_by[node].add(endpoint)
+            found[node].add(endpoint)
     for endpoint in known & load.keys():
-        reached_by[endpoint].add(endpoint)
+        found[endpoint].add(endpoint)
+    for caller, callee in con.execute(
+            "SELECT caller_endpoint, callee_endpoint FROM endpoint_call WHERE run_id = ?", (run_id,)):
+        if callee in known and caller in load:
+            found[callee].add(caller)
+    return dict(found)
+
+
+def dynamic_graph(con, run_id):
+    """Return (nodes, {pair: weight}) for the dynamic signal of one run.
+
+    The weight of a pair is the traffic of the endpoints that reach both nodes divided by
+    the traffic of the endpoints that reach either: 1 when the same requests always touch
+    both, near 0 when they rarely share a request (reached, for which endpoints reach a node).
+    """
+    nodes = graph_nodes(con)
+    load = load_of(con, run_id)
+    reached_by = reached(con, run_id)
 
     edges = {}
     for a, b in combinations(sorted(reached_by), 2):

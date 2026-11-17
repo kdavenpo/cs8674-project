@@ -20,10 +20,11 @@ from collections import Counter, defaultdict
 import igraph
 
 from analysis.graphs import dynamic_graph, labels, static_graph
+from analysis.metrics import jaccard
 from loader.db import connect
 
 SEED = 42
-CHECK_SEEDS = range(1, 11)        # memo §3: C1 and C2 re-run under other seeds
+CHECK_SEEDS = range(1, 11)        # memo §3: C1 and C2 re-run under other seeds (DECISIONS 55)
 RESOLUTION = 1.0                  # higher: more, smaller services; lower: fewer, larger
 LEIDEN = {"objective_function": "modularity", "n_iterations": -1}   # -1: repeat until stable
 
@@ -130,12 +131,14 @@ def cluster_all(con, run_id):
             ("C1", "Leiden, static", static, {"graph": "static", "weights": "Filippone"}),
             ("C2", "Leiden, dynamic", dynamic, {"graph": "dynamic", "run_id": run_id})):
         out[decomp_id], moved = cluster(nodes, edges, extends)
-        # Seed check: how many other seeds give exactly the same services.
+        # Seed check (DECISIONS 55): how many other seeds give exactly the same services, and how
+        # close the others come (Jaccard with seed 42's), since nodes with few edges can land anywhere.
+        others = [cluster(nodes, edges, extends, seed=s)[0] for s in CHECK_SEEDS]
         same = {frozenset(m) for m in out[decomp_id]}
-        matching = sum({frozenset(m) for m in cluster(nodes, edges, extends, seed=s)[0]} == same
-                       for s in CHECK_SEEDS)
+        close = [jaccard(membership(out[decomp_id]), membership(o)) for o in others]
         params = {**graph, **LEIDEN, "resolution": RESOLUTION, "seed": SEED,
-                  "seeds_matching": f"{matching}/{len(CHECK_SEEDS)}",
+                  "seeds_matching": f"{sum({frozenset(m) for m in o} == same for o in others)}/{len(CHECK_SEEDS)}",
+                  "seeds_jaccard_mean": round(sum(close) / len(close), 3), "seeds_jaccard_min": round(min(close), 3),
                   "superclasses_moved": moved}
         save(con, decomp_id, name, "leiden", params, out[decomp_id])
 
@@ -153,7 +156,8 @@ def main(db_path, run_id):
         params = json.loads(params)
         notes = []
         if "seeds_matching" in params:
-            notes.append(f"same as seed {SEED} under {params['seeds_matching']} other seeds")
+            notes.append(f"same as seed {SEED} under {params['seeds_matching']} other seeds, Jaccard with it "
+                         f"mean {params['seeds_jaccard_mean']:.3f}, lowest {params['seeds_jaccard_min']:.3f}")
         if params.get("superclasses_moved"):
             notes.append("moved: " + ", ".join(name_of[n] for n in params["superclasses_moved"]))
         print(f"\n{decomp_id}  {name}: {len(clusters[decomp_id])} clusters. " + "; ".join(notes))

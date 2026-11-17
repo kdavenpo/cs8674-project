@@ -2,11 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from analysis.graphs import dynamic_graph, graph_nodes, pair, static_graph
+from analysis.graphs import dynamic_graph, graph_nodes, owners, pair, reached, static_graph
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
-    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, read_facts,
+    analyzed, load_calls, load_endpoints, load_http, load_messaging, load_nodes, load_persists, load_tables,
+    load_types, read_facts,
 )
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -75,3 +76,21 @@ def test_dynamic_unknown_run(db):
         dynamic_graph(db, "no-such-run")
 
         
+
+def test_the_run_reached_every_node(db):
+    # so scoring over the nodes the run reached (DECISIONS 56) leaves the pilot's results as they were
+    assert reached(db, RUN.name).keys() == set(graph_nodes(db))
+
+def test_another_services_handler_belongs_to_its_own_endpoint():
+    # Cargo's select itinerary reaches pathfinder's handler over HTTP; the handler still runs as
+    # GET /paths, in pathfinder (DECISIONS 57)
+    facts = read_facts(DATA / "static" / "2026-11-15" / "facts.json")
+    con = connect(":memory:")
+    load_nodes(con, facts)
+    load_calls(con, facts)
+    load_messaging(con, facts)
+    load_http(con, facts, analyzed(facts))
+    for load in (load_types, load_tables, load_persists, load_endpoints):
+        load(con, facts)
+    handler = "com.pathfinder.web.PathController::findShortestPath(java.lang.String,java.lang.String,java.util.Map)"
+    assert owners(con)[handler] == ["endpoint:pathfinder:GET /paths"]

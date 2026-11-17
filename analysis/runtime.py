@@ -22,7 +22,7 @@ import json
 import sys
 from collections import defaultdict
 
-from analysis.graphs import controllers, data_objects, methods, stays_local
+from analysis.graphs import controllers, data_objects, methods, owners, stays_local
 from analysis.metrics import present, save_results, saved
 from loader.db import connect
 
@@ -31,12 +31,15 @@ def calls_by_endpoint(con):
     """{endpoint: [(caller node, callee node)]}: the calls a request to each endpoint can make.
 
     A call counts for an endpoint when its calling method is in the endpoint's reach
-    (DECISIONS 11). Each end is turned into a graph node: a controller's method stands for
-    the endpoint itself, any other method for its class. A call that stays in-process whatever
-    the boundaries (a data object's method, a constructor) is left out (DECISIONS 45).
+    (DECISIONS 11). Each end is turned into a graph node: a method of the endpoint's own
+    controller stands for the endpoint itself; a method of another controller, reached over
+    HTTP, for that controller's endpoint that runs it (DECISIONS 57); any other method for its
+    class. A call that stays in-process whatever the boundaries (a data object's method, a
+    constructor) is left out (DECISIONS 45).
     """
     parent = methods(con)
     split = controllers(con)
+    owner = owners(con)
     data = data_objects(con)
     reach = defaultdict(set)      # endpoint -> the methods its request can run
     for endpoint, method in con.execute(
@@ -49,7 +52,9 @@ def calls_by_endpoint(con):
 
     def node(x, endpoint):
         c = parent.get(x, x)
-        return endpoint if c in split else c
+        if c not in split:
+            return c
+        return endpoint if endpoint in split[c] else (owner.get(x) or split[c])[0]   # the first, if several
 
     return {endpoint: [(node(a, endpoint), node(b, endpoint)) for a, b in calls if a in run]
             for endpoint, run in reach.items()}

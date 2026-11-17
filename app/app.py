@@ -19,7 +19,7 @@ import streamlit as st
 from analysis import service_view as sv
 from analysis.explore import BETTER, Study, goals_served
 from analysis.guidance import suggestions
-from analysis.metrics import jaccard, score_all
+from analysis.metrics import score_all
 from analysis.reconcile import build, read_moves, reconcile, write_moves
 from analysis.runtime import estimate_all, estimate_latency
 
@@ -216,7 +216,7 @@ if view == "C1 and C2":
     st.markdown(KEY)
     st.subheader("Decomposition Metrics")
     st.table(scores(study, {"C1": c1, "C2": c2}))
-    j = jaccard(c1, c2)
+    j = study.jaccard(c1, c2)
     st.markdown(f"**Jaccard C1–C2:** {j:.3f} "
                 f"({'different: below 0.35' if j < 0.35 else 'similar: 0.35 or above'})")
     st.markdown(HOW_TO_READ)
@@ -323,7 +323,7 @@ if view == "C3":
         st.subheader("Decomposition Metrics")
         c1, c2 = study.saved("C1"), study.saved("C2")
         st.table(scores(study, {"C1": c1, "C2": c2, "C3": c3}, c1 if start == "C1" else c2))
-        st.markdown(f"**Jaccard** C3–C1 {jaccard(c1, c3):.3f}, C3–C2 {jaccard(c2, c3):.3f}")
+        st.markdown(f"**Jaccard** C3–C1 {study.jaccard(c1, c3):.3f}, C3–C2 {study.jaccard(c2, c3):.3f}")
         st.caption(f"Change from start: C3 now vs. {start}, with all moves together.")
         with st.expander("How to read the metrics"):
             st.markdown(HOW_TO_READ.split("\n\n", 1)[1])     # without its heading, which the expander gives

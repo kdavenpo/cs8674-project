@@ -4,6 +4,8 @@
     study.score(membership)  SM, cohesion, coupling and ICP against both graphs, remote calls
                              per request and, with a measured call cost, the estimated p95;
                              controllers split and services spanning more than one team
+    study.jaccard(a, b)      Jaccard between two decompositions
+    (scores and Jaccard over the nodes the run reached, DECISIONS 56)
     positions(...)           one fixed position per node, computed once and saved (x, y)
     teams(con)               each node's team: the starting service that owns it (DECISIONS 41)
     spanning(m, teams)       the services whose nodes come from more than one team
@@ -16,8 +18,8 @@ from pathlib import Path
 import igraph 
 
 from analysis.cluster import cluster, extends_pairs, membership
-from analysis.graphs import dynamic_graph, labels, static_graph
-from analysis.metrics import icp, saved, sm_parts, split_controllers
+from analysis.graphs import dynamic_graph, labels, reached, static_graph
+from analysis.metrics import icp, jaccard, saved, sm_parts, split_controllers, within
 from analysis.runtime import calls_by_endpoint, estimated_p95, remote_calls, run_stats, weighted
 from loader.db import connect
 
@@ -69,6 +71,8 @@ class Study:
         self.con = connect(db_path)
         self.nodes, self.static = static_graph(self.con)
         self.dynamic = dynamic_graph(self.con, run_id)[1]
+        self.reached = set(reached(self.con, run_id))
+        self.scored = {"code": within(self.reached, {}, self.static)[1], "traffic": self.dynamic}
         self.extends = extends_pairs(self.con)
         self.calls = calls_by_endpoint(self.con)
         stats = run_stats(self.con, run_id)
@@ -87,19 +91,23 @@ class Study:
         edges = self.static if graph == "static" else self.dynamic 
         return membership(cluster(self.nodes, edges, self.extends, resolution=resolution)[0])
 
+    def jaccard(self, a, b):
+        return jaccard(within(self.reached, a), within(self.reached, b))
+
     def score(self, m):
-        """The pilot's metrics for one decomposition: {name: value}."""
-        out = {"services": len(set(m.values()))}
-        for scope, edges in (("code", self.static), ("traffic", self.dynamic)):
-            cohesion, coupling = sm_parts(m, edges)
+        """The pilot's metrics for one decomposition: {name: value}, over the nodes the run reached."""
+        part = within(self.reached, m)
+        out = {"services": len(set(part.values()))}
+        for scope, edges in self.scored.items():
+            cohesion, coupling = sm_parts(part, edges)
             out |= {f"SM, {scope}": cohesion - coupling, f"cohesion, {scope}": cohesion,
-                    f"coupling, {scope}": coupling, f"ICP, {scope}": icp(m, edges)}
+                    f"coupling, {scope}": coupling, f"ICP, {scope}": icp(part, edges)}
         remote = {e: remote_calls(m, self.calls.get(e, [])) for e in self.load}
         out["remote calls per request"] = weighted(self.load, remote)
         if self.call_ms is not None: 
             out["estimated p95 (ms)"] = estimated_p95(self.load, self.p95, remote, self.call_ms)
-        out["controllers split"] = len(split_controllers(self.con, m))
-        out["services spanning teams"] = len(spanning(m, self.teams))
+        out["controllers split"] = len(split_controllers(self.con, part))
+        out["services spanning teams"] = len(spanning(part, self.teams))
         return out   
 
 

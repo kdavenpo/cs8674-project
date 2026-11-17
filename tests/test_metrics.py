@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from analysis.cluster import cluster_all
-from analysis.metrics import icp, jaccard, score_all, sm, sm_parts, split_controllers
+from analysis.metrics import icp, jaccard, score_all, sm, sm_parts, split_controllers, within
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
@@ -75,3 +75,8 @@ def test_sm_parts_by_hand():
     # one service: cohesion 3 / 16, no coupling
     assert sm_parts({n: 0 for n in "abcd"}, EDGES) == pytest.approx((3 / 16, 0.0))    
     
+
+def test_within_by_hand():
+    # e reached no request: it and its edge are left out
+    assert within({"a", "b", "c", "d"}, {**TWO, "e": 2}, {**EDGES, ("d", "e"): 1.0}) == (TWO, EDGES)
+    assert within({"a"}, TWO) == {"a": 0}
