@@ -113,18 +113,18 @@ Over the 89 nodes the run reached (DECISIONS 56).
 
 ## 4. Runtime estimate (step 1d; report §15.4)
 
-As for the pilot: for each endpoint, the calls a request can make that would cross a service boundary, weighted by each endpoint's share of the traffic. Calls to data objects (DECISIONS 45, 52), calls to classes compiled into both services (DECISIONS 53) and constructor calls are not counted, nor are messages sent through a queue (DECISIONS 49), and a call through an interface counts once, at its implementation (DECISIONS 58).
+As for the pilot: for each endpoint, the calls a request can make that would cross a service boundary, weighted by each endpoint's share of the traffic. Calls to data objects (DECISIONS 45, 52), calls to classes compiled into both services (DECISIONS 53) and constructor calls are not counted, nor are messages sent through a queue (DECISIONS 49), and a call through an interface counts once, at its implementation (DECISIONS 58). Calls behind a queue run after the response, so they are counted apart from the request (DECISIONS 59).
 
 | Decomposition | Remote calls per request | Endpoints with remote calls | Estimated p95, traffic-weighted average (ms) | Largest contributors (remote calls; contribution to the per-request total) |
 |---|---|---|---|---|
 | C0 | 0.11 | 1 of 12 | 10.3 | `ANY /admin/selectItinerary` (1; 0.11) |
-| C1 | 2.71 | 10 of 12 | 11.5 | `POST /handlingReport` (6; 0.93), `ANY /admin/selectItinerary` (7; 0.74), `POST /admin/assignItinerary` (4; 0.22) |
-| C2 | 3.17 | 10 of 12 | 11.7 | `POST /handlingReport` (6; 0.93), `ANY /admin/selectItinerary` (8; 0.85), `POST /admin/assignItinerary` (7; 0.39) |
+| C1 | 1.93 | 10 of 12 | 11.2 | `ANY /admin/selectItinerary` (7; 0.74), `POST /admin/assignItinerary` (4; 0.22), `ANY /admin/show` (2; 0.20) |
+| C2 | 2.24 | 9 of 12 | 11.3 | `ANY /admin/selectItinerary` (8; 0.85), `POST /admin/assignItinerary` (7; 0.39), `POST /track` (2; 0.30) |
 
 - **The estimate matches the measurement where it can be checked.** C0 has one real remote call, cargo's call to pathfinder. The estimate counts it for select itinerary only (0.11 remote calls per request); the run measured 322 calls in 3,042 requests (0.106), one for each select-itinerary request (`endpoint_call`, DECISIONS 54).
-- **Splitting Cargo Tracking further is costly in calls.** C1 and C2 make 25 to 30 times C0's remote calls. DDDSample's layers (facade, assembler, application service, repository) call each other several times per request, and both splits cut between them. C2 makes more than C1 although it cuts fewer of the traffic's links: it puts the routing pages and the booking service with pathfinder, apart from the facade, the repositories and the domain model.
-- **Most of the handling-report calls happen after the response.** `POST /handlingReport` only queues a message; the handling service, the inspection service and the repositories run behind the queue. Of its six remote calls, five in C1 and all six in C2 happen behind the queue. Until the runtime piece separates them (Nov 23, DECISIONS 32, 49), they are counted with the request, which overstates C1 and C2 by 0.78 and 0.93 calls per request.
-- One remote call costs 0.473 ms on this machine (as for the pilot), so C2's 3.17 calls add only about 1.4 ms to a traffic-weighted p95 of 10.3 ms.
+- **Splitting Cargo Tracking further is costly in calls.** C1 and C2 make about 18 to 20 times C0's remote calls. DDDSample's layers (facade, assembler, application service, repository) call each other several times per request, and both splits cut between them. C2 makes more than C1 although it cuts fewer of the traffic's links: it puts the routing pages and the booking service with pathfinder, apart from the facade, the repositories and the domain model.
+- **The handling report's queued work is counted apart.** `POST /handlingReport` only queues a message; the handling service, the inspection service and the repositories run after the response. Their remote calls, 0.78 per request in C1 and 0.93 in C2 (none in C0), are background load, not latency (DECISIONS 59). During the request, the handling report makes one remote call in C1 (to the report parser) and none in C2.
+- One remote call costs 0.473 ms on this machine (as for the pilot), so C2's 2.24 calls add only about 1.1 ms to a traffic-weighted p95 of 10.3 ms.
 
 Per endpoint (run `2026-11-16-cargo-run1`):
 
@@ -140,7 +140,7 @@ Per endpoint (run `2026-11-16-cargo-run1`):
 | `POST /admin/assignItinerary` | 171 | 3.4 | 11.3 | 0 | 4 | 7 |
 | `POST /admin/changeDestination` | 96 | 2.4 | 8.6 | 0 | 2 | 4 |
 | `POST /admin/register` | 210 | 2.9 | 8.4 | 0 | 2 | 3 |
-| `POST /handlingReport` | 474 | 3.4 | 10.1 | 0 | 6 | 6 |
+| `POST /handlingReport` | 474 | 3.4 | 10.1 | 0 | 1 | 0 |
 | `POST /track` | 461 | 1.8 | 7.5 | 0 | 0 | 2 |
 
 ## 5. Resolution sweep (report §15.2)
@@ -149,23 +149,24 @@ Leiden at each resolution on both graphs, scored the same way (`python -m scratc
 
 | Resolution | Services | SM vs code | SM vs traffic | ICP vs code | ICP vs traffic | Remote calls per request | J(C1, C2) |
 |---|---|---|---|---|---|---|---|
-| 0.5 | 4 (6) / 2 (15) | 0.043 / 0.016 | 0.138 / 0.122 | 0.250 / 0.209 | 0.498 / 0.147 | 2.01 / 1.25 | 0.440 |
-| 0.75 | 5 (7) / 4 (17) | 0.048 / 0.032 | 0.180 / 0.222 | 0.323 / 0.346 | 0.623 / 0.302 | 3.05 / 2.87 | 0.270 |
-| **1.0** | 8 (10) / 5 (18) | 0.069 / 0.037 | 0.142 / 0.235 | 0.410 / 0.443 | 0.729 / 0.318 | 2.71 / 3.17 | **0.173** |
-| 1.5 | 9 (11) / 7 (20) | 0.072 / 0.027 | 0.143 / 0.198 | 0.507 / 0.576 | 0.737 / 0.459 | 3.53 / 3.58 | 0.263 |
-| 2.0 | 11 (13) / 11 (24) | 0.081 / 0.030 | 0.129 / 0.165 | 0.553 / 0.688 | 0.759 / 0.570 | 3.90 / 4.06 | 0.327 |
+| 0.5 | 4 (6) / 2 (15) | 0.043 / 0.016 | 0.138 / 0.122 | 0.250 / 0.209 | 0.498 / 0.147 | 1.69 / 1.25 | 0.440 |
+| 0.75 | 5 (7) / 4 (17) | 0.048 / 0.032 | 0.180 / 0.222 | 0.323 / 0.346 | 0.623 / 0.302 | 2.27 / 1.93 | 0.270 |
+| **1.0** | 8 (10) / 5 (18) | 0.069 / 0.037 | 0.142 / 0.235 | 0.410 / 0.443 | 0.729 / 0.318 | 1.93 / 2.24 | **0.173** |
+| 1.5 | 9 (11) / 7 (20) | 0.072 / 0.027 | 0.143 / 0.198 | 0.507 / 0.576 | 0.737 / 0.459 | 2.13 / 2.49 | 0.263 |
+| 2.0 | 11 (13) / 11 (24) | 0.081 / 0.030 | 0.129 / 0.165 | 0.553 / 0.688 | 0.759 / 0.570 | 2.50 / 2.97 | 0.327 |
 
 C0 for comparison: SM 0.039 and ICP 0.014 against code; SM 0.196 and ICP 0.101 against traffic; 0.11 remote calls per request.
 
-At every resolution, C1 has the higher SM against the code, and C2 the lower ICP against the traffic; from 0.75 up, C2 also has the higher SM against the traffic. C2 always has fewer services with traffic than C1 (it puts the domain model with the busiest pages in one service), until 2.0, where both have 11. C1 keeps every controller whole up to 1.5. Remote calls broadly grow with the number of services, from about 1.3–2.0 at 0.5 to 3.9–4.1 at 2.0.
+At every resolution, C1 has the higher SM against the code, and C2 the lower ICP against the traffic; from 0.75 up, C2 also has the higher SM against the traffic. C2 always has fewer services with traffic than C1 (it puts the domain model with the busiest pages in one service), until 2.0, where both have 11. C1 keeps every controller whole up to 1.5. Remote calls broadly grow with the number of services, from about 1.3–1.7 at 0.5 to 2.5–3.0 at 2.0.
 
 ## 6. Summary
 
 On Cargo Tracking, decompositions built from the code (C1) and from the traffic (C2) differ clearly: J(C1, C2) = 0.173 at the resolution fixed in advance, and below the 0.35 cut-off at every resolution but the coarsest. This is the yes for RQ1 that the pilot could not give. Each decomposition scores best on its own signal: C1 groups the code's layers and aggregates, C2 groups what requests use together, cutting the admin controller three ways. The comparison is over the 89 of 107 nodes the run reached; the 18 others (startup and scheduled code, unused classes and interfaces) are outside what the traffic can judge and are left to C3.
 
-Two results need care. Leiden depends more on the seed than in the pilot (Jaccard with seed 42 as low as 0.47 for C1), so the exact boundaries are less certain than the overall difference. And the remote calls of C1 and C2 include work that runs behind the handling-report queue; the runtime piece will separate it. The runtime estimate itself is confirmed where a real remote call exists: C0's estimated 0.11 remote calls per request matches the 0.106 measured.
+One result needs care: Leiden depends more on the seed than in the pilot (Jaccard with seed 42 as low as 0.47 for C1), so the exact boundaries are less certain than the overall difference. The remote calls behind the handling-report queue are counted apart from the request (DECISIONS 59). The runtime estimate itself is confirmed where a real remote call exists: C0's estimated 0.11 remote calls per request matches the 0.106 measured.
 
 ## Changes
 
 - 2026-11-16: first results, after DECISIONS 52–57.
 - 2026-11-21: remote calls and estimated p95 re-run after DECISIONS 58 (a call through an interface counts once): C1 4.34 → 2.71, C2 5.73 → 3.17. Nothing else changed.
+- 2026-11-21: remote calls behind a queue counted apart (DECISIONS 59): C1 2.71 → 1.93, C2 3.17 → 2.24 during the request, with 0.78 and 0.93 behind the queue; estimated p95 11.2 and 11.3 ms. Nothing else changed.

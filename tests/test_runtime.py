@@ -51,7 +51,8 @@ def test_results_saved_and_kept_when_metrics_rerun(db, estimated):
     score_all(db, RUN.name)
     estimate_all(db, RUN.name)
     assert db.execute(count).fetchone()[0] == 51
-    assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 51 + 28
+    # the same again for the calls behind a queue (DECISIONS 59), all zero in the pilot
+    assert db.execute("SELECT COUNT(*) FROM metric_result").fetchone()[0] == 51 + 51 + 28
 
 def test_estimated_p95_by_hand():
     # two endpoints: 3 requests at 10 ms with no remote calls, 1 request at 20 ms with 2
@@ -67,9 +68,9 @@ def test_latency_estimates_saved(db, estimated):
     assert db.execute(count).fetchone()[0] == 3
 
 
-def test_a_call_through_an_interface_counts_once():
-    # Cargo's booking facade calls CargoRepository.find; it runs CargoRepositoryJPA.find. One call,
-    # counted at the implementation, not also at the interface (DECISIONS 58).
+@pytest.fixture(scope="module")
+def cargo():
+    """Cargo Tracking's static data, loaded as load_static does."""
     facts = read_facts(DATA / "static" / "2026-11-15" / "facts.json")
     con = connect(":memory:")
     load_nodes(con, facts)
@@ -78,7 +79,31 @@ def test_a_call_through_an_interface_counts_once():
     load_http(con, facts, analyzed(facts))
     for load in (load_types, load_tables, load_persists, load_endpoints):
         load(con, facts)
+    yield con
+    con.close()
+
+
+def test_a_call_through_an_interface_counts_once(cargo):
+    # Cargo's booking facade calls CargoRepository.find; it runs CargoRepositoryJPA.find. One call,
+    # counted at the implementation, not also at the interface (DECISIONS 58).
+    con = cargo
     facade = "se.citerus.dddsample.interfaces.booking.facade.internal.BookingServiceFacadeImpl"
     called = {b for a, b in calls_by_endpoint(con)["endpoint:cargo-core:ANY /admin/selectItinerary"] if a == facade}
     assert "se.citerus.dddsample.infrastructure.persistence.jpa.CargoRepositoryJPA" in called
     assert "se.citerus.dddsample.domain.model.cargo.CargoRepository" not in called
+
+
+def test_calls_behind_a_queue_are_kept_apart(cargo):
+    # POST /handlingReport parses the report and queues it; the handling service records the event
+    # after the response (DECISIONS 59).
+    report = "endpoint:cargo-core:POST /handlingReport"
+    service = "se.citerus.dddsample.application.impl.HandlingEventServiceImpl"
+    parser = "se.citerus.dddsample.interfaces.handling.HandlingReportParser"
+    during = {b for _, b in calls_by_endpoint(cargo)[report]}
+    behind = {a for a, _ in calls_by_endpoint(cargo, background=True)[report]}
+    assert parser in during and service not in during
+    assert service in behind
+
+
+def test_the_pilot_has_nothing_behind_a_queue(db):
+    assert db.execute("SELECT COUNT(*) FROM endpoint_reach WHERE background = 1").fetchone()[0] == 0

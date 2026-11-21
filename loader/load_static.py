@@ -398,7 +398,11 @@ def closure(starts, follows):
 
 
 def load_endpoints(con, facts):
-    """Add a node per endpoint and its endpoint_reach rows, the static closure from its entry methods."""
+    """Add a node per endpoint and its endpoint_reach rows, the static closure from its entry methods.
+
+    A node the request reaches only through a queue is marked background: it runs after the
+    response, so its calls add load but not latency (DECISIONS 32, 59).
+    """
     classes = analyzed(facts)
     node = {n: (node_type, parent_class, service) for n, node_type, parent_class, service in con.execute(
         "SELECT node_id, node_type, parent_class, parent_service FROM node")}
@@ -411,11 +415,13 @@ def load_endpoints(con, facts):
     # What a request needs (DECISIONS 11): the code it calls, the entities it reads or writes and
     # the entities JPA loads with them, every analyzed class its methods name, and the Spring
     # formatters for any type it reaches.
-    follows = defaultdict(set)
-    for src, dst in con.execute(
-            "SELECT src_node, dst_node FROM edge_fact "
+    follows, queued = defaultdict(set), set()
+    for src, dst, measure in con.execute(
+            "SELECT src_node, dst_node, measure FROM edge_fact "
             "WHERE edge_type IN ('calls', 'uses', 'persists', 'references') AND measure <> 'maps_table'"):
         follows[src].add(dst)
+        if measure == "via_queue":
+            queued.add((src, dst))
     for c in classes.values():
         for m in c["methods"]:
             follows[m["id"]] |= {t for t in m["types"] if t in node and node[t][0] in ("class", "entity")}
@@ -427,6 +433,9 @@ def load_endpoints(con, facts):
             for t in set(c["signature_types"]) & classes.keys():
                 follows[t].add(c["name"])
 
+    # The same, without crossing a queue: a message is not waited for (DECISIONS 33, 49).
+    request_follows = defaultdict(set, {n: {d for d in ds if (n, d) not in queued} for n, ds in follows.items()})
+
     for http_method, path, handler in sorted(endpoints):
         _, controller, service = node[handler]
         endpoint_id = f"endpoint:{service.removeprefix('service:')}:{http_method} {path}"
@@ -434,15 +443,18 @@ def load_endpoints(con, facts):
             "INSERT INTO node (node_id, node_type, name, parent_class, parent_service) "
             "VALUES (?, 'endpoint', ?, ?, ?)",
             (endpoint_id, f"{http_method} {path}", controller, service))
-        hops = closure([handler] + hooks[controller], follows)
+        starts = [handler] + hooks[controller]
+        hops = closure(starts, follows)
+        during = closure(starts, request_follows)      # what runs before the response
         by_class = {}
         for n, h in hops.items():
             c = node[n][1]
             by_class[c] = min(h, by_class.get(c, h))
-        rows = [(endpoint_id, n, "method", h) for n, h in hops.items() if node[n][0] == "method"]
-        rows += [(endpoint_id, c, "class", h) for c, h in by_class.items()]
+        classes_during = {node[n][1] for n in during}
+        rows = [(endpoint_id, n, "method", h, int(n not in during)) for n, h in hops.items() if node[n][0] == "method"]
+        rows += [(endpoint_id, c, "class", h, int(c not in classes_during)) for c, h in by_class.items()]
         con.executemany(
-            "INSERT INTO endpoint_reach (endpoint, node_id, unit_level, hops) VALUES (?, ?, ?, ?)",
+            "INSERT INTO endpoint_reach (endpoint, node_id, unit_level, hops, background) VALUES (?, ?, ?, ?, ?)",
             rows)
 
 

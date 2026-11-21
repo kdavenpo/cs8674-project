@@ -36,8 +36,10 @@ def signature(method):
     return method.partition("::")[2]
 
 
-def calls_by_endpoint(con):
-    """{endpoint: [(caller node, callee node)]}: the calls a request to each endpoint can make.
+def calls_by_endpoint(con, background=False):
+    """{endpoint: [(caller node, callee node)]}: the calls a request to each endpoint can make
+    before its response, or, with background=True, the calls behind a queue that it starts,
+    which run after the response (DECISIONS 32, 59).
 
     A call counts for an endpoint when its calling method is in the endpoint's reach
     (DECISIONS 11). Each end is turned into a graph node: a method of the endpoint's own
@@ -53,7 +55,8 @@ def calls_by_endpoint(con):
     data = data_objects(con)
     reach = defaultdict(set)      # endpoint -> the methods its request can run
     for endpoint, method in con.execute(
-            "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method'"):
+            "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method' AND background = ?",
+            (int(background),)):
         reach[endpoint].add(method)
     # A message through a queue is not waited for (DECISIONS 33, 49), so it is not a remote call here.
     rows = con.execute("SELECT src_node, dst_node, provenance FROM edge_fact "
@@ -98,16 +101,22 @@ def weighted(load, value):
 def estimate_all(con, run_id):
     """Remote calls per endpoint and per request for each saved decomposition; saved and returned."""
     load = {e: s[0] for e, s in run_stats(con, run_id).items()}
-    calls = calls_by_endpoint(con)
-    per_endpoint = {}
+    calls, behind = calls_by_endpoint(con), calls_by_endpoint(con, background=True)
+    per_endpoint, background = {}, {}
     for d in present(con):
         membership = saved(con, d)
         per_endpoint[d] = {e: remote_calls(membership, calls.get(e, [])) for e in sorted(load)}
+        background[d] = {e: remote_calls(membership, behind.get(e, [])) for e in sorted(load)}
     # A busy endpoint counts for more: the average over all requests in the run.
     per_request = {d: weighted(load, counts) for d, counts in per_endpoint.items()}
     rows = [(d, "remote_calls_per_request", "dynamic", v) for d, v in per_request.items()]
     rows += [(d, "remote_calls", e, n) for d in per_endpoint for e, n in per_endpoint[d].items()]
-    save_results(con, ("remote_calls", "remote_calls_per_request"), rows)
+    # Calls behind a queue add load, not latency, so they are kept apart (DECISIONS 59).
+    rows += [(d, "background_remote_calls_per_request", "dynamic", weighted(load, counts))
+             for d, counts in background.items()]
+    rows += [(d, "background_remote_calls", e, n) for d in background for e, n in background[d].items()]
+    save_results(con, ("remote_calls", "remote_calls_per_request",
+                       "background_remote_calls", "background_remote_calls_per_request"), rows)
     return per_endpoint, per_request
 
 
@@ -147,6 +156,11 @@ def main(db_path, run_id, cost_file=None):
         print(f"{names[e]:<52}{n:>9}{p50:>8.1f}{p95:>8.1f}                {counts}")
     print("\nExpected remote calls per request (traffic-weighted): "
           + ", ".join(f"{d} {v:.2f}" for d, v in per_request.items()))
+    behind = dict(con.execute("SELECT decomp_id, value FROM metric_result "
+                              "WHERE metric = 'background_remote_calls_per_request'"))
+    if any(behind.values()):
+        print("Behind a queue, after the response (not in the estimate; DECISIONS 59): "
+              + ", ".join(f"{d} {behind[d]:.2f}" for d in per_request))
     if cost_file:
         call_ms = json.loads(open(cost_file, encoding="utf-8").read())["call_ms"]
         estimate = estimate_latency(con, run_id, call_ms)

@@ -54,6 +54,7 @@ CREATE TABLE endpoint_reach (
     node_id         TEXT NOT NULL REFERENCES node (node_id),
     unit_level      TEXT NOT NULL CHECK (unit_level IN ('method', 'class')),
     hops            INTEGER NOT NULL CHECK (hops >= 0),
+    background      INTEGER NOT NULL DEFAULT 0 CHECK (background IN (0, 1)),  -- reached only through a queue, after the response (DECISIONS 59)
     volume_share    REAL,
     PRIMARY KEY     (endpoint, node_id)
 );
