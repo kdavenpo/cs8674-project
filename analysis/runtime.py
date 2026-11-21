@@ -27,6 +27,15 @@ from analysis.metrics import present, save_results, saved
 from loader.db import connect
 
 
+# The provenance the loader gives a call that reaches an implementation of an interface call.
+IMPLEMENTATION = "DECISIONS 25"
+
+
+def signature(method):
+    """A method's name and parameters, without its class: find(TrackingId)."""
+    return method.partition("::")[2]
+
+
 def calls_by_endpoint(con):
     """{endpoint: [(caller node, callee node)]}: the calls a request to each endpoint can make.
 
@@ -35,7 +44,8 @@ def calls_by_endpoint(con):
     controller stands for the endpoint itself; a method of another controller, reached over
     HTTP, for that controller's endpoint that runs it (DECISIONS 57); any other method for its
     class. A call that stays in-process whatever the boundaries (a data object's method, a
-    constructor) is left out (DECISIONS 45).
+    constructor) is left out (DECISIONS 45), and a call through an interface counts once, at
+    its implementation (DECISIONS 58).
     """
     parent = methods(con)
     split = controllers(con)
@@ -46,9 +56,14 @@ def calls_by_endpoint(con):
             "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method'"):
         reach[endpoint].add(method)
     # A message through a queue is not waited for (DECISIONS 33, 49), so it is not a remote call here.
-    calls = [(a, b) for a, b in con.execute("SELECT src_node, dst_node FROM edge_fact "
-                                            "WHERE edge_type = 'calls' AND measure <> 'via_queue'")
-             if not stays_local(b, parent, data)]
+    rows = con.execute("SELECT src_node, dst_node, provenance FROM edge_fact "
+                       "WHERE edge_type = 'calls' AND measure <> 'via_queue'").fetchall()
+    # A call through an interface is one call, and it runs the implementation: when the extractor
+    # found one (DECISIONS 25), the interface's own target is not counted again (DECISIONS 58).
+    through = {(a, signature(b)) for a, b, rule in rows if rule.startswith(IMPLEMENTATION)}
+    calls = [(a, b) for a, b, rule in rows
+             if not stays_local(b, parent, data)
+             and (rule.startswith(IMPLEMENTATION) or (a, signature(b)) not in through)]
 
     def node(x, endpoint):
         c = parent.get(x, x)

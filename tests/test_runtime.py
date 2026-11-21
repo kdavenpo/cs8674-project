@@ -8,7 +8,8 @@ from analysis.runtime import calls_by_endpoint, estimate_all, estimate_latency, 
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
-    load_calls, load_endpoints, load_nodes, load_persists, load_tables, load_types, read_facts,
+    analyzed, load_calls, load_endpoints, load_http, load_messaging, load_nodes, load_persists, load_tables,
+    load_types, read_facts,
 )
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -64,3 +65,20 @@ def test_latency_estimates_saved(db, estimated):
     assert estimate["C2"] > estimate["C1"] > estimate["C0"]
     count = "SELECT COUNT(*) FROM metric_result WHERE metric = 'estimated_p95_ms'"
     assert db.execute(count).fetchone()[0] == 3
+
+
+def test_a_call_through_an_interface_counts_once():
+    # Cargo's booking facade calls CargoRepository.find; it runs CargoRepositoryJPA.find. One call,
+    # counted at the implementation, not also at the interface (DECISIONS 58).
+    facts = read_facts(DATA / "static" / "2026-11-15" / "facts.json")
+    con = connect(":memory:")
+    load_nodes(con, facts)
+    load_calls(con, facts)
+    load_messaging(con, facts)
+    load_http(con, facts, analyzed(facts))
+    for load in (load_types, load_tables, load_persists, load_endpoints):
+        load(con, facts)
+    facade = "se.citerus.dddsample.interfaces.booking.facade.internal.BookingServiceFacadeImpl"
+    called = {b for a, b in calls_by_endpoint(con)["endpoint:cargo-core:ANY /admin/selectItinerary"] if a == facade}
+    assert "se.citerus.dddsample.infrastructure.persistence.jpa.CargoRepositoryJPA" in called
+    assert "se.citerus.dddsample.domain.model.cargo.CargoRepository" not in called
