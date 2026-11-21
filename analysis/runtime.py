@@ -5,12 +5,14 @@ endpoint can make that cross a service boundary: each would become a remote call
 decomposition were deployed. Weighted by the measured traffic, this gives the expected
 remote calls per request. Results are saved to metric_result.
 
-For each endpoint, the estimate adds its remote calls times the cost of one remote call to its
-measured p95; the figure for a decomposition is the average of these per-endpoint estimates,
-weighted by each endpoint’s share of the traffic.
+For each endpoint, the estimate adds to its measured p95 the remote calls it makes beyond those
+the starting system already makes, times the cost of one remote call: the measured p95 already
+includes the starting system's own remote calls (DECISIONS 61). The figure for a decomposition is
+the average of these per-endpoint estimates, weighted by each endpoint’s share of the traffic.
 
-Calls to a data object's method (an entity or a class it extends) and constructor calls stay
-in-process whatever the boundaries, so they are never remote (DECISIONS 45).
+Which calls can become remote is analysis.graphs.counted_calls: calls to data objects, shared and
+stateless classes and constructors stay in-process, and a call through an interface counts once
+(DECISIONS 45, 52, 53, 58, 60).
 
 Limits: a call counts once however often it runs (a loop is one call); every call the
 request can reach is counted, whichever branch it takes (threats 12a, 13a); and calls are
@@ -22,18 +24,9 @@ import json
 import sys
 from collections import defaultdict
 
-from analysis.graphs import controllers, data_objects, methods, owners, stays_local
+from analysis.graphs import controllers, counted_calls, methods, owners
 from analysis.metrics import present, save_results, saved
 from loader.db import connect
-
-
-# The provenance the loader gives a call that reaches an implementation of an interface call.
-IMPLEMENTATION = "DECISIONS 25"
-
-
-def signature(method):
-    """A method's name and parameters, without its class: find(TrackingId)."""
-    return method.partition("::")[2]
 
 
 def calls_by_endpoint(con, background=False):
@@ -45,28 +38,17 @@ def calls_by_endpoint(con, background=False):
     (DECISIONS 11). Each end is turned into a graph node: a method of the endpoint's own
     controller stands for the endpoint itself; a method of another controller, reached over
     HTTP, for that controller's endpoint that runs it (DECISIONS 57); any other method for its
-    class. A call that stays in-process whatever the boundaries (a data object's method, a
-    constructor) is left out (DECISIONS 45), and a call through an interface counts once, at
-    its implementation (DECISIONS 58).
+    class. Only the calls in analysis.graphs.counted_calls are counted.
     """
     parent = methods(con)
     split = controllers(con)
     owner = owners(con)
-    data = data_objects(con)
     reach = defaultdict(set)      # endpoint -> the methods its request can run
     for endpoint, method in con.execute(
             "SELECT endpoint, node_id FROM endpoint_reach WHERE unit_level = 'method' AND background = ?",
             (int(background),)):
         reach[endpoint].add(method)
-    # A message through a queue is not waited for (DECISIONS 33, 49), so it is not a remote call here.
-    rows = con.execute("SELECT src_node, dst_node, provenance FROM edge_fact "
-                       "WHERE edge_type = 'calls' AND measure <> 'via_queue'").fetchall()
-    # A call through an interface is one call, and it runs the implementation: when the extractor
-    # found one (DECISIONS 25), the interface's own target is not counted again (DECISIONS 58).
-    through = {(a, signature(b)) for a, b, rule in rows if rule.startswith(IMPLEMENTATION)}
-    calls = [(a, b) for a, b, rule in rows
-             if not stays_local(b, parent, data)
-             and (rule.startswith(IMPLEMENTATION) or (a, signature(b)) not in through)]
+    calls = [(a, b) for a, b, _ in counted_calls(con)]
 
     def node(x, endpoint):
         c = parent.get(x, x)
@@ -120,12 +102,15 @@ def estimate_all(con, run_id):
     return per_endpoint, per_request
 
 
-def estimated_p95(load, p95, remote, call_ms):
-    """Traffic-weighted average of each endpoint's p95 plus its remote calls times call_ms.
+def estimated_p95(load, p95, remote, call_ms, baseline=None):
+    """Traffic-weighted average of each endpoint's p95 plus its added remote calls times call_ms.
 
-    load, p95 and remote are keyed by endpoint: requests, measured p95 (ms), remote calls.
+    load, p95, remote and baseline are keyed by endpoint: requests, measured p95 (ms), remote
+    calls, and the starting system's remote calls, already in the measured p95 (DECISIONS 61).
+    A decomposition that removes one of those calls saves its cost.
     """
-    return weighted(load, {e: p95[e] + remote[e] * call_ms for e in load})
+    baseline = baseline or {}
+    return weighted(load, {e: p95[e] + (remote[e] - baseline.get(e, 0)) * call_ms for e in load})
 
 
 def estimate_latency(con, run_id, call_ms):
@@ -137,7 +122,7 @@ def estimate_latency(con, run_id, call_ms):
         remote[d][e] = n
     if not remote:
         raise ValueError("count the remote calls first (estimate_all)")
-    estimate = {d: estimated_p95(load, p95, remote[d], call_ms) for d in remote}
+    estimate = {d: estimated_p95(load, p95, remote[d], call_ms, remote["C0"]) for d in remote}
     save_results(con, ("estimated_p95_ms",), [(d, "estimated_p95_ms", "dynamic", v) for d, v in estimate.items()])
     return estimate
 

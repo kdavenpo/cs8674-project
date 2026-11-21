@@ -24,7 +24,7 @@ import sys
 from collections import defaultdict
 from datetime import date
 
-from analysis.graphs import controllers, data_objects, labels, methods, owners, stays_local
+from analysis.graphs import controllers, counted_calls, labels, methods, owners
 from analysis.metrics import saved
 from loader.db import connect
 
@@ -56,14 +56,12 @@ def members(con, membership, service):
 def crossing_calls(con, membership):
     """Every call between services: (caller service, callee service, caller, callee, call sites).
     A method shared by endpoints in several services counts once from each. Calls that stay
-    in-process (a data object's method, a constructor) are left out, as in analysis.runtime."""
-    own, parent, data = owners(con), methods(con), data_objects(con)
+    in-process are left out and a call through an interface is listed once, at its implementation,
+    as in analysis.runtime (analysis.graphs.counted_calls; DECISIONS 62). A message through a
+    queue is not an API call; the queue shows under Data (DECISIONS 49)."""
+    own = owners(con)
     found = set()
-    # A message through a queue is not an API call; the queue shows under Data (DECISIONS 49).
-    for src, dst, sites in con.execute("SELECT src_node, dst_node, value FROM edge_fact "
-                                       "WHERE edge_type = 'calls' AND measure <> 'via_queue'"):
-        if stays_local(dst, parent, data):
-            continue
+    for src, dst, sites in counted_calls(con):
         for a in own.get(src, [src]):
             for b in own.get(dst, [dst]):
                 if a in membership and b in membership and membership[a] != membership[b]:

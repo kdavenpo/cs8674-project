@@ -117,14 +117,14 @@ As for the pilot: for each endpoint, the calls a request can make that would cro
 
 | Decomposition | Remote calls per request | Endpoints with remote calls | Estimated p95, traffic-weighted average (ms) | Largest contributors (remote calls; contribution to the per-request total) |
 |---|---|---|---|---|
-| C0 | 0.11 | 1 of 12 | 10.3 | `ANY /admin/selectItinerary` (1; 0.11) |
+| C0 | 0.11 | 1 of 12 | 10.2 | `ANY /admin/selectItinerary` (1; 0.11) |
 | C1 | 1.27 | 8 of 12 | 10.8 | `ANY /admin/selectItinerary` (6; 0.64), `POST /admin/assignItinerary` (3; 0.17), `POST /admin/register` (2; 0.14) |
 | C2 | 1.86 | 7 of 12 | 11.1 | `ANY /admin/selectItinerary` (7; 0.74), `POST /admin/assignItinerary` (7; 0.39), `POST /track` (2; 0.30) |
 
 - **The estimate matches the measurement where it can be checked.** C0 has one real remote call, cargo's call to pathfinder. The estimate counts it for select itinerary only (0.11 remote calls per request); the run measured 322 calls in 3,042 requests (0.106), one for each select-itinerary request (`endpoint_call`, DECISIONS 54).
 - **Splitting Cargo Tracking further is costly in calls.** C1 and C2 make about 12 to 17 times C0's remote calls. DDDSample's layers (facade, assembler, application service, repository) call each other several times per request, and both splits cut between them. C2 makes more than C1 although it cuts fewer of the traffic's links: it puts the routing pages and the booking service with pathfinder, apart from the facade, the repositories and the domain model.
 - **The handling report's queued work is counted apart.** `POST /handlingReport` only queues a message; the handling service, the inspection service and the repositories run after the response. Their remote calls, 0.78 per request in C1 and 0.93 in C2 (none in C0), are background load, not latency (DECISIONS 59). During the request, the handling report makes no remote call in either.
-- One remote call costs 0.473 ms on this machine (as for the pilot), so C2's 1.86 calls add only about 0.8 ms to a traffic-weighted p95 of 10.3 ms.
+- One remote call costs 0.473 ms on this machine (as for the pilot), so C2's 1.86 calls, 1.75 more than C0's, add only about 0.8 ms to C0's measured traffic-weighted p95 of 10.2 ms. C0's own call to pathfinder is already in that measurement, so only the calls beyond C0's are added (DECISIONS 61).
 
 Per endpoint (run `2026-11-16-cargo-run1`):
 
@@ -171,3 +171,4 @@ One result needs care: Leiden depends more on the seed than in the pilot (Jaccar
 - 2026-11-21: remote calls and estimated p95 re-run after DECISIONS 58 (a call through an interface counts once): C1 4.34 → 2.71, C2 5.73 → 3.17. Nothing else changed.
 - 2026-11-21: remote calls behind a queue counted apart (DECISIONS 59): C1 2.71 → 1.93, C2 3.17 → 2.24 during the request, with 0.78 and 0.93 behind the queue; estimated p95 11.2 and 11.3 ms. Nothing else changed.
 - 2026-11-21: calls to stateless classes stay local (DECISIONS 60): C1 1.93 → 1.27, C2 2.24 → 1.86; estimated p95 10.8 and 11.1 ms. Seed check over the nodes the run reached: C1 mean 0.782, lowest 0.481; C2 0.660, 0.517. Nothing else changed.
+- 2026-11-21: the estimated p95 adds only the remote calls beyond C0's, which the measured p95 already includes (DECISIONS 61): C0 10.29 → 10.24 ms, C1 10.84 → 10.79, C2 11.12 → 11.07. The service view lists a call through an interface once (DECISIONS 62): crossing calls C1 47 → 26, C2 80 → 45. Remote calls per request unchanged.

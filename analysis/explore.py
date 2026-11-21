@@ -78,6 +78,8 @@ class Study:
         stats = run_stats(self.con, run_id)
         self.load = {e: s[0] for e, s in stats.items()}
         self.p95 = {e: s[2] for e, s in stats.items()}
+        # the starting system's own remote calls are already in the measured p95 (DECISIONS 61)
+        self.baseline = {e: remote_calls(saved(self.con, "C0"), self.calls.get(e, [])) for e in self.load}
         self.call_ms = json.loads(Path(cost_file).read_text(encoding="utf-8"))["call_ms"] if cost_file else None
         self.name_of = labels(self.con)
         self.positions = positions(self.con, self.nodes, self.static)
@@ -105,7 +107,7 @@ class Study:
         remote = {e: remote_calls(m, self.calls.get(e, [])) for e in self.load}
         out["remote calls per request"] = weighted(self.load, remote)
         if self.call_ms is not None: 
-            out["estimated p95 (ms)"] = estimated_p95(self.load, self.p95, remote, self.call_ms)
+            out["estimated p95 (ms)"] = estimated_p95(self.load, self.p95, remote, self.call_ms, self.baseline)
         out["controllers split"] = len(split_controllers(self.con, part))
         out["services spanning teams"] = len(spanning(part, self.teams))
         return out   

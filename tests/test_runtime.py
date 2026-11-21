@@ -59,6 +59,14 @@ def test_estimated_p95_by_hand():
     load, p95, remote = {"a": 3, "b": 1}, {"a": 10.0, "b": 20.0}, {"a": 0, "b": 2}
     assert estimated_p95(load, p95, remote, 0.5) == pytest.approx((3 * 10 + 1 * (20 + 2 * 0.5)) / 4)
 
+def test_estimated_p95_adds_only_calls_beyond_the_starting_system():
+    # the measured p95 already includes the starting system's own remote calls (DECISIONS 61):
+    # b's one call in C0 is in its 20 ms, so a decomposition with 3 adds 2, and one with none saves 1
+    load, p95, c0 = {"a": 3, "b": 1}, {"a": 10.0, "b": 20.0}, {"a": 0, "b": 1}
+    assert estimated_p95(load, p95, c0, 0.5, c0) == pytest.approx((3 * 10 + 20) / 4)
+    assert estimated_p95(load, p95, {"a": 0, "b": 3}, 0.5, c0) == pytest.approx((3 * 10 + 21) / 4)
+    assert estimated_p95(load, p95, {"a": 0, "b": 0}, 0.5, c0) == pytest.approx((3 * 10 + 19.5) / 4)
+
 def test_latency_estimates_saved(db, estimated):
     estimate = estimate_latency(db, RUN.name, 1.0)
     # C0 makes no remote calls, so its estimate is the measured baseline (about 61 ms)
@@ -116,3 +124,16 @@ def test_stateless_classes(cargo):
     assert {"CargoRoutingDTO", "CargoRoutingDTOAssembler", "HandlingReportParser", "TrackCommandValidator"} <= found
     assert not {"BookingServiceImpl", "CargoFactory", "CargoRepositoryJPA", "ItineraryCandidateDTOAssembler",
                 "SimpleLoggingConsumer", "PathfinderClient"} & found
+
+
+def test_the_service_view_lists_an_interface_call_once(cargo):
+    # as in the remote-call count, a call through an interface is listed at its implementation
+    # only, so a build specification does not ask for the same call twice (DECISIONS 62)
+    from analysis.service_view import crossing_calls
+    every = {n: i for i, (n,) in enumerate(cargo.execute(
+        "SELECT node_id FROM node WHERE node_type IN ('class', 'entity', 'endpoint')"))}
+    listed = {(a, b) for *_, a, b, _ in crossing_calls(cargo, every)}
+    facade = "se.citerus.dddsample.interfaces.booking.facade.internal.BookingServiceFacadeImpl"
+    called = {b.partition("::")[0] for a, b in listed if a.startswith(facade + "::")}
+    assert "se.citerus.dddsample.infrastructure.persistence.jpa.CargoRepositoryJPA" in called
+    assert "se.citerus.dddsample.domain.model.cargo.CargoRepository" not in called

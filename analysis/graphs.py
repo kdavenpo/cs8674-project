@@ -55,6 +55,31 @@ def stays_local(callee, parent, data):
     return cls in data or callee.partition("::")[2].split("(")[0] == cls
 
 
+# The provenance the loader gives a call that reaches an implementation of an interface call.
+IMPLEMENTATION = "DECISIONS 25"
+
+
+def signature(method):
+    """A method's name and parameters, without its class: find(TrackingId)."""
+    return method.partition("::")[2]
+
+
+def counted_calls(con):
+    """[(caller method, callee method, call sites)]: the calls that would cross services if their
+    two ends were split. A message through a queue is not waited for (DECISIONS 33, 49); a call
+    that stays in-process whatever the boundaries is left out (DECISIONS 45, 52, 53, 60); and a
+    call through an interface is one call, at the implementation it runs: when the extractor
+    found one (DECISIONS 25), the interface's own target is not counted again (DECISIONS 58).
+    The runtime estimate and the service view both use this list (DECISIONS 62)."""
+    parent, data = methods(con), data_objects(con)
+    rows = con.execute("SELECT src_node, dst_node, value, provenance FROM edge_fact "
+                       "WHERE edge_type = 'calls' AND measure <> 'via_queue'").fetchall()
+    through = {(a, signature(b)) for a, b, _, rule in rows if rule.startswith(IMPLEMENTATION)}
+    return [(a, b, sites) for a, b, sites, rule in rows
+            if not stays_local(b, parent, data)
+            and (rule.startswith(IMPLEMENTATION) or (a, signature(b)) not in through)]
+
+
 def graph_nodes(con):
     """Every endpoint and every analyzed class except the controllers, sorted."""
     split = controllers(con)
