@@ -8,8 +8,8 @@ from analysis.runtime import calls_by_endpoint, estimate_all, estimate_latency, 
 from loader.db import connect
 from loader.load_dynamic import load_run
 from loader.load_static import (
-    analyzed, load_calls, load_endpoints, load_http, load_messaging, load_nodes, load_persists, load_tables,
-    load_types, read_facts,
+    analyzed, load_calls, load_endpoints, load_http, load_messaging, load_nodes, load_persists, load_stateless,
+    load_tables, load_types, read_facts,
 )
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -77,7 +77,7 @@ def cargo():
     load_calls(con, facts)
     load_messaging(con, facts)
     load_http(con, facts, analyzed(facts))
-    for load in (load_types, load_tables, load_persists, load_endpoints):
+    for load in (load_types, load_tables, load_persists, load_endpoints, load_stateless):
         load(con, facts)
     yield con
     con.close()
@@ -94,16 +94,25 @@ def test_a_call_through_an_interface_counts_once(cargo):
 
 
 def test_calls_behind_a_queue_are_kept_apart(cargo):
-    # POST /handlingReport parses the report and queues it; the handling service records the event
-    # after the response (DECISIONS 59).
+    # POST /handlingReport hands the report to the message sender, which queues it; the handling
+    # service records the event after the response (DECISIONS 59).
     report = "endpoint:cargo-core:POST /handlingReport"
     service = "se.citerus.dddsample.application.impl.HandlingEventServiceImpl"
-    parser = "se.citerus.dddsample.interfaces.handling.HandlingReportParser"
+    sender = "se.citerus.dddsample.infrastructure.messaging.jms.JmsApplicationEventsImpl"
     during = {b for _, b in calls_by_endpoint(cargo)[report]}
     behind = {a for a, _ in calls_by_endpoint(cargo, background=True)[report]}
-    assert parser in during and service not in during
+    assert sender in during and service not in during
     assert service in behind
 
 
 def test_the_pilot_has_nothing_behind_a_queue(db):
     assert db.execute("SELECT COUNT(*) FROM endpoint_reach WHERE background = 1").fetchone()[0] == 0
+
+
+def test_stateless_classes(cargo):
+    # DTOs, assemblers and parsers ship in every service; services, factories that use a
+    # repository, repositories and queue listeners do not (DECISIONS 60).
+    found = {n.rsplit(".", 1)[-1] for n, in cargo.execute("SELECT target_id FROM annotation WHERE kind = 'stateless'")}
+    assert {"CargoRoutingDTO", "CargoRoutingDTOAssembler", "HandlingReportParser", "TrackCommandValidator"} <= found
+    assert not {"BookingServiceImpl", "CargoFactory", "CargoRepositoryJPA", "ItineraryCandidateDTOAssembler",
+                "SimpleLoggingConsumer", "PathfinderClient"} & found

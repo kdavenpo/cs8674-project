@@ -19,8 +19,8 @@ from collections import Counter, defaultdict
 
 import igraph
 
-from analysis.graphs import dynamic_graph, labels, static_graph
-from analysis.metrics import jaccard
+from analysis.graphs import dynamic_graph, labels, reached, static_graph
+from analysis.metrics import jaccard, within
 from loader.db import connect
 
 SEED = 42
@@ -119,6 +119,7 @@ def cluster_all(con, run_id):
     static = static_graph(con)
     dynamic = dynamic_graph(con, run_id)
     extends = extends_pairs(con)
+    keep = set(reached(con, run_id))      # the seed check, like the scores, is over these (DECISIONS 56)
     out = {}
 
     parent_service = dict(con.execute("SELECT node_id, parent_service FROM node"))
@@ -133,11 +134,14 @@ def cluster_all(con, run_id):
         out[decomp_id], moved = cluster(nodes, edges, extends)
         # Seed check (DECISIONS 55): how many other seeds give exactly the same services, and how
         # close the others come (Jaccard with seed 42's), since nodes with few edges can land anywhere.
+        # Both over the nodes the run reached, as the scores are (DECISIONS 56).
+        def services(clusters):
+            return {frozenset(n for n in c if n in keep) for c in clusters} - {frozenset()}
         others = [cluster(nodes, edges, extends, seed=s)[0] for s in CHECK_SEEDS]
-        same = {frozenset(m) for m in out[decomp_id]}
-        close = [jaccard(membership(out[decomp_id]), membership(o)) for o in others]
+        same = services(out[decomp_id])
+        close = [jaccard(within(keep, membership(out[decomp_id])), within(keep, membership(o))) for o in others]
         params = {**graph, **LEIDEN, "resolution": RESOLUTION, "seed": SEED,
-                  "seeds_matching": f"{sum({frozenset(m) for m in o} == same for o in others)}/{len(CHECK_SEEDS)}",
+                  "seeds_matching": f"{sum(services(o) == same for o in others)}/{len(CHECK_SEEDS)}",
                   "seeds_jaccard_mean": round(sum(close) / len(close), 3), "seeds_jaccard_min": round(min(close), 3),
                   "superclasses_moved": moved}
         save(con, decomp_id, name, "leiden", params, out[decomp_id])

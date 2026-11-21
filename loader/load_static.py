@@ -458,6 +458,41 @@ def load_endpoints(con, facts):
             rows)
 
 
+def load_stateless(con, facts):
+    """Mark the stateless classes (DECISIONS 60): concrete classes that read or write no table,
+    send or receive no message, make no HTTP call and call no analyzed class but data objects,
+    shared classes and each other, such as DTOs, assemblers, parsers and validators. Like data
+    objects, a split ships them in every service, so a call to one never crosses the network.
+    Run after the calls, queues, HTTP calls and persists are loaded."""
+    classes = analyzed(facts)
+    parent = dict(con.execute("SELECT node_id, parent_class FROM node WHERE node_type = 'method'"))
+    local = {n for n, in con.execute("SELECT target_id FROM annotation WHERE kind IN ('data_object', 'shared')")}
+    local |= {n for n, in con.execute("SELECT node_id FROM node WHERE node_type = 'entity'")}
+    controllers = {c for c, in con.execute("SELECT DISTINCT parent_class FROM node WHERE node_type = 'endpoint'")}
+    candidates = {n for n, c in classes.items()
+                  if c["kind"] == "class" and n not in local | controllers
+                  and not any("ACC_ABSTRACT" in m["flags"] for m in c["methods"])}
+    calls = defaultdict(set)        # class -> the other analyzed classes it calls
+    for src, dst, edge_type, measure in con.execute("SELECT src_node, dst_node, edge_type, measure FROM edge_fact"):
+        owner = parent.get(src, src)
+        if edge_type in ("persists", "publishes", "subscribes") or measure in ("via_queue", "via_http"):
+            candidates.discard(owner)
+            if edge_type == "subscribes" or measure == "via_queue":
+                candidates.discard(parent.get(dst, dst))
+        elif edge_type == "calls":
+            callee = parent.get(dst, dst)
+            constructor = dst.partition("::")[2].split("(")[0] == callee      # stays local (DECISIONS 45)
+            if callee != owner and callee in classes and callee not in local and not constructor:
+                calls[owner].add(callee)
+    stateless = set(candidates)
+    while drop := {c for c in stateless if calls[c] - stateless}:
+        stateless -= drop
+    con.executemany("INSERT INTO annotation (target_type, target_id, kind, label, rationale, source) "
+                    "VALUES ('node', ?, 'stateless', 'stateless class', 'DECISIONS 60', 'computed')",
+                    [(n,) for n in sorted(stateless)])
+    return stateless
+
+
 def main(facts_path, db_path, markers_path=None):
     db_path = Path(db_path)
     if db_path.exists():
@@ -474,6 +509,7 @@ def main(facts_path, db_path, markers_path=None):
         load_tables(con, facts)
         load_persists(con, facts)
         load_endpoints(con, facts)
+        load_stateless(con, facts)      # after the calls, queues, HTTP calls and persists
 
     print(f"Loaded {facts_path} into {db_path}")
 
@@ -499,6 +535,9 @@ def main(facts_path, db_path, markers_path=None):
     for name, services in con.execute(
             "SELECT target_id, label FROM annotation WHERE kind = 'shared' ORDER BY target_id"):
         print(f"    shared, {name}: in {services}")
+
+    stateless = [n for n, in con.execute("SELECT target_id FROM annotation WHERE kind = 'stateless' ORDER BY target_id")]
+    print(f"    stateless classes: {len(stateless)} ({', '.join(n.rsplit('.', 1)[-1] for n in stateless)})")
 
     for kind, n in con.execute(
             "SELECT label, COUNT(*) FROM annotation WHERE kind = 'data_object' GROUP BY label ORDER BY label"):

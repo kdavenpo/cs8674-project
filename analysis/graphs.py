@@ -32,12 +32,14 @@ def methods(con):
 
 def data_objects(con):
     """The data objects and the classes they extend: entities, embeddables, mapped superclasses,
-    enums, records and the classes a project marks as data (DECISIONS 52), and the classes
-    compiled into several services (DECISIONS 53). They travel with a request or ship in each
+    enums, records and the classes a project marks as data (DECISIONS 52), the classes
+    compiled into several services (DECISIONS 53), and the stateless classes, such as DTOs and
+    assemblers (DECISIONS 60). They travel with a request or ship in each
     service (in a deployed split, a shared library), so a call to one of their methods stays
     in-process whatever the boundaries (DECISIONS 45)."""
     found = {n for n, in con.execute("SELECT node_id FROM node WHERE node_type = 'entity'")}
-    found |= {n for n, in con.execute("SELECT target_id FROM annotation WHERE kind IN ('data_object', 'shared')")}
+    found |= {n for n, in con.execute(
+        "SELECT target_id FROM annotation WHERE kind IN ('data_object', 'shared', 'stateless')")}
     extends = con.execute("SELECT src_node, dst_node FROM edge_fact WHERE edge_type = 'extends'").fetchall()
     while new := {dst for src, dst in extends if src in found} - found:
         found |= new
