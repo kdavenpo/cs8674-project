@@ -36,6 +36,8 @@ Clones live in `C:\Users\katie\Projects\third-party\`, outside this repo.
 
 GitHub forks do not carry tags: `git remote add upstream <url>` then `git fetch upstream --tags`.
 
+**Deploying Cargo Tracking's C3** (DECISIONS 65). Two more branches of `kdavenpo/dddsample-core`: `c3-deployment` at `1d67474d` (the split layer, `deploy/`, and pathfinder's `internal` package compiled in), from which every C3 service runs; and `c0-deployment` at `8f430b18` (`subject-system` plus one line trusting `java.time` in queue messages), the baseline, built in a worktree at `third-party\dddsample-c0`. `deploy\build.ps1` builds the jars and images; `deploy\run.ps1 -System c0|c3 -N <n>` makes one measured run. Images: `eclipse-temurin:17.0.13_11-jdk` and `-jre` (the application and the HSQLDB server, which uses the application's own HSQLDB jar), `apache/activemq-classic:6.1.2`, `nginx:1.27.3-alpine`, and `python:3.12.8-slim` for measuring the cost of a call between containers. Every container 1 CPU and 768 MB; Docker Compose v5.5.1.
+
 **Shared database.** `mysql:9.3` pinned by digest `sha256:b9d8b7ec6e6aced08b1cfe50776f8e323c0a625adf4e10e69f90fc686ea10807` (server 9.3.0), started from `subject-system-compose.yml` at the root of the `spring-petclinic` fork. It runs the monolith's `db/mysql/schema.sql` then `data.sql` on first start (mounted as `01-schema.sql`, `02-data.sql`, since MySQL runs init scripts in name order); neither service creates tables. `down` deletes the data; each `up` rebuilds it (7 tables, 6 vets, 10 owners).
 
 ## Fixes this machine needed

@@ -2,7 +2,7 @@
 
 Derives microservice boundaries from one class graph twice, once weighted by static code structure and once by runtime traffic, then measures whether an expert reconciliation of the two improves on either.
 
-**Status:** in development. Both systems are decomposed and scored, and both expert reconciliations (C3) are built; Cargo Tracking's C3 is deployed next (Nov 28). Final paper Dec 2026.
+**Status:** experiments complete. Both systems are decomposed and scored, both expert reconciliations (C3) are built, and Cargo Tracking's C3 is deployed and measured against its estimate. Final paper Dec 2026.
 
 ## Background
 
@@ -88,6 +88,21 @@ streamlit run app/app.py
 
 Choose the database in the sidebar. Screen 1 shows C1 and C2 side by side with their metrics; screen 2 builds C3 by moving endpoints and classes, with suggested moves and their effect on every metric; screen 3 is the service view. Saving C3 writes `moves/<system>_c3.csv` and scores C3 in the database.
 
+**Deploying Cargo Tracking's C3** (DECISIONS 65)
+
+The services run from branch `c3-deployment` of the [dddsample-core fork](https://github.com/kdavenpo/dddsample-core/tree/c3-deployment), and the baseline from `c0-deployment`; `deploy/README.md` there explains the setup. With Docker running:
+
+```
+python -m deploy.generate data/cargo.db C3 ../third-party/dddsample-core/deploy/c3
+cd ../third-party/dddsample-core
+.\deploy\build.ps1
+.\deploy\run.ps1 -System c0 -N 1        # then c3 1, c0 2, c3 2, c0 3, c3 3
+cd ../../cs8674-project
+python -m analysis.deployment data/cargo.db C3 data/dynamic/2026-11-08-remote-call/summary.json data/dynamic/2026-11-22-remote-call-docker/summary.json --baseline data/dynamic/2026-11-22-cargo-c0-docker-run1 data/dynamic/2026-11-22-cargo-c0-docker-run2 data/dynamic/2026-11-22-cargo-c0-docker-run3 --deployed data/dynamic/2026-11-22-cargo-c3-docker-run1 data/dynamic/2026-11-22-cargo-c3-docker-run2 data/dynamic/2026-11-22-cargo-c3-docker-run3
+```
+
+`deploy/compare_pages.py` checks that a deployed decomposition answers as the starting system does.
+
 **Tests**
 
 ```
@@ -100,6 +115,5 @@ The loader expects a compiled Java Spring Boot system using JPA and Spring Data,
 
 - `docs/PILOT_RESULTS_2026-11-01.md`: PetClinic.
 - `docs/CARGO_RESULTS_2026-11-16.md`: Cargo Tracking, including its C3.
+- `docs/CARGO_DEPLOYMENT_2026-11-22.md`: Cargo Tracking's C3 deployed, against its estimate (RQ2).
 - `moves/`: each C3's moves and the expert's notes.
-
-A summary will follow the deployment of Cargo Tracking's C3 (Nov 28).

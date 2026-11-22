@@ -2,7 +2,7 @@
 
 Katie Davenport
 
-Results of steps 1a–1d on Cargo Tracking (DDDSample), the study's second system, following Section 15 of the report and the PetClinic pilot (`PILOT_RESULTS_2026-11-01.md`), with the full member lists and per-endpoint data kept here as the record. C3 for Cargo Tracking is not built yet.
+Results of steps 1a–1d on Cargo Tracking (DDDSample), the study's second system, following Section 15 of the report and the PetClinic pilot (`PILOT_RESULTS_2026-11-01.md`), with the full member lists and per-endpoint data kept here as the record. C3 is in section 6; its deployment, measured against the estimate (RQ2), is in `CARGO_DEPLOYMENT_2026-11-22.md`.
 
 ## Setup
 
@@ -204,3 +204,4 @@ One result needs care: Leiden depends more on the seed than in the pilot (Jaccar
 - 2026-11-21: calls to stateless classes stay local (DECISIONS 60): C1 1.93 → 1.27, C2 2.24 → 1.86; estimated p95 10.8 and 11.1 ms. Seed check over the nodes the run reached: C1 mean 0.782, lowest 0.481; C2 0.660, 0.517. Nothing else changed.
 - 2026-11-21: the estimated p95 adds only the remote calls beyond C0's, which the measured p95 already includes (DECISIONS 61): C0 10.29 → 10.24 ms, C1 10.84 → 10.79, C2 11.12 → 11.07. The service view lists a call through an interface once (DECISIONS 62): crossing calls C1 47 → 26, C2 80 → 45. Remote calls per request unchanged.
 - 2026-11-22: C3 built (section 6), and revised the same day: `UploadDirectoryScanner` placed with its code neighbours (DECISIONS 64). Sweep paragraph: a garbled range corrected.
+- 2026-11-22: C3 deployed and measured; results in `CARGO_DEPLOYMENT_2026-11-22.md`. Nothing here changed.
