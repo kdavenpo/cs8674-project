@@ -7,6 +7,7 @@ Run from the repository root, after the pilot (cluster, metrics, runtime):
     streamlit run app/app.py
 """
 import json
+from collections import defaultdict
 import re
 import sys
 from pathlib import Path
@@ -155,8 +156,18 @@ def chart(study, m, edges, color_by, title, spot=None, decomp_id=None, moved=())
     colors = {name: PALETTE[i % len(PALETTE)] for i, name in enumerate(order)}
     legend = ("Service (numbered by size, largest first)" if decomp_id in ("C1", "C2") else "Service") \
         if color_by == "service" else "Starting system (team)"
+    near = defaultdict(list)                     # each node's neighbours in the graph shown, heaviest first
+    for (a, b), w in edges.items():
+        near[a].append((w, b))
+        near[b].append((w, a))
+
+    def linked(n, most=8):
+        found = [f"{study.name_of[x]} ({m[x]})" for _, x in sorted(near[n], key=lambda p: (-p[0], study.name_of[p[1]]))]
+        return ", ".join(found[:most]) + (f", and {len(found) - most} more" if len(found) > most else "") or "nothing"
+
     nodes = pd.DataFrame([{"x": pos[n][0], "y": pos[n][1], "name": study.name_of[n], "service": names[m[n]],
-                           "team": study.teams[n], "kind": "endpoint" if n.startswith("endpoint:") else "class"}
+                           "team": study.teams[n], "kind": "endpoint" if n.startswith("endpoint:") else "class",
+                           "connected to (service)": linked(n)}
                            for n in m])
     lines = pd.DataFrame([{"x": pos[a][0], "y": pos[a][1], "x2": pos[b][0], "y2": pos[b][1],
                            "weight": w / top, "crosses": m[a] != m[b]} for (a, b), w in edges.items()])
@@ -171,7 +182,7 @@ def chart(study, m, edges, color_by, title, spot=None, decomp_id=None, moved=())
                          scale=alt.Scale(domain=list(colors), range=list(colors.values()))),
         shape=alt.Shape("kind:N", scale=alt.Scale(domain=["endpoint", "class"], range=["square", "circle"]),
                         legend=None),
-        tooltip=["name", "service", "team"])
+        tooltip=["name", "service", "team", "connected to (service)"])
     layers = edge + node
     ring = lambda ns, **kw: alt.Chart(pd.DataFrame([{"x": pos[n][0], "y": pos[n][1]} for n in ns])).mark_point(
         filled=False, color="black", **kw).encode(x="x:Q", y="y:Q", tooltip=alt.value(None))
@@ -364,10 +375,13 @@ if view == "C3":
     except ValueError as e:
         st.error(f"{e}. Undo the last move.")
         _, average, c3, _, merged, flagged = build(study.con, [], start)
-    st.radio("Start C3 from", ("C1", "C2"), key="start_choice", horizontal=True, on_change=restart,
-             format_func=lambda d: f"{d} (higher average SM, the default)" if d == rule else d,
-             help=f"Average SM: C1 {average['C1']:.3f}, C2 {average['C2']:.3f} (saved at resolution 1.0). Start "
-                  "from the other if, say, ICP matters more to you. Switching clears the moves.")
+    # out of the way, since switching clears every move (DECISIONS 43 lets the expert choose)
+    with st.expander(f"Starting parent: {start}" + (" (the default: higher average SM)" if start == rule else " (your choice)")):
+        st.radio("Start C3 from", ("C1", "C2"), key="start_choice", horizontal=True, on_change=restart,
+                 format_func=lambda d: f"{d} (higher average SM, the default)" if d == rule else d,
+                 help=f"Average SM: C1 {average['C1']:.3f}, C2 {average['C2']:.3f} (saved at resolution 1.0). Start "
+                      "from the other if, say, ICP matters more to you.")
+        st.warning("Switching the starting parent clears every move, including any loaded from the moves file.")
 
     # the suggestions, worked out from your own moves so they stay put as you switch them on and off
     own = [m for m in moves if not m["reason"].startswith("Guidance ")]
@@ -388,11 +402,14 @@ if view == "C3":
                     "into": [n for n, s in base.items() if s == r["to"]]}
     service_name = {s: sv.service_name(study.con, "C3", s, c3, study.name_of) for s in set(c3.values())}
 
-    # where C3 stands: the graph and its metrics together
-    # zoomed in, the graph takes the full width and the metrics follow below it
-    picture, numbers = (st.container(), st.container()) if st.session_state.get("zoom") == "C3" else st.columns([3, 2])
+    # where C3 stands: the graph across the full width, its metrics below it
+    picture, numbers = st.container(), st.container()
     moved = list(dict.fromkeys(node_of[m["node"]] for m in moves))
-    graph(picture, "C3", chart(study, c3, study.static, color_by, "C3, reconciled (current moves)", spot, "C3", moved))
+    edges_from = picture.radio("Edges from", ["code", "traffic"], horizontal=True, key="c3_edges",
+                               help="The same C3 drawn over either graph; hover over a node to see what it is "
+                                    "connected to in that graph. A class no request reached has no traffic edges.")
+    graph(picture, "C3", chart(study, c3, study.static if edges_from == "code" else study.dynamic, color_by,
+                               f"C3, reconciled (current moves), edges from the {edges_from}", spot, "C3", moved))
     picture.markdown(key_html(moved=True), unsafe_allow_html=True)
     with numbers:
         st.subheader("Decomposition Metrics")
@@ -439,7 +456,9 @@ if view == "C3":
                    "guidance; following a suggestion is what Apply records.")
         with st.form("move", clear_on_submit=True):
             a, b = st.columns(2)
-            node = a.selectbox("Move", sorted(study.name_of[n] for n in c3))
+            node = a.selectbox("Move", sorted(study.name_of[n] for n in c3),
+                               format_func=lambda x: f"{x} ({c3[node_of[x]]})",
+                               help="Its current service in parentheses. Type to narrow the list.")
             to = b.selectbox("Into service", sorted(service_name, key=lambda s: (len(s), s)) + ["new"],
                              format_func=lambda s: "a new service" if s == "new" else service_name[s])
             reason = st.text_input("Reason")
@@ -456,7 +475,31 @@ if view == "C3":
                     st.error(str(e))
         st.subheader(f"Moves ({len(moves)})")
         if moves:
-            st.dataframe(pd.DataFrame(moves), width="stretch")
+            st.caption("Change a move's service or reason in the table. A suggestion's move that you change "
+                       "becomes your own (departing from the guidance).")
+            targets = [str(s) for s in sorted(service_name, key=by_number)] + ["new"]
+            columns = ["node", "to", "reason", "guidance"]
+            table = pd.DataFrame([{k: str(m.get(k, "")) for k in columns} for m in moves])
+            # a fresh editor whenever the moves change, so an edit is applied once
+            edited = st.data_editor(
+                table, key=f"moves-{hash(json.dumps(moves, sort_keys=True, default=str))}", hide_index=True,
+                num_rows="fixed", width="stretch", disabled=["node", "guidance"],
+                column_config={"to": st.column_config.SelectboxColumn("to", options=targets, required=True),
+                               "reason": st.column_config.TextColumn("reason", required=True)})
+            changed = [dict(m) for m in moves]
+            for m, row in zip(changed, edited.to_dict("records")):
+                if str(m["to"]) != row["to"] or m["reason"] != row["reason"]:
+                    m["to"], m["reason"] = row["to"], (row["reason"] or "").strip()
+                    m["guidance"] = "departed"
+            if changed != moves:
+                try:
+                    if not all(m["reason"] for m in changed):
+                        raise ValueError("give a reason for the move (memo §1 rule 4)")
+                    build(study.con, changed, start)
+                    moves[:] = changed
+                    st.rerun()
+                except ValueError as e:
+                    st.error(f"{e}. The change was not made.")
         undo, save = st.columns(2)
         if moves and undo.button("Undo last move", width="stretch"):
             moves.pop()
