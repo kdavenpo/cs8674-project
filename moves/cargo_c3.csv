@@ -11,6 +11,6 @@ SampleDataGenerator,0,Flag: move to largest service,departed
 SampleDataGenerator$1,0,Flag: move to largest service,departed
 SampleLocations,0,Flag: move to largest service,departed
 SampleVoyages,0,Flag: move to largest service,departed
-UploadDirectoryScanner,0,Flag: move to largest service,departed
+UploadDirectoryScanner,2,Flag: move to service it is connected to.,departed
 HandlingReportService,0,Flag: move to largest service,departed
 CargoTrackingViewAdapter$1,0,Flag: move to largest service,departed
