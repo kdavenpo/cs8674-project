@@ -7,6 +7,7 @@ Run from the repository root, after the pilot (cluster, metrics, runtime):
     streamlit run app/app.py
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -17,15 +18,30 @@ import pandas as pd
 import streamlit as st
 
 from analysis import service_view as sv
-from analysis.explore import BETTER, Study, goals_served, latest_run, moves_file
+from analysis.explore import BETTER, Study, goals_served, latest_run, moves_file, spanning
 from analysis.guidance import suggestions
-from analysis.metrics import score_all
+from analysis.metrics import score_all, within
 from analysis.reconcile import build, read_moves, reconcile, write_moves
 from analysis.runtime import estimate_all, estimate_latency
 
 GREEN, RED = "#cdebd3", "#f6d5d5"            # better and worse, in every table
-KEY = ("**Reading the graphs:** squares are endpoints and circles are classes. A red edge crosses services; a grey edge stays "
-       "inside one, and darker means heavier. Hover over a node to see its name.")
+def key_html(moved=False):
+    """How to read the graphs: a small drawn sample of each mark, then what has no mark of its own."""
+    mark = {
+        "square": '<span style="display:inline-block;width:11px;height:11px;background:#8c8c8c;"></span>',
+        "circle": '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#8c8c8c;"></span>',
+        "red": '<span style="display:inline-block;width:26px;height:0;border-top:2px solid #d62728;vertical-align:middle;"></span>',
+        "grey": '<span style="display:inline-block;width:26px;height:0;border-top:2px solid #b0b0b0;vertical-align:middle;"></span>',
+        "ring": '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid black;"></span>',
+    }
+    rows = [("square", "an endpoint"), ("circle", "a class"), ("red", "an edge that crosses services"),
+            ("grey", "an edge inside one service")]
+    if moved:
+        rows.append(("ring", "a node you have moved, with its name; it keeps its place and takes its new service's color"))
+    lines = "".join(f'<div><span style="display:inline-block;width:34px;">{mark[k]}</span>{text}</div>' for k, text in rows)
+    return (f'<div style="font-size:0.9rem;line-height:1.8;margin-bottom:1rem;"><b>Reading the graphs</b>{lines}'
+            f'<div>A darker edge is a heavier one, and a node\'s color is its service (see the legend under each graph). '
+            f'Hover over a node to see its name.</div></div>')
 GUIDANCE_TEXT = """
 **Fixed rules** (freeze memo §1, as refined by DECISIONS 17 and 39)
 
@@ -88,6 +104,43 @@ def latest(pattern):
     return str(found[-1]) if found else None
 
 
+# 20 distinct colors (Tableau 20), so C2's 18 services each get their own; more than 20 would repeat
+PALETTE = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948", "#b07aa1", "#ff9da7", "#9c755f",
+           "#bab0ac", "#a0cbe8", "#ffbe7d", "#ff9d9a", "#86bcb6", "#8cd17d", "#f1ce63", "#d4a6c8", "#fabfd2",
+           "#d7b5a6", "#79706e"]
+
+
+def legend_html(title, colors):
+    """The legend as HTML under the graph: it wraps to the graph's width and never squeezes the plot."""
+    items = "".join(f'<span style="white-space:nowrap;margin-right:18px;"><span style="display:inline-block;width:11px;'
+                    f'height:11px;border-radius:50%;background:{c};margin-right:6px;vertical-align:middle;"></span>'
+                    f'{short(name)}</span>' for name, c in colors.items())
+    return (f'<div style="font-size:0.9rem;line-height:1.9;margin-bottom:1.2rem;"><b>{title}</b><br>{items}</div>')
+
+
+def short(name):
+    """A legend label without the word "service", which the title already gives: "service 3 (Cargo)" -> "3 – Cargo"."""
+    found = re.fullmatch(r"service (\S+) \((.*)\)", name)
+    return f"{found[1]} – {found[2]}" if found else name
+
+
+def by_number(service):
+    """Sort key: services in number order (2 before 10), then any named service."""
+    return (0, int(service), "") if str(service).isdigit() else (1, 0, str(service))
+
+
+def across_teams(study, decomps):
+    """Markdown naming, for each decomposition, the services that hold more than one team's code
+    (over the nodes the run reached, as the metric is), or saying there are none."""
+    lines = []
+    for d, m in decomps.items():
+        found = spanning(within(study.reached, m), study.teams)
+        names = [f"{sv.service_name(study.con, d.split()[0], s, m, study.name_of)} ({', '.join(t)})"
+                 for s, t in sorted(found.items(), key=lambda x: by_number(x[0]))]
+        lines.append(f"- **{d}:** " + ("; ".join(names) if names else "none; every service holds one team's code"))
+    return "**Services that cut across teams** (the starting services own the code):\n" + "\n".join(lines)
+
+
 def chart(study, m, edges, color_by, title, spot=None, decomp_id=None, moved=()):
     """The graph on the fixed layout: nodes colored by service or team, an edge red where it
     crosses services and grey inside one, darker the heavier it is. spot ({node, label, into})
@@ -97,6 +150,11 @@ def chart(study, m, edges, color_by, title, spot=None, decomp_id=None, moved=())
     Services are named as everywhere else in the app (service_view.service_name)."""
     names = {s: sv.service_name(study.con, decomp_id, s, m, study.name_of) for s in set(m.values())}
     pos, top = study.positions, max(edges.values())
+    # services in number order; Leiden numbers them by size, largest first (all nodes counted)
+    order = [names[s] for s in sorted(names, key=by_number)] if color_by == "service" else sorted(set(study.teams[n] for n in m))
+    colors = {name: PALETTE[i % len(PALETTE)] for i, name in enumerate(order)}
+    legend = ("Service (numbered by size, largest first)" if decomp_id in ("C1", "C2") else "Service") \
+        if color_by == "service" else "Starting system (team)"
     nodes = pd.DataFrame([{"x": pos[n][0], "y": pos[n][1], "name": study.name_of[n], "service": names[m[n]],
                            "team": study.teams[n], "kind": "endpoint" if n.startswith("endpoint:") else "class"}
                            for n in m])
@@ -109,7 +167,8 @@ def chart(study, m, edges, color_by, title, spot=None, decomp_id=None, moved=())
         opacity=alt.Opacity("weight:Q", legend=None, scale=alt.Scale(range=[0.15, 0.9])),
         tooltip=alt.value(None))          # Streamlit would otherwise show the edge's x, y, x2, y2
     node = alt.Chart(nodes).mark_point(filled=True, size=140, opacity=1).encode(
-        x="x:Q", y="y:Q", color=alt.Color(f"{color_by}:N", legend=alt.Legend(orient="bottom")),
+        x="x:Q", y="y:Q", color=alt.Color(f"{color_by}:N", legend=None,
+                         scale=alt.Scale(domain=list(colors), range=list(colors.values()))),
         shape=alt.Shape("kind:N", scale=alt.Scale(domain=["endpoint", "class"], range=["square", "circle"]),
                         legend=None),
         tooltip=["name", "service", "team"])
@@ -129,17 +188,20 @@ def chart(study, m, edges, color_by, title, spot=None, decomp_id=None, moved=())
         layers += alt.Chart(here).mark_text(dy=-24, fontSize=14, fontWeight="bold").encode(x="x:Q", y="y:Q", text="label",
                                                                                    tooltip=alt.value(None))
     # the title is part of the chart, so it stays when the chart is expanded to full screen
-    return layers.properties(height=380, title=alt.TitleParams(title, fontSize=18, anchor="start"))
+    figure = layers.properties(height=380, title=alt.TitleParams(title, fontSize=18, anchor="start"))
+    return figure, legend_html(legend, colors)
 
 
-def graph(where, key, figure):
-    """Show a chart with a Zoom button at its top right. Zoomed in, it fills the page, and the
-    button reads Back."""
+def graph(where, key, drawn):
+    """Show a chart, from chart(), with a Zoom button at its top right and its legend below. Zoomed
+    in, it fills the page, and the button reads Back."""
+    figure, legend = drawn
     zoomed = st.session_state.get("zoom") == key
     if where.columns([6, 1])[1].button("← Back" if zoomed else "Zoom", key=f"zoom-{key}", width="stretch"):
         st.session_state.zoom = None if zoomed else key
         st.rerun()
     where.altair_chart(figure.properties(height=700 if zoomed else 380), width="stretch")
+    where.markdown(legend, unsafe_allow_html=True)
 
 
 def scores(study, decomps, start=None):
@@ -191,7 +253,9 @@ with st.sidebar:
     run = st.text_input("Load-test run", latest_run(DB) or Path(latest("*-run*") or "").name, key=f"run:{DB}")
     cost = st.text_input("Cost of one remote call (summary.json)", latest("*-remote-call/summary.json") or "")
     color_by = st.radio("Color nodes by", ["service", "team"], horizontal=True,
-                        help="Team: the starting service that owns the code.")
+                        format_func={"service": "service", "team": "starting system (team)"}.get,
+                        help="Starting system (team): the starting service that owns the code, which is C0 "
+                             "(DECISIONS 41). Edges stay red where the decomposition shown cuts them.")
 
 study = Study(DB, run, cost or None)
 if "moves" not in st.session_state:
@@ -224,12 +288,13 @@ if view == "C1 and C2":
     for col, key in zip(st.columns(len(shown)), shown):       # both side by side, or the zoomed one
         m, edges, title = panels[key]
         graph(col.container(border=True), key, chart(study, m, edges, color_by, title, decomp_id=key))
-    st.markdown(KEY)
+    st.markdown(key_html(), unsafe_allow_html=True)
     st.subheader("Decomposition Metrics")
     st.table(scores(study, {"C1": c1, "C2": c2}))
     j = study.jaccard(c1, c2)
     st.markdown(f"**Jaccard C1–C2:** {j:.3f} "
                 f"({'different: below 0.35' if j < 0.35 else 'similar: 0.35 or above'})")
+    st.markdown(across_teams(study, {"C1": c1, "C2": c2}))
     st.markdown(HOW_TO_READ)
 
 def same(move, r):
@@ -328,13 +393,13 @@ if view == "C3":
     picture, numbers = (st.container(), st.container()) if st.session_state.get("zoom") == "C3" else st.columns([3, 2])
     moved = list(dict.fromkeys(node_of[m["node"]] for m in moves))
     graph(picture, "C3", chart(study, c3, study.static, color_by, "C3, reconciled (current moves)", spot, "C3", moved))
-    picture.markdown(f"{KEY} Nodes outlined in black and named have been moved; each keeps its place and takes "
-                     "its new service's color.")
+    picture.markdown(key_html(moved=True), unsafe_allow_html=True)
     with numbers:
         st.subheader("Decomposition Metrics")
         c1, c2 = study.saved("C1"), study.saved("C2")
         st.table(scores(study, {"C1": c1, "C2": c2, "C3": c3}, c1 if start == "C1" else c2))
         st.markdown(f"**Jaccard** C3–C1 {study.jaccard(c1, c3):.3f}, C3–C2 {study.jaccard(c2, c3):.3f}")
+        st.markdown(across_teams(study, {"C1": c1, "C2": c2, "C3 (current moves)": c3}))
         st.caption(f"Change from start: C3 now vs. {start}, with all moves together.")
         with st.expander("How to read the metrics"):
             st.markdown(HOW_TO_READ.split("\n\n", 1)[1])     # without its heading, which the expander gives
@@ -405,10 +470,16 @@ if view == "C3":
             if cost:
                 estimate_latency(study.con, run, study.call_ms)
             st.success(f"Saved {MOVES} and C3 (starting from {start}), with its metrics, in {DB}.")
+        notes = {}
         for service, into in merged:
-            st.warning(f"Service {service} had no endpoint and was merged into {into}.")
+            notes.setdefault(service, []).append(f"had no endpoint, so it was merged into service {into}")
         for service, why in flagged:
-            st.warning(f"Service {service}: {why}.")
+            notes.setdefault(service, []).append(why)
+        if notes:
+            st.markdown("**Warnings and flags** (clean-up, fixed rule 5): nothing is moved for a flag; "
+                        "move a node yourself, with a reason, if the flag should not stand.")
+        for service, why in sorted(notes.items(), key=lambda x: by_number(x[0])):
+            st.warning(f"**Service {service}:** {', '.join(why)}.")
 
 if view == "Service view":
     options = [d for d in ("C0", "C1", "C2", "C3") if study.saved(d)] + ["C3, current moves"]
