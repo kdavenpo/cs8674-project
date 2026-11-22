@@ -157,9 +157,40 @@ Leiden at each resolution on both graphs, scored the same way (`python -m scratc
 
 C0 for comparison: SM 0.039 and ICP 0.014 against code; SM 0.196 and ICP 0.101 against traffic; 0.11 remote calls per request.
 
-At every resolution, C1 has the higher SM against the code, and C2 the lower ICP against the traffic; from 0.75 up, C2 also has the higher SM against the traffic. C2 always has fewer services with traffic than C1 (it puts the domain model with the busiest pages in one service), until 2.0, where both have 11. C1 keeps every controller whole up to 1.5. Remote calls broadly grow with the number of services, from about 1.3 at 0.5 to 1.7–2.6 at 2.0.3–1.7 at 0.5 to 2.5–3.0 at 2.0.
+At every resolution, C1 has the higher SM against the code, and C2 the lower ICP against the traffic; from 0.75 up, C2 also has the higher SM against the traffic. C2 always has fewer services with traffic than C1 (it puts the domain model with the busiest pages in one service), until 2.0, where both have 11. C1 keeps every controller whole up to 1.5. Remote calls broadly grow with the number of services, from about 1.2–1.3 at 0.5 to 1.7–2.6 at 2.0.
 
-## 6. Summary
+## 6. C3: the expert's reconciliation (report §17)
+
+Built 2026-11-22 by the author in the app (17 minutes), from `moves/cargo_c3.csv`; the expert's notes are `moves/cargo_c3_notes.md`, the build specification `docs/build_spec_cargo_C3.md`.
+
+- **Goals** (as in the pilot): containing failures and fast responses. **Rules set before looking at the suggestions:** apply the suggestions that help a goal; then any that improve at least one metric and worsen none; move every node of a flagged service to the largest service.
+- **Starting parent:** C2, the rule's pick (average SM: C1 0.106, C2 0.136).
+- **Suggestions:** C1 and C2 place 76 nodes differently; C2 already follows the guidance for 68, so the tool suggested 8. Two applied: `VoyageRepositoryJPA` → service 1 (helps both goals: remote calls −0.16 per request) and `CargoRoutingDTOAssembler` → service 0 (no downside). The other six hurt the goals or worsen SM and ICP.
+- **Flags:** 13 own moves, all classes no request reached, to service 0 by the rule; `UploadDirectoryScanner` revised to service 2, with its code neighbours, after the build specification showed its call into service 2 (DECISIONS 64). None changes a metric.
+
+| Metric | C0 | C1 | C2 | C3 |
+|---|---|---|---|---|
+| Services (with a reached node) | 2 | 8 | 5 | 5 |
+| Controllers split | 0 | 0 | 1 | 1 |
+| Services spanning more than 1 team | 0 | 1 | 1 | 1 |
+| SM, against code | 0.039 | **0.069** | 0.037 | 0.039 |
+| SM, against traffic | 0.196 | 0.142 | 0.235 | **0.238** |
+| ICP, against code | 0.014 | 0.410 | 0.443 | **0.396** |
+| ICP, against traffic | 0.101 | 0.729 | **0.318** | 0.322 |
+| Remote calls per request | 0.11 | **1.27** | 1.86 | 1.70 |
+| Behind a queue, per request (not in the estimate) | 0.00 | 0.78 | 0.93 | 1.09 |
+| Estimated p95, traffic-weighted average (ms) | 10.2 | **10.8** | 11.1 | 11.0 |
+| Jaccard with C1 / C2 | | — / 0.173 | 0.173 / — | 0.172 / 0.915 |
+
+Best of C1, C2 and C3 in bold; C0 for reference. Over the 89 reached nodes (DECISIONS 56).
+
+- **Against its parent, C2,** C3 is better on both goals (remote calls 1.86 → 1.70, estimated p95 11.1 → 11.0 ms), on SM against traffic and on ICP against code; it has 5 services, as C2 has with traffic, and stays close to it (Jaccard 0.915). Its remote calls fall at select itinerary (7 → 6) and assign itinerary (7 → 6), both from moving `VoyageRepositoryJPA` in with the routing service.
+- **Against C1,** C3 does not win on the goals: C1 still makes fewer remote calls (1.27) and has the lower estimated p95 (10.8 ms). Unlike the pilot, where C3 beat both parents, the expert's C3 here improves its parent but not the other one. The guidance only suggests moves for nodes C1 and C2 disagree on, toward C2's or the starting parent's placement, so a C3 from C2 cannot become C1.
+- **Remote calls behind the queue rose,** 0.93 → 1.09 per request: the handling report's queued work crosses one more boundary. These add load, not latency, and the app does not show them, so the expert did not see this while building C3.
+- **Teams:** service 1 holds pathfinder with cargo-core's routing pages and routing code (as in C2), so it spans both starting services.
+- **The build specification** (5 services, 15 classes in the shared library): the startup code that fills the database (`SampleDataGenerator`, in service 0) calls services 1 and 2, so C3's services depend on each other at startup; the `Voyage` and `CarrierMovement` tables are mapped in service 0 and written by service 1. Both are for the deployment (Nov 28).
+
+## 7. Summary
 
 On Cargo Tracking, decompositions built from the code (C1) and from the traffic (C2) differ clearly: J(C1, C2) = 0.173 at the resolution fixed in advance, and below the 0.35 cut-off at every resolution but the coarsest. This is the yes for RQ1 that the pilot could not give. Each decomposition scores best on its own signal: C1 groups the code's layers and aggregates, C2 groups what requests use together, cutting the admin controller three ways. The comparison is over the 89 of 107 nodes the run reached; the 18 others (startup and scheduled code, unused classes and interfaces) are outside what the traffic can judge and are left to C3.
 
@@ -172,3 +203,4 @@ One result needs care: Leiden depends more on the seed than in the pilot (Jaccar
 - 2026-11-21: remote calls behind a queue counted apart (DECISIONS 59): C1 2.71 → 1.93, C2 3.17 → 2.24 during the request, with 0.78 and 0.93 behind the queue; estimated p95 11.2 and 11.3 ms. Nothing else changed.
 - 2026-11-21: calls to stateless classes stay local (DECISIONS 60): C1 1.93 → 1.27, C2 2.24 → 1.86; estimated p95 10.8 and 11.1 ms. Seed check over the nodes the run reached: C1 mean 0.782, lowest 0.481; C2 0.660, 0.517. Nothing else changed.
 - 2026-11-21: the estimated p95 adds only the remote calls beyond C0's, which the measured p95 already includes (DECISIONS 61): C0 10.29 → 10.24 ms, C1 10.84 → 10.79, C2 11.12 → 11.07. The service view lists a call through an interface once (DECISIONS 62): crossing calls C1 47 → 26, C2 80 → 45. Remote calls per request unchanged.
+- 2026-11-22: C3 built (section 6), and revised the same day: `UploadDirectoryScanner` placed with its code neighbours (DECISIONS 64). Sweep paragraph: a garbled range corrected.
