@@ -2,14 +2,19 @@
 
 Derives microservice boundaries from one class graph twice, once weighted by static code structure and once by runtime traffic, then measures whether an expert reconciliation of the two improves on either.
 
-**Status:** in development. Build Oct–Nov 2026, experiments Nov 2026, final paper Dec 2026.
+**Status:** in development. Both systems are decomposed and scored, and both expert reconciliations (C3) are built; Cargo Tracking's C3 is deployed next (Nov 28). Final paper Dec 2026.
 
 ## Background
 
 Katie Davenport · Khoury College, Northeastern University · advisor: Prof. Yvonne Coady.
 The literature review and design proposal define the approach, the three research questions, and the evaluation plan.
 
-Subject system: Spring PetClinic, split into two services over one shared schema.
+Two subject systems, each a monolith split into two services as its starting system:
+
+- **Spring PetClinic (pilot):** `clinic-core` and `vets`, over one shared schema. Two modifications add realistic coupling (freeze memo §4).
+- **Cargo Tracking (main study):** DDDSample split into `cargo-core` and `pathfinder`, called over HTTP, with five JMS queues inside `cargo-core` (DECISIONS 24, 47). Fork: [kdavenpo/dddsample-core](https://github.com/kdavenpo/dddsample-core/tree/subject-system), branch `subject-system` at `4c65403`.
+
+For each, Leiden runs on a static graph (C1) and a dynamic graph (C2) over the same nodes, and an expert reconciles the two in the app (C3). Every rule added along the way, with its reason and effect, is in `docs/DECISIONS.md`.
 
 ## Frozen state (Oct 18, 2026)
 
@@ -24,21 +29,28 @@ Subject system: Spring PetClinic, split into two services over one shared schema
 
 | | Version |
 |---|---|
-| Java (default) | Temurin JDK 17.0.20.1 |
-| Java (parser) | Temurin JDK 11.0.32.1 |
+| Java | Temurin JDK 17.0.20.1 |
 | Maven | 3.10.0 |
 | Python | 3.12.10 |
 | Docker Compose | v5.5.1 |
 
-Maven reads `JAVA_HOME`. Set it to the JDK 11 path in the shell where you build the static analysis service; everything else uses 17.
+Machine, exact versions and repository pins: `docs/ENVIRONMENT.md`.
 
 ## Setup
 
-TODO
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+The subject systems are built and run from their forks (see `docs/ENVIRONMENT.md` for the commands). The data they produced is committed under `data/`, so the analysis below needs only Python.
 
 ## Usage
 
-Build the database from the static snapshot, from the repository root:
+All commands run from the repository root. Each system has its own database; neither database is committed, since each is rebuilt from the committed data.
+
+**PetClinic (pilot)**
 
 ```
 python -m loader.extract_bytecode data/bytecode/2026-11-07 data/static/2026-11-07/facts.json
@@ -46,13 +58,48 @@ python -m loader.load_static data/static/2026-11-07/facts.json data/project.db
 python -m loader.load_dynamic data/dynamic/2026-10-25-run1 data/project.db
 python -m analysis.cluster data/project.db 2026-10-25-run1
 python -m analysis.metrics data/project.db 2026-10-25-run1
-python -m analysis.runtime data/project.db 2026-10-25-run1
-python -m pytest tests
+python -m analysis.reconcile data/project.db moves/petclinic_c3.csv
+python -m analysis.metrics data/project.db 2026-10-25-run1
+python -m analysis.runtime data/project.db 2026-10-25-run1 data/dynamic/2026-11-08-remote-call/summary.json
 python -m loader.report data/project.db
 ```
 
-The loader expects a Java Spring Boot system using JPA and Spring Data, compiled, with one `javap -v -p` file per service named `<service>.javap-v.txt` (see `data/bytecode/2026-11-07/README.md` for the commands). The tests check the counts for the PetClinic snapshot.
+**Cargo Tracking (main study)**
+
+```
+python -m loader.extract_bytecode data/bytecode/2026-11-15 data/static/2026-11-15/facts.json
+python -m loader.load_static data/static/2026-11-15/facts.json data/cargo.db data/bytecode/2026-11-15/data-markers.txt
+python -m loader.load_dynamic data/dynamic/2026-11-16-cargo-run1 data/cargo.db
+python -m analysis.cluster data/cargo.db 2026-11-16-cargo-run1
+python -m analysis.metrics data/cargo.db 2026-11-16-cargo-run1
+python -m analysis.reconcile data/cargo.db moves/cargo_c3.csv C2
+python -m analysis.metrics data/cargo.db 2026-11-16-cargo-run1
+python -m analysis.runtime data/cargo.db 2026-11-16-cargo-run1 data/dynamic/2026-11-08-remote-call/summary.json
+python -m analysis.service_view data/cargo.db C3 --spec docs/build_spec_cargo_C3.md
+```
+
+`analysis.reconcile` rebuilds C3 from the expert's saved moves; `analysis.service_view` writes the build specification a decomposition is deployed from. The runtime step's last argument is the measured cost of one remote call (`load/remote_call_cost.py`).
+
+**The app**
+
+```
+streamlit run app/app.py
+```
+
+Choose the database in the sidebar. Screen 1 shows C1 and C2 side by side with their metrics; screen 2 builds C3 by moving endpoints and classes, with suggested moves and their effect on every metric; screen 3 is the service view. Saving C3 writes `moves/<system>_c3.csv` and scores C3 in the database.
+
+**Tests**
+
+```
+python -m pytest -q
+```
+
+The loader expects a compiled Java Spring Boot system using JPA and Spring Data, with one `javap -v -p` file per service named `<service>.javap-v.txt` (see `data/bytecode/2026-11-07/README.md` for the commands). Messaging (JMS, Kafka, RabbitMQ), HTTP calls between services and request mappings are read from tables of common Spring libraries, so nothing is specific to either subject system. The tests check the counts for both snapshots.
 
 ## Results
 
-TODO
+- `docs/PILOT_RESULTS_2026-11-01.md`: PetClinic.
+- `docs/CARGO_RESULTS_2026-11-16.md`: Cargo Tracking, including its C3.
+- `moves/`: each C3's moves and the expert's notes.
+
+A summary will follow the deployment of Cargo Tracking's C3 (Nov 28).
