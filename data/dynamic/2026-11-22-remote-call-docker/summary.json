@@ -1,0 +1,19 @@
+{
+  "measured_at": "2026-11-22T21:45:13",
+  "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+  "url": "http://service-0:8080",
+  "warmup": 200,
+  "call": "/dddsample/internal/ping",
+  "results": {
+    "/dddsample/internal/ping": {
+      "n": 2000,
+      "median_ms": 1.2684755,
+      "mean_ms": 1.8400609505,
+      "p95_ms": 4.17744,
+      "p99_ms": 11.629943,
+      "min_ms": 0.550114,
+      "max_ms": 36.687283
+    }
+  },
+  "call_ms": 1.2684755
+}
