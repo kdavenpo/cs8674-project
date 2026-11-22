@@ -10,6 +10,8 @@
     teams(con)               each node's team: the starting service that owns it (DECISIONS 41)
     spanning(m, teams)       the services whose nodes come from more than one team
     goals_served(change)     the goals a change of metrics helps, and those it hurts
+    moves_file(db_path)      the C3 moves file for a database: one per system
+    latest_run(db_path)      the latest load-test run loaded into a database
 """
 import json
 import random
@@ -62,6 +64,25 @@ def goals_served(change):
         elif ways == {False}:
             hurts.append(goal)
     return helps, hurts
+
+
+# The pilot's database kept its first name; every other system's moves file is named after its database.
+SYSTEM_OF = {"project": "petclinic"}
+
+
+def moves_file(db_path):
+    """moves/<system>_c3.csv: data/project.db -> moves/petclinic_c3.csv, data/cargo.db -> moves/cargo_c3.csv."""
+    stem = Path(db_path).stem
+    return Path("moves") / f"{SYSTEM_OF.get(stem, stem)}_c3.csv"
+
+
+def latest_run(db_path):
+    """The latest load-test run in a database's endpoint_load, or None."""
+    con = connect(db_path)
+    try:
+        return con.execute("SELECT MAX(run_id) FROM endpoint_load").fetchone()[0]
+    finally:
+        con.close()
 
 
 class Study: 

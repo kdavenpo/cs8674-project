@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from analysis.cluster import cluster_all
-from analysis.explore import Study, goals_served, positions, spanning, teams
+from analysis.explore import Study, goals_served, latest_run, moves_file, positions, spanning, teams
 from analysis.metrics import score_all
 from analysis.reconcile import build
 from analysis.runtime import estimate_all
@@ -76,3 +76,13 @@ def test_goals_served_needs_every_metric_of_a_goal_to_agree():
                                  "remote calls per request": 0.5, "services": 0})
     assert helps == ["independent teams", "independent releases"]
     assert hurts == ["fast responses", "scaling busy parts", "containing failures"]
+
+
+def test_one_moves_file_per_system():
+    # the pilot keeps its file; another system's is named after its database
+    assert moves_file("data/project.db") == Path("moves/petclinic_c3.csv")
+    assert moves_file("data/cargo.db") == Path("moves/cargo_c3.csv")
+
+
+def test_latest_run_comes_from_the_database(db_path):
+    assert latest_run(db_path) == RUN.name

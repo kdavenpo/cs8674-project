@@ -17,15 +17,13 @@ import pandas as pd
 import streamlit as st
 
 from analysis import service_view as sv
-from analysis.explore import BETTER, Study, goals_served
+from analysis.explore import BETTER, Study, goals_served, latest_run, moves_file
 from analysis.guidance import suggestions
 from analysis.metrics import score_all
 from analysis.reconcile import build, read_moves, reconcile, write_moves
 from analysis.runtime import estimate_all, estimate_latency
 
-DB = "data/project.db"
 GREEN, RED = "#cdebd3", "#f6d5d5"            # better and worse, in every table
-MOVES = Path("moves/petclinic_c3.csv")
 KEY = ("**Reading the graphs:** squares are endpoints and circles are classes. A red edge crosses services; a grey edge stays "
        "inside one, and darker means heavier. Hover over a node to see its name.")
 GUIDANCE_TEXT = """
@@ -176,8 +174,21 @@ def scores(study, decomps, start=None):
 # ---- page -----------------------------------------------------------------------
 st.set_page_config(page_title="C3 tool", layout="wide")
 st.title("Decompositions of the starting system")
+def switch_system():
+    """A new database starts afresh: the moves, the starting parent and every view's state belong
+    to one system, so nothing carries over from the other."""
+    for key in list(st.session_state):
+        if key not in ("db", "view"):
+            del st.session_state[key]
+
+
 with st.sidebar:
-    run = st.text_input("Load-test run", Path(latest("*-run*") or "").name)
+    databases = sorted(str(p.as_posix()) for p in Path("data").glob("*.db"))
+    DB = st.selectbox("Database", databases, key="db", on_change=switch_system,
+                      index=databases.index("data/project.db") if "data/project.db" in databases else 0,
+                      help="One database per system: project.db is PetClinic, cargo.db is Cargo Tracking.")
+    MOVES = moves_file(DB)
+    run = st.text_input("Load-test run", latest_run(DB) or Path(latest("*-run*") or "").name, key=f"run:{DB}")
     cost = st.text_input("Cost of one remote call (summary.json)", latest("*-remote-call/summary.json") or "")
     color_by = st.radio("Color nodes by", ["service", "team"], horizontal=True,
                         help="Team: the starting service that owns the code.")
