@@ -117,3 +117,4 @@ The loader expects a compiled Java Spring Boot system using JPA and Spring Data,
 - `docs/CARGO_RESULTS_2026-11-16.md`: Cargo Tracking, including its C3.
 - `docs/CARGO_DEPLOYMENT_2026-11-22.md`: Cargo Tracking's C3 deployed, against its estimate (RQ2).
 - `moves/`: each C3's moves and the expert's notes.
+- `docs/THREATS.md`: the working list of threats to validity behind the report's Section 20.
