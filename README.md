@@ -2,7 +2,7 @@
 
 Derives microservice boundaries from one class graph twice, once weighted by static code structure and once by runtime traffic, then measures whether an expert reconciliation of the two improves on either.
 
-**Status:** complete. Both systems are decomposed and scored, both expert reconciliations (C3) are built, and Cargo Tracking's C3 is deployed and measured against its estimate. Final report submitted December 18, 2026: *Static and Dynamic Decompositions of Existing Systems: Reconciled by an Expert and Tested by Deployment*.
+**Status:** complete. Both systems are decomposed and scored, both expert reconciliations (C3) are built, and Cargo Tracking's C3 is deployed and measured against its estimate. Final report submitted December 18, 2026: [*Static and Dynamic Decompositions of Existing Systems: Reconciled by an Expert and Tested by Deployment*](paper/CS8674_final-report_katie-davenport_2026-12-18.pdf) (PDF).
 
 ## Background
 
