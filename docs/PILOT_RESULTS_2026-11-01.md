@@ -2,7 +2,7 @@
 
 Katie Davenport
 
-Results of steps 1a–1d on the PetClinic pilot, following Section 15 of the report (working document v4), with the full member lists and per-endpoint data kept here as the record. **Re-run 2026-11-07** on static data from the bytecode extractor (DECISIONS 38): it reproduced the analyzer's data exactly, and then counted constructor calls, which the analyzer missed. That adds a `calls` edge to 11 static pairs and changes C1, Jaccard, the metrics and the sweep; the first run's results are in this file's git history (commit `df5782d`).
+Results of steps 1a–1d on the PetClinic pilot, following Section 14 of the final report, with the full member lists and per-endpoint data kept here as the record. **Re-run 2026-11-07** on static data from the bytecode extractor (DECISIONS 38): it reproduced the analyzer's data exactly, and then counted constructor calls, which the analyzer missed. That adds a `calls` edge to 11 static pairs and changes C1, Jaccard, the metrics and the sweep; the first run's results are in this file's git history (commit `df5782d`).
 
 ## Setup
 
@@ -29,7 +29,7 @@ python -m analysis.runtime data/project.db 2026-10-25-run1
 python -m scratch.resolution_sweep 0.5      # also 0.75, 1.0, 1.5, 2.0
 ```
 
-## 1. Decompositions (report §15.1, Figure 7)
+## 1. Decompositions (report §14.1, Figure 6)
 
 Leiden, resolution 1.0, seed 42; re-running each decomposition under ten other seeds gave the same services every time. Both C1 and C2 have six services. They share three: the vets service (`GET /vets` and three classes) and the two isolated endpoints `GET /` and `GET /oups`, which have no edges in either graph. Otherwise they differ. C2 forms one large service of 18 nodes with smaller services broken off it: `GET /owners` on its own, and PetValidator with the four pet endpoints, separated from Pet. C1's services are more uniform in size (11, 9, 4 and 4 nodes), with owners, pets and visits each in a service of their own. C1 keeps every controller whole, whereas C2 separates `GET /owners` from the rest of OwnerController.
 
@@ -70,7 +70,7 @@ Same partition under 10 of 10 other seeds. Superclasses moved after Leiden: Name
 
 **Superclass placement:** BaseEntity's three direct subclasses (NamedEntity, Person, Visit) fall in three different C1 services; the tie went to the larger service (DECISIONS 2).
 
-## 2. How different are C1 and C2? (RQ1; report §15.2)
+## 2. How different are C1 and C2? (RQ1; report §14.2)
 
 Pair-counting Jaccard: with P(C) the set of node pairs that decomposition C places in the same service, J(C1, C2) = |P(C1) ∩ P(C2)| / |P(C1) ∪ P(C2)|. Two decompositions count as different when J is below 0.35 (Ren et al., 2018).
 
@@ -78,7 +78,7 @@ Of the 435 possible pairs among the 30 nodes, C1 places 103 together and C2 plac
 
 The result also depends on granularity: C1 and C2 are similar at 0.5 (J = 0.678) and stay just above the cut-off at 0.75 and 1.0; they fall below it only at 1.5 and 2.0, where C2 fragments into 13 and 18 services (section 5). The pilot therefore leaves RQ1 open; Cargo Tracking is the test that decides it.
 
-## 3. Structural metrics (report §15.3, Figure 9)
+## 3. Structural metrics (report §14.3, Figures 7 and 8)
 
 Each decomposition is built from one graph and measured against both. SM is cohesion minus coupling (Jin et al., 2021): higher SM and cohesion are better, lower coupling is better. ICP is the share of the graph's total edge weight that crosses services: lower is better.
 
@@ -100,7 +100,7 @@ Cohesion minus coupling gives SM in every cell, to rounding.
 - **C0 is best on every structural metric.** It has two services, each with many internal links; C1 and C2 have one-node services with no internal links (`GET /` and `GET /oups`, and in C2 also `GET /owners`), which pull their average cohesion down. C0's two services share a single link in the code (the shared Vet table) and none in the traffic.
 - **Between C1 and C2, C1 is better on SM and cohesion, and C2 on coupling, against both graphs**, although against the traffic C1's lead on SM is small (0.082 against 0.079). C1 breaks the core of the system into three services (owners, pets and visits), each densely linked inside but with more links between them. C2 keeps most of the core in one service of 18 nodes, which cuts fewer links but is less densely linked inside, and it adds a third one-node service.
 
-## 4. Runtime estimate (step 1d; report §15.4, Table 10)
+## 4. Runtime estimate (step 1d; report §14.4, Table 11)
 
 For each endpoint, the calls a request can make that would cross a service boundary (DECISIONS 32), weighted by each endpoint's share of the traffic: remote calls per request = Σ n_e · r_e / Σ n_e, where n_e is the number of requests to endpoint e and r_e its remote calls. Calls to a data object's method (an entity or a class it extends) and constructor calls are not counted (DECISIONS 45; re-run 2026-11-14).
 
@@ -137,7 +137,7 @@ Per endpoint (run `2026-10-25-run1`, re-run 2026-11-14 with DECISIONS 45; not in
 | `POST /owners/{ownerId}/pets/{petId}/edit` | 137 | 33.1 | 61.0 | 0 | 4 | 4 |
 | `POST /owners/{ownerId}/pets/{petId}/visits/new` | 272 | 34.9 | 55.9 | 0 | 3 | 0 |
 
-## 5. Resolution sweep (report §15.2 and Figure A1)
+## 5. Resolution sweep (report §14.2 and Figure A1)
 
 Leiden at each resolution on both graphs, scored the same way (`python -m scratch.resolution_sweep <resolution>`). 1.0 is the reported setting. Values are C1 / C2.
 
@@ -153,7 +153,7 @@ C0 for comparison: SM 0.089 and ICP 0.015 measured against code; SM 0.219 and IC
 
 ![Resolution sweep](figures/resolution_sweep.jpg)
 
-## 6. The expert's reconciliation, C3 (RQ3; report §15.5, Table 11)
+## 6. The expert's reconciliation, C3 (RQ3; report §14.5, Table 12)
 
 Made in the app on 2026-11-14 by the author, 11:21–11:35, starting from C1 (the rule's pick). Goals: containing failures and fast responses. Moves: `moves/petclinic_c3.csv`; decisions and reasons, including the declined suggestions: `moves/petclinic_c3_notes.md`.
 
@@ -174,7 +174,7 @@ Made in the app on 2026-11-14 by the author, 11:21–11:35, starting from C1 (th
 
 C3's SM gain comes from the two merges: SM averages over services, and a one-endpoint service with no internal links pulls it down. With the followed suggestion alone, SM against code is 0.075 (C1 0.081) and against traffic 0.085; the merges alone give 0.107 and 0.107 and change neither ICP nor remote calls.
 
-## 7. Summary of pilot findings (report §15.6)
+## 7. Summary of pilot findings (report §14.6)
 
 The pilot study does not give a clear answer to RQ1. At the resolution fixed in advance (1.0), the Jaccard coefficient between the decompositions built from the code (C1) and from the traffic (C2) is 0.367, just above the 0.35 cut-off, so by the pre-set criterion they are similar. The result is close to the cut-off, it moved with how the static data was extracted (0.315 before constructor calls were counted), and C1 and C2 differ clearly only at finer resolutions, where C2 fragments. The starting system outperforms both C1 and C2 on the evaluation metrics; however, comparing its two services with the six of C1 and C2 is not like-for-like. Further, the metrics measure the costs of a split rather than its benefits, such as scaling, deploying or owning each service independently, which this study does not measure. Comparing C1 with C2, C1 is more cohesive whereas the coupling results are mixed: C2 cuts fewer links but makes more remote calls per request, because it isolates a busy endpoint.
 

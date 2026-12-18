@@ -1,8 +1,8 @@
 # Threats to validity: working list
 
-The working list behind Section 20 of the report (Table 16), kept as each threat arose. Items marked ★ are the ones the report's table condenses; numbers such as "threat 19a" elsewhere in this repository refer to this list. Some items describe tools or steps later replaced; each says what changed.
+The working list behind Section 19 of the report (Table 17), kept as each threat arose. Items marked ★ are the ones the report's table condenses; numbers such as "threat 19a" elsewhere in this repository refer to this list. Some items describe tools or steps later replaced; each says what changed.
 
-Started 2026-10-25. The source for the paper's threats section (and §5.5 of the design). Each item names the threat, what has been done about it, and where it is recorded. Status: **mitigated** (reduced by a rule or check), **accepted** (reported, not fixed), **open** (to check). Numbers in "DECISIONS n" refer to `cs8674-project/docs/DECISIONS.md`. *Revised 2026-11-21:* brought up to date with Cargo Tracking's results (DECISIONS 47–62); *2026-11-22:* with C3's deployment (DECISIONS 65); the report's Section 20 condenses the items marked ★.
+Started 2026-10-25. The source for the paper's threats section (and §5.5 of the design). Each item names the threat, what has been done about it, and where it is recorded. Status: **mitigated** (reduced by a rule or check), **accepted** (reported, not fixed), **open** (to check). Numbers in "DECISIONS n" refer to `cs8674-project/docs/DECISIONS.md`. *Revised 2026-11-21:* brought up to date with Cargo Tracking's results (DECISIONS 47–62); *2026-11-22:* with C3's deployment (DECISIONS 65); the report's Section 19 condenses the items marked ★.
 
 ## Construct validity: does the data measure what we say it does?
 

@@ -2,7 +2,7 @@
 
 Derives microservice boundaries from one class graph twice, once weighted by static code structure and once by runtime traffic, then measures whether an expert reconciliation of the two improves on either.
 
-**Status:** experiments complete. Both systems are decomposed and scored, both expert reconciliations (C3) are built, and Cargo Tracking's C3 is deployed and measured against its estimate. Final paper Dec 2026.
+**Status:** complete. Both systems are decomposed and scored, both expert reconciliations (C3) are built, and Cargo Tracking's C3 is deployed and measured against its estimate. Final report submitted December 18, 2026: *Static and Dynamic Decompositions of Existing Systems: Reconciled by an Expert and Tested by Deployment*.
 
 ## Background
 
@@ -117,4 +117,4 @@ The loader expects a compiled Java Spring Boot system using JPA and Spring Data,
 - `docs/CARGO_RESULTS_2026-11-16.md`: Cargo Tracking, including its C3.
 - `docs/CARGO_DEPLOYMENT_2026-11-22.md`: Cargo Tracking's C3 deployed, against its estimate (RQ2).
 - `moves/`: each C3's moves and the expert's notes.
-- `docs/THREATS.md`: the working list of threats to validity behind the report's Section 20.
+- `docs/THREATS.md`: the working list of threats to validity behind the report's Section 19.

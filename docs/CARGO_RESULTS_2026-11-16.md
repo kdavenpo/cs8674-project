@@ -28,7 +28,7 @@ python -m analysis.runtime data/cargo.db 2026-11-16-cargo-run1 data/dynamic/2026
 python -m scratch.resolution_sweep 1.0 data/cargo.db 2026-11-16-cargo-run1     # also 0.5, 0.75, 1.5, 2.0
 ```
 
-## 1. Decompositions (report §15.1)
+## 1. Decompositions (report §15.2)
 
 C1 has 10 services and C2 has 18, but only 8 and 5 of them hold a node the run reached. The rest are classes no request reached, which the traffic graph cannot place: C2 leaves each in a service of its own (13 one-class services), and C1 places them with related code (two of its services hold only such classes). The 18 classes the run did not reach are code that runs at startup or on a schedule (`SampleDataGenerator`, `UploadDirectoryScanner`), classes nothing uses (the five Specification classes), interfaces with no calls through them (`DomainEntity`, `DomainEvent`, `ValueObject`, `HandlingReportService`) and a few helpers. They are marked * below.
 
@@ -84,13 +84,13 @@ Superclasses moved after Leiden: AbstractSpecification, DomainEntity, DomainEven
 
 Compared over the 89 nodes the run reached, as the scores are (DECISIONS 56, 60). In the pilot, both were the same under 10 of 10. On Cargo Tracking the classes with few or no edges (the marker interfaces, service interfaces, the Specification classes) move between seeds, but the lowest values show that some seeds also redraw larger boundaries. The results below are for seed 42, fixed in advance; how far they hold under other seeds is not measured beyond this table.
 
-## 2. How different are C1 and C2? (RQ1; report §15.2)
+## 2. How different are C1 and C2? (RQ1; report §15.3)
 
 Over the 89 nodes the run reached (3,916 possible pairs), C1 places 620 pairs together and C2 places 1,092 together. 253 pairs are together in both, out of 1,459 together in either, so **J(C1, C2) = 253 / 1,459 = 0.173**: well below the 0.35 cut-off. On Cargo Tracking, code and traffic produce different boundaries, which the pilot (0.367) did not show.
 
 The result holds across granularities except the coarsest: J is 0.270 at 0.75, 0.263 at 1.5 and 0.327 at 2.0, all below the cut-off, and 0.440 at 0.5, where C1 has 4 services and C2 only 2 with traffic (section 5).
 
-## 3. Structural metrics (report §15.3)
+## 3. Structural metrics (report §15.4)
 
 Over the 89 nodes the run reached (DECISIONS 56).
 
@@ -111,7 +111,7 @@ Over the 89 nodes the run reached (DECISIONS 56).
 - **C0 is not best on everything, unlike the pilot.** It has the lowest ICP against both graphs (it has only two services and one link between them), but C1 beats it on SM against the code and C2 beats it on SM against the traffic. As in the pilot, comparing two services with five or eight is not like-for-like.
 - SM and ICP depend on a graph's size and density, so these values are compared within Cargo Tracking, not with the pilot's.
 
-## 4. Runtime estimate (step 1d; report §15.4)
+## 4. Runtime estimate (step 1d; report §15.5)
 
 As for the pilot: for each endpoint, the calls a request can make that would cross a service boundary, weighted by each endpoint's share of the traffic. Calls to data objects (DECISIONS 45, 52), to classes compiled into both services (DECISIONS 53) and to stateless classes (DECISIONS 60), and constructor calls, are not counted, nor are messages sent through a queue (DECISIONS 49), and a call through an interface counts once, at its implementation (DECISIONS 58). Calls behind a queue run after the response, so they are counted apart from the request (DECISIONS 59).
 
@@ -143,7 +143,7 @@ Per endpoint (run `2026-11-16-cargo-run1`):
 | `POST /handlingReport` | 474 | 3.4 | 10.1 | 0 | 0 | 0 |
 | `POST /track` | 461 | 1.8 | 7.5 | 0 | 0 | 2 |
 
-## 5. Resolution sweep (report §15.2)
+## 5. Resolution sweep (report §15.3 and Figure A2)
 
 Leiden at each resolution on both graphs, scored the same way (`python -m scratch.resolution_sweep <resolution> data/cargo.db 2026-11-16-cargo-run1`). 1.0 is the reported setting. Values are C1 / C2; services are those with a node the run reached, with all services in brackets.
 
@@ -159,7 +159,7 @@ C0 for comparison: SM 0.039 and ICP 0.014 against code; SM 0.196 and ICP 0.101 a
 
 At every resolution, C1 has the higher SM against the code, and C2 the lower ICP against the traffic; from 0.75 up, C2 also has the higher SM against the traffic. C2 always has fewer services with traffic than C1 (it puts the domain model with the busiest pages in one service), until 2.0, where both have 11. C1 keeps every controller whole up to 1.5. Remote calls broadly grow with the number of services, from about 1.2–1.3 at 0.5 to 1.7–2.6 at 2.0.
 
-## 6. C3: the expert's reconciliation (report §17)
+## 6. C3: the expert's reconciliation (report §16)
 
 Built 2026-11-22 by the author in the app (17 minutes), from `moves/cargo_c3.csv`; the expert's notes are `moves/cargo_c3_notes.md`, the build specification `docs/build_spec_cargo_C3.md`.
 
