@@ -118,3 +118,9 @@ The loader expects a compiled Java Spring Boot system using JPA and Spring Data,
 - `docs/CARGO_DEPLOYMENT_2026-11-22.md`: Cargo Tracking's C3 deployed, against its estimate (RQ2).
 - `moves/`: each C3's moves and the expert's notes.
 - `docs/THREATS.md`: the working list of threats to validity behind the report's Section 19.
+
+## License
+
+- **Code and data:** MIT License (see `LICENSE`).
+- **The final report** (`paper/`): © 2026 Katie Davenport, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see `paper/LICENSE`). You may share and adapt it with credit.
+- **The forks** of the subject systems keep their upstream licenses: MIT for DDDSample and Apache 2.0 for Spring PetClinic. Each fork's `MODIFICATIONS.md` lists the changes.
